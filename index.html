@@ -1637,6 +1637,27 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 @media (prefers-reduced-motion: reduce){.bb.anim .bp{animation:none;}}
 .loadv .bb{margin:0 auto;}
 .plates2 .loadv .bb{margin:0;}
+
+/* T2.6 PB view: close-up of one loaded side */
+.sheet.pbv{max-height:92vh;}
+.pbv-vis{display:flex;flex-direction:column;align-items:center;gap:12px;margin:2px 0 6px;cursor:pointer;}
+.thinbar{display:block;width:100%;max-width:340px;height:auto;opacity:.9;}
+.bc{position:relative;flex:0 0 auto;}
+.bc img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;}
+.bc .bb-sh{position:absolute;left:10%;right:4%;bottom:-2px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),rgba(0,0,0,0));}
+.bc.anim .bp{animation:bcIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 120ms + 120ms);}
+@keyframes bcIn{from{transform:translateX(70px);opacity:0;}to{transform:none;opacity:1;}}
+@media (prefers-reduced-motion: reduce){.bc.anim .bp{animation:none;}}
+.pbv-db{display:flex;justify-content:center;padding:10px 0;}
+.pbv-line{margin:12px 0 2px;font:800 20px/1.25 var(--f-display);letter-spacing:.01em;}
+.pbv-sub{margin:0 0 6px;color:var(--tx2);font-size:14px;}
+.pbv-five .hb-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;}
+.pbv-five .hb-row span{color:var(--tx2);}
+.plates3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;min-height:44px;margin:4px 0 8px;padding:6px 0;text-align:left;font-size:14px;color:var(--tx2);}
+.plates3 b{color:var(--tx);font-size:15px;}
+.pdots{display:inline-flex;align-items:center;gap:3px;margin-left:auto;}
+.pdot{display:inline-block;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);}
+.holo{cursor:pointer;aspect-ratio:5/6;}
 </style>
 <div class="bgfx" aria-hidden="true"></div>
 <div id="storeWarn" role="alert" hidden></div>
@@ -1867,12 +1888,12 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 
   // ---------- personal best ----------
   function barRow(ctx, b) {                                         // the rendered barbell, layered like in the app
-    const B = b.layout, sc = Math.min(1, CW * .9 / B.w, 200 / B.h), bh = B.h * sc, h = bh + 74;
+    const B = b.layout, sc = Math.min(CW * .5 / B.w, 190 / B.h), bh = B.h * sc, h = bh + 74;
     return { h, gap: 36, draw: y => {
       const ox = M + (CW - B.w * sc) / 2;
       ctx.save(); const gy = y + (B.floor - B.y0) * sc, g = ctx.createRadialGradient(M + CW / 2, gy, 0, M + CW / 2, gy, B.w * sc * .5);
       g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.setTransform(1, 0, 0, .12, 0, gy * .88); ctx.fillRect(M, gy - B.w * sc * .5, CW, B.w * sc); ctx.restore();
-      B.items.forEach(it => { const im = (typeof BAR_IMG !== 'undefined' ? BAR_IMG : {})[it.k]; if (!im || !im.complete || !im.naturalWidth) return;
+      B.items.forEach(it => { const im = (typeof BARC_IMG !== 'undefined' ? BARC_IMG : {})[it.k]; if (!im || !im.complete || !im.naturalWidth) return;
         const x = ox + (it.l - B.x0) * sc, yy = y + (it.t - B.y0) * sc, cl = it.clip || 0;
         if (it.clipR) ctx.drawImage(im, 0, 0, it.clipR, it.h, x, yy, it.clipR * sc, it.h * sc);
         else ctx.drawImage(im, cl, 0, it.w - cl, it.h, x + cl * sc, yy, (it.w - cl) * sc, it.h * sc); });
@@ -4638,7 +4659,7 @@ function exCard(e,i,next){
       <button class="iconbtn" onclick="openExMenu(${i})" aria-label="Options for ${esc(e.name)}">${ic('more')}</button></div>
     ${pain&&!e.painAck?`<div class="warnb">${ic('alert')}<span class="grow">Pain noted ${nice(pain.d).a}${pain.note&&pain.note!=='Pain flagged'?': '+esc(pain.note):''}</span><button class="btn" onclick="openSwap(${i})">Swap</button></div>`:''}
     ${tg&&tg.why&&!['ret','deload','maintain'].includes(tg.mode)?`<div class="why">${ic('target')}<span>${esc(tg.why)}</span></div>`:''}
-    ${(()=>{if(!isBarbell(e.name))return '';const nx=e.sets.find(x=>!isDone(x))||e.sets[e.sets.length-1],pw=nx?num0(num0(nx.weight)!=null?nx.weight:nx.tw):null,pt=pw?loadVisual(e.name,pw,{w:230,dbw:96}):'';return pt?`<div class="plates2">${pt}</div>`:'';})()}
+    ${(()=>{if(!isBarbell(e.name))return '';const nx=e.sets.find(x=>!isDone(x))||e.sets[e.sets.length-1],pw=nx?num0(num0(nx.weight)!=null?nx.weight:nx.tw):null,nm=JSON.stringify(e.name).replace(/"/g,'&quot;');return pw?`<button class="plates3" onclick="openBarView({name:${nm},w:${pw}})" aria-label="See the plates for ${kg(pw)} ${U()}"><b>${kg(pw)} ${U()}</b><span>${esc(sideLabel(pw))}</span><span class="pdots">${plateDots(pw)}</span></button>`:'';})()}
     <div class="sets">${rows.join('')}</div>
     <div class="exf"><button class="btn" onclick="addSetTo(${i})">${ic('plus')} Set</button><button class="btn" onclick="startRest(restFor(${JSON.stringify(e.name).replace(/"/g,'&quot;')}).secs,${JSON.stringify(e.name).replace(/"/g,'&quot;')},${JSON.stringify(e.name).replace(/"/g,'&quot;')})">${ic('timer')} Rest ${fmtRest(restFor(e.name).secs)}</button></div></div>`;
 }
@@ -6350,27 +6371,19 @@ function holoCard(c,i){
   const pts=last.map((x,k)=>`${(k/(Math.max(1,last.length-1))*100).toFixed(1)},${(34-((x.top-mn)/((mx-mn)||1))*30).toFixed(1)}`).join(' ');
   const rk=strengthRank(c.name),ri=rk&&rk.started?rankIdx(rk.level):-1,mon=d=>MON[+d.slice(5,7)-1]+' '+d.slice(0,4),nm=JSON.stringify(c.name).replace(/"/g,'&quot;');
   const five=c.arr.slice(-5).reverse();
-  return `<div class="holo${isNew?' is-new':''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(c.name)} personal best ${kg(c.best.top)} ${U()}. Tap to flip." onclick="flipPB(this)" onkeydown="if(event.key==='Enter'){flipPB(this);}"><div class="holo-tilt"><div class="holo-in">
+  return `<div class="holo${isNew?' is-new':''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(c.name)} personal best ${kg(c.best.top)} ${U()}. Tap for details." onclick="openPBView(${i})" onkeydown="if(event.key==='Enter'){openPBView(${i});}"><div class="holo-tilt"><div class="holo-in">
     <div class="holo-face holo-front"><div class="holo-foil"></div><div class="holo-glare"></div>
       <div class="hf-top"><span><span class="holo-tag">${isNew?'New PB':'PB'}</span><span class="hf-type">Heaviest weight</span></span>${ri>=0?`<span class="hf-rank" title="${RANKS[ri].l}">${rankBadge(ri,24)}</span>`:''}<span class="hf-date">${nice(c.best.d).a} ${c.best.d.slice(0,4)}</span></div>
-      <div class="hf-load">${loadVisual(c.name,c.best.top,{w:176,anim:ANIM,dbw:110})}</div>
       <div class="holo-ex">${esc(c.name)}</div>
       <div class="holo-num">${kg(c.best.top)}<small>${U()}</small></div>
       <div class="holo-meta">${r===1?'1 rep':r>1?`${r} reps · est. max ${kg(e1)}${U()}`:'Reps not logged'}</div>
       <div class="hf-foot"><span>${c.n} sessions</span><span>${gain>0?'+'+kg(gain)+U():'Holding'} since ${mon(c.first.d)}</span></div>
     </div>
-    <div class="holo-face holo-back">
-      <div class="holo-ex">${esc(c.name)}</div>
-      <svg class="hf-line" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
-      <div class="hb-l">Last 5 sessions</div>
-      <div class="hb-five">${five.map(x=>`<div class="hb-row"><span>${nice(x.d).a}</span><b>${kg(x.top)}${U()}${x.reps?' × '+x.reps:''}</b></div>`).join('')}</div>
-      <div class="hb-gap"></div>
-      <div class="hb-acts"><button class="btn sm" onclick="event.stopPropagation();sharePB({exercise:${nm},weight:${c.best.top},reps:${r||1},date:'${c.best.d}'})">${ic('share')} Share</button><button class="btn sm" onclick="event.stopPropagation();openLiftHistory(${nm})">Full history</button></div>
     </div></div></div></div>`;}
 function vLifts(){
   const cards=pbCards(),exc=exerciseCounts(),allNames=Object.keys(exc).sort((a,b)=>exc[b]-exc[a]);
   if(!LIFT_SEL||!allNames.includes(LIFT_SEL))LIFT_SEL=allNames[0]||'';
-  return `${cards.length?`<div class="st">Personal bests${P().flipSeen?'':'<em>tap to flip</em>'}</div><div class="pbrow" id="pbrow">${cards.map((c,i)=>holoCard(c,i)).join('')}</div>`:''}
+  return `${cards.length?`<div class="st">Personal bests${P().flipSeen?'':'<em>tap for details</em>'}</div><div class="pbrow" id="pbrow">${cards.map((c,i)=>holoCard(c,i)).join('')}</div>`:''}
     ${focusLifts().length?`<div class="st">Focus lifts<button class="lnk" onclick="openRankInfo()">How ranks work</button></div>${focusLifts().map(n=>focusRow(n,false)).join('')}<p class="mquiet small">Star up to 3 lifts. Tap a star to remove one.</p>`
       :`<div class="st">Closest to levelling up<button class="lnk" onclick="openRankInfo()">How ranks work</button></div><p class="mquiet small">Tap ☆ on a lift to make it a focus lift.</p>`}${ranksHTML(focusLifts().length>0)}
     <div class="st">Lift chart</div>
@@ -6840,48 +6853,64 @@ function bodySvg(side,vals,anim){const f=k=>{const c=mapColour(k,vals[k]||0);ret
   return bhFigure(side,f,{cls:'big',glow:true,interactive:true,sel:MAP_SEL,anim,sw:1.1,label:side==='front'?'Front of the body':'Back of the body'});}
 
 /* =====================================================================
-   T2.6 Barbell: pictures rendered once at build time (three.js, orthographic,
-   about 30° from side-on), shipped as small WebP files and layered here.
-   Real sizes in mm: plates 450/450/400/325/228/190/160, bar 2200 long,
-   28 mm shaft, 50 mm sleeves 415 mm long. Orthographic, so one fixed step
-   per mm along the bar (BAR_META.ux, px at 2x) places every piece exactly.
+   T2.6 PB view: a large sheet with a close-up of ONE loaded side of the bar
+   (sleeve, collars and plates at true proportions, pictures rendered at build
+   time) and a thin schematic of the whole bar above it.
    ===================================================================== */
-const BAR_META={"ux":[0.53154,0],"i":{"kg25":[82,252,41,126,27],"kg25_L":[82,252,41,126,27],"kg20":[80,252,40,126,22],"kg20_L":[80,252,40,126,22],"kg15":[72,224,36,112,20],"kg15_L":[72,224,36,112,20],"kg10":[58,184,29,92,17],"kg10_L":[58,184,29,92,17],"kg5":[44,130,22,65,14],"kg5_L":[44,130,22,65,14],"kg2.5":[46,132,23,66,16],"kg2.5_L":[46,132,23,66,16],"kg1.25":[40,114,20,57,15],"kg1.25_L":[40,114,20,57,15],"lb45":[80,252,40,126,24],"lb45_L":[80,252,40,126,24],"lb35":[72,224,36,112,21],"lb35_L":[72,224,36,112,21],"lb25":[60,184,30,92,18],"lb25_L":[60,184,30,92,18],"lb10":[44,130,22,65,14],"lb10_L":[44,130,22,65,14],"lb5":[46,132,23,66,16],"lb5_L":[46,132,23,66,16],"lb2.5":[40,114,20,57,15],"lb2.5_L":[40,114,20,57,15],"shaftS":[240,20,120,10,0],"sleeveL":[232,32,226,16,0],"sleeveR":[232,32,6,16,0],"shaft":[706,20,353,10,0],"inner":[30,44,15,22,0],"spring":[34,71,18,51,40],"sleeveR_L":[232,32,226,16,0],"inner_L":[30,44,15,22,0],"spring_L":[32,72,16,52,40],"dumbbell":[210,142,105,71,0]}};
-const BAR_DIR='img/b/';
-const BAR_SHORT=655-218;   // shaft drawn at about a third of its 1310 mm so the plates show bigger
-const BAR_X={shaft:0,inner:669-BAR_SHORT,sleeve:683-BAR_SHORT,sleeveLen:415,spring:40};
-function plateKey(w){return (isLb()?'lb':'kg')+String(w);}
-/* every piece with its 2x pixel position, in the order it is painted (far to near) */
-function barLayout(kgW){const L=loadBar(kgW),M=BAR_META,ux=M.ux,P=x=>[x*ux[0],x*ux[1]],right=[];
-  const add=(k,x,extra)=>{const m=M.i[k];if(!m)return;const [px,py]=P(x);right.push({k,x,l:px-m[2],t:py-m[3],w:m[0],h:m[1],ax:m[2],...(extra||{})});};
-  const GAP=3,th=L.plates.map(p=>(M.i[plateKey(p[0])]||[0,0,0,0,15])[4]),need=th.reduce((a,t)=>a+t+GAP,0),room=BAR_X.sleeveLen-BAR_X.spring-8,k=need>room?room/need:1;
-  const pos=[];let x=BAR_X.sleeve+GAP;th.forEach(t=>{pos.push(x+t*k/2);x+=(t+GAP)*k;});const outer=x,springX=outer+BAR_X.spring/2;
-  // one side, far to near: sleeve, inner collar, plates from the inside out, spring collar, then the bit of sleeve past it
-  add('sleeveR',BAR_X.sleeve);add('inner',BAR_X.inner);
-  L.plates.forEach((p,i)=>add(plateKey(p[0]),pos[i],{pl:1,i}));
-  if(L.plates.length){add('spring',springX);const m=M.i.sleeveR,cut=m[2]+(springX+BAR_X.spring/2-BAR_X.sleeve)*ux[0];add('sleeveR',BAR_X.sleeve,{clip:Math.max(0,cut)});}
-  // the other side is an exact mirror, so both sides look the same
-  const left=right.map(it=>{const k=it.k+'_L',m=M.i[k]||M.i[it.k],[px,py]=P(-it.x),cl=it.clip?m[0]-(m[2]-(it.clip-it.ax)):0;
-    return {...it,k:M.i[k]?k:it.k,l:px-m[2],t:py-m[3],w:m[0],h:m[1],ax:m[2],pl:it.pl?-1:0,clip:0,clipR:it.clip?Math.max(0,m[2]-(it.clip-it.ax)):0};});
-  const sh=M.i.shaftS,items=[{k:'shaftS',x:0,l:-sh[2],t:-sh[3],w:sh[0],h:sh[1]},...left,...right];
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;items.forEach(it=>{x0=Math.min(x0,it.l);y0=Math.min(y0,it.t);x1=Math.max(x1,it.l+it.w);y1=Math.max(y1,it.t+it.h);});
+const BARC_META={"ux":[1.40134,0],"i":{"sleeve":[503,110,153,55,0],"spring":[84,181,45,132,40],"kg25":[208,658,104,329,27],"kg20":[200,658,100,329,22],"kg15":[180,584,90,292,20],"kg10":[148,476,74,238,17],"kg5":[108,336,54,168,14],"kg2.5":[112,338,56,169,16],"kg1.25":[98,294,49,147,15],"lb45":[204,658,102,329,24],"lb35":[180,584,90,292,21],"lb25":[150,476,75,238,18],"lb10":[108,336,54,168,14],"lb5":[112,338,56,169,16],"lb2.5":[98,294,49,147,15]}};
+
+const BARC_DIR='img/c/';
+const BARC_IMG={};
+function barcKey(w){return (isLb()?'lb':'kg')+String(w);}
+/* one side, far to near: sleeve (with inner collar), plates from the collar out, spring collar, then the sleeve end past it */
+function closeLayout(kgW){const L=loadBar(kgW),M=BARC_META,ux=M.ux,items=[],GAP=3;
+  const add=(k,x,extra)=>{const m=M.i[k];if(!m)return;items.push({k,x,l:x*ux[0]-m[2],t:x*ux[1]-m[3],w:m[0],h:m[1],ax:m[2],...(extra||{})});};
+  const th=L.plates.map(p=>(M.i[barcKey(p[0])]||[0,0,0,0,15])[4]),need=th.reduce((a,t)=>a+t+GAP,0),room=415-48,k=need>room?room/need:1;
+  add('sleeve',0);let x=GAP;L.plates.forEach((p,i)=>{add(barcKey(p[0]),x+th[i]*k/2,{pl:1,i});x+=(th[i]+GAP)*k;});
+  if(L.plates.length){add('spring',x+20);const m=M.i.sleeve,cut=m[2]+(x+40)*ux[0];add('sleeve',0,{clip:Math.max(0,cut)});}
+  // frame: always the same window (stub of shaft to the sleeve end, tallest plate), so plates never jump in size
+  const sm=M.i.sleeve,big=M.i[barcKey(isLb()?45:20)]||sm,x0=-sm[2],x1=sm[0]-sm[2]+8,y0=-big[3],y1=big[1]-big[3];
   return {L,items,x0,y0,w:x1-x0,h:y1-y0,floor:y1};}
-function barbellHTML(kgW,o){o=o||{};const B=barLayout(kgW),cssW=o.w||300,sc=Math.min(1/3,cssW/B.w),W=B.w*sc,H=B.h*sc+8;
-  const imgs=B.items.map(it=>{const st=`left:${((it.l-B.x0)*sc).toFixed(2)}px;top:${((it.t-B.y0)*sc).toFixed(2)}px;width:${(it.w*sc).toFixed(2)}px;height:${(it.h*sc).toFixed(2)}px`
-      +(it.clip?`;clip-path:inset(0 0 0 ${(it.clip*sc).toFixed(2)}px)`:'')+(it.clipR?`;clip-path:inset(0 ${((it.w-it.clipR)*sc).toFixed(2)}px 0 0)`:'')+(it.pl?`;--dx:${(it.pl*40).toFixed(1)}px;--i:${it.i}`:'');
-    return `<img src="${BAR_DIR}${it.k}.webp" alt="" draggable="false" decoding="async" class="${it.pl?'bp':''}" style="${st}">`;}).join('');
-  return `<div class="bb${o.anim?' anim':''}" style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px" role="img" aria-label="${esc(kg(+kgW))} ${U()} on the bar: ${esc(barLabel(B.L))}"><i class="bb-sh" style="top:${((B.floor-B.y0)*sc-3).toFixed(1)}px"></i>${imgs}</div>`;}
-function dumbbellHTML(kgW,o){o=o||{};const m=BAR_META.i.dumbbell,w=o.dbw||110,h=w*m[1]/m[0];
-  return `<div class="bb db" style="width:${w}px;height:${(h+6).toFixed(1)}px" role="img" aria-label="${esc(kg(+kgW))} ${U()} dumbbell"><i class="bb-sh" style="top:${(h-4).toFixed(1)}px"></i><img src="${BAR_DIR}dumbbell.webp" alt="" style="left:0;top:0;width:${w}px;height:${h.toFixed(1)}px"></div>`;}
-/* the visual for a lift at a weight: bar, one dumbbell, or nothing for machines and cables */
+function closeHTML(kgW,o){o=o||{};const B=closeLayout(kgW),cssW=o.w||340,sc=cssW/B.w,H=B.h*sc;
+  const imgs=B.items.map(it=>`<img src="${BARC_DIR}${it.k}.webp" alt="" draggable="false" class="${it.pl?'bp':''}" style="left:${((it.l-B.x0)*sc).toFixed(1)}px;top:${((it.t-B.y0)*sc).toFixed(1)}px;width:${(it.w*sc).toFixed(1)}px;height:${(it.h*sc).toFixed(1)}px${it.clip?`;clip-path:inset(0 0 0 ${(it.clip*sc).toFixed(1)}px)`:''}${it.pl?`;--i:${it.i}`:''}">`).join('');
+  return `<div class="bc${o.anim?' anim':''}" style="width:${cssW}px;height:${H.toFixed(1)}px" role="img" aria-label="One side of the bar: ${esc(barLabel(B.L))}"><i class="bb-sh"></i>${imgs}</div>`;}
+/* thin schematic of the whole bar: both sides, plates in their colours and relative sizes */
+function thinBarSVG(kgW){const L=loadBar(kgW),W=340,H=34,cy=H/2,sl=W*.27;let xr=W-sl+6,xl=sl-6;
+  const pl=L.plates.map(p=>{const w=Math.max(3,p[3]*.55),h=H*p[2],y=cy-h/2,r=`<rect x="${xr.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" rx="1" fill="${p[1]}"/><rect x="${(xl-w).toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" rx="1" fill="${p[1]}"/>`;xr+=w+1;xl-=w+1;return r;}).join('');
+  return `<svg class="thinbar" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="0" y="${cy-1.5}" width="${W}" height="3" rx="1.5" fill="#8E8E89"/><rect x="2" y="${cy-3}" width="${sl-4}" height="6" rx="2" fill="#B8B8B2"/><rect x="${W-sl+2}" y="${cy-3}" width="${sl-4}" height="6" rx="2" fill="#B8B8B2"/>${pl}</svg>`;}
+function sideLabel(kgW){const L=loadBar(kgW),t=barLabel(L);return L.under||!L.plates.length?t:t.replace(/( · .*short)?$/,m=>' a side'+m);}
+/* small plate dots for the session line */
+function plateDots(kgW){const L=loadBar(kgW);return L.plates.map(p=>`<i class="pdot" style="--c:${p[1]};--s:${(6+8*p[2]).toFixed(1)}px"></i>`).join('');}
+
+/* the visual used elsewhere (rank-up): close-up for bar lifts, a dumbbell for dumbbell lifts, nothing for machines */
 function loadVisual(name,kgW,o){o=o||{};if(!(+kgW>0))return '';const kd=liftKind(name);
-  if(kd==='bar'){const L=loadBar(kgW);return `<div class="loadv">${barbellHTML(kgW,o)}<span class="lv-l"><b>${kg(+kgW)} ${U()}</b> ${esc(barLabel(L))}</span></div>`;}
+  if(kd==='bar')return `<div class="loadv">${closeHTML(kgW,{w:o.w||280,anim:o.anim})}<span class="lv-l"><b>${kg(+kgW)} ${U()}</b> ${esc(sideLabel(kgW))}</span></div>`;
   if(kd==='db')return `<div class="loadv db">${dumbbellHTML(kgW,o)}<span class="lv-l"><b>${kg(+kgW)} ${U()}</b> dumbbell</span></div>`;
   return '';}
-/* images for the share card canvas, loaded once */
-const BAR_IMG={};
-function barReady(){const ks=Object.keys(BAR_META.i);return Promise.all(ks.map(k=>BAR_IMG[k]&&BAR_IMG[k].complete?null:new Promise(ok=>{const im=new Image();im.onload=im.onerror=()=>ok();im.src=BAR_DIR+k+'.webp';BAR_IMG[k]=im;})));}
-function barForCard(name,kgW){if(liftKind(name)!=='bar'||!(+kgW>0))return null;const B=barLayout(kgW);return {label:barLabel(B.L),layout:B};}
+
+/* last sessions of a lift: best set each day */
+function lastTops(name,n){const ns=new Set(typeof rankNames==='function'?rankNames(name):[name]),out=[];
+  Object.keys(D.workouts).sort().reverse().some(d=>{let b=null;(D.workouts[d].exercises||[]).forEach(e=>{if(!ns.has(e.name))return;prSets(e).forEach(s=>{const w=+s.weight,r=+s.reps;if(w>0&&(!b||w>b.top||(w===b.top&&r>b.reps)))b={d,top:w,reps:r};});});if(b)out.push(b);return out.length>=n;});
+  return out;}
+let PBV=null;
+function openBarView(v){PBV=v;openSheet(sheetBarView,{cls:'pbv',noFocus:true,after:()=>{const el=document.querySelector('.pbv .bc');if(el&&ANIM){el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim');}}});}
+function openPBView(i){const c=pbCards()[i];if(!c)return;openBarView({name:c.name,w:c.best.top,reps:+c.best.reps||0,d:c.best.d,pb:true});
+  if(!P().flipSeen){D.prefs=Object.assign({},D.prefs||{},{flipSeen:1});quietSave();}}
+function sheetBarView(){const v=PBV;if(!v)return {title:'',body:''};const kd=liftKind(v.name),five=lastTops(v.name,5),nm=JSON.stringify(v.name).replace(/"/g,'&quot;'),wpx=Math.min(window.innerWidth-40,420);
+  const vis=kd==='bar'?`${thinBarSVG(v.w)}${closeHTML(v.w,{w:wpx,anim:ANIM})}`:kd==='db'?`<div class="pbv-db">${dumbbellHTML(v.w,{dbw:180})}</div>`:'';
+  const line=kd==='bar'?`${kg(v.w)} ${U()} · ${esc(sideLabel(v.w))}`:kd==='db'?`${kg(v.w)} ${U()} dumbbell`:`${kg(v.w)} ${U()}`;
+  return {title:esc(v.name),cls:'pbv',noFocus:true,body:`<div class="pbv-vis" onclick="closeSheet()">${vis}</div>
+    <p class="pbv-line">${line}</p>
+    ${v.pb?`<p class="pbv-sub">${v.reps?plural(v.reps,'rep')+' · ':''}best on ${nice(v.d).a} ${v.d.slice(0,4)}</p>`:''}
+    ${five.length?`<div class="st">Last 5 sessions</div><div class="pbv-five">${five.map(x=>`<div class="hb-row"><span>${nice(x.d).a}</span><b>${kg(x.top)} ${U()}${x.reps?' × '+x.reps:''}</b></div>`).join('')}</div>`:''}`,
+    foot:`${v.pb?`<button class="btn" onclick="sharePB({exercise:${nm},weight:${v.w},reps:${v.reps||1},date:'${v.d}'})">${ic('share')} Share</button>`:''}<button class="btn" onclick="closeSheet(true);openLiftHistory(${nm})">See full history</button>`};}
+
+/* share card: the same close-up, drawn from the same pictures */
+function barcReady(){return Promise.all(Object.keys(BARC_META.i).map(k=>BARC_IMG[k]&&BARC_IMG[k].complete?null:new Promise(ok=>{const im=new Image();im.onload=im.onerror=()=>ok();im.src=BARC_DIR+k+'.webp';BARC_IMG[k]=im;})));}
+function barReady(){return barcReady();}
+function barForCard(name,kgW){if(liftKind(name)!=='bar'||!(+kgW>0))return null;return {label:sideLabel(kgW),layout:closeLayout(kgW)};}
+function dumbbellHTML(kgW,o){o=o||{};const w=o.dbw||110,h=w*142/210;
+  return `<div class="bb db" style="width:${w}px;height:${(h+6).toFixed(1)}px" role="img" aria-label="${esc(kg(+kgW))} ${U()} dumbbell"><i class="bb-sh" style="top:${(h-4).toFixed(1)}px"></i><img src="img/b/dumbbell.webp" alt="" style="left:0;top:0;width:${w}px;height:${h.toFixed(1)}px"></div>`;}
 
 /* =====================================================================
    Boot.
