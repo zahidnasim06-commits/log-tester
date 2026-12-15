@@ -1598,6 +1598,17 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 .play.big .play-t span{color:var(--tx2)!important;}.play.big .play-t b{color:var(--tx)!important;}
 .play.big .dk-go{background:var(--white)!important;color:var(--ink)!important;}
 .play.big .play-s button{background:var(--card2)!important;color:var(--tx)!important;}
+
+/* T2.5 fixes */
+.sh-f:has(.ps-qf){flex-wrap:wrap;}
+.ps-qf{flex:1 1 100%;margin:0 0 2px;}
+.ps-q button[disabled]{opacity:.4;}
+.hf-top{flex-wrap:wrap;row-gap:4px;}
+.hf-top .hf-date{flex:1 1 100%;order:3;font-size:11px;color:rgba(255,255,255,.7);}
+.hf-type{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.75);margin-top:3px;}
+.holo-num{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#F7F7F4!important;-webkit-text-fill-color:#F7F7F4!important;}
+
+.tbody{padding-bottom:28px;scroll-padding-bottom:28px;}
 </style>
 <div class="bgfx" aria-hidden="true"></div>
 <div id="storeWarn" role="alert" hidden></div>
@@ -4724,6 +4735,10 @@ function openPad(i,j,field){
 /* T2.4: one simple panel. Two steppers, two quick buttons, Done. The keypad only appears when you tap a number. */
 function padVal(f){const s=getSet(PAD.i,PAD.j),v=f==='weight'?PAD.w:PAD.r;if(v!==''&&v!=='.')return +v;const t=f==='weight'?s.tw:s.tr;return t!=null&&t!==''?(f==='weight'?+inU(t):+t):null;}
 function padLast(){const w=D.workouts[cur],e=w&&w.exercises[PAD.i];if(!e||PAD.j==='w')return null;const h=exHistory(e.name,cur,1)[0];if(!h)return null;const ds=doneSets(h.e);return ds.length?ds[Math.min(+PAD.j,ds.length-1)]:null;}
+/* quick buttons above Done: last time's set (or the set before this one today), and +2.5 kg on what's showing */
+function padPrev(){const w=D.workouts[cur],e=w&&w.exercises[PAD.i];if(!e)return null;if(PAD.j==='w')return null;const j=+PAD.j;for(let k=j-1;k>=0;k--){const s=e.sets[k];if(s&&isDone(s))return s;}return null;}
+function padQuick(last){const src=last||padPrev(),inc=isLb()?5:2.5;
+  return `<div class="ps-q ps-qf">${src?`<button onclick="padSet(${+src.weight||0},${+src.reps||0})">${last?'Same as last time':'Same as last set'}</button>`:`<button disabled aria-disabled="true">Same as last time</button>`}<button onclick="padBump('weight',${inc})">+${isLb()?'5 lb':'2.5 kg'}</button></div>`;}
 function padSet(w,r){if(w!=null){PAD.w=String(Math.round(inU(w)*100)/100);PAD.fresh.weight=true;}if(r!=null){PAD.r=String(r);PAD.fresh.reps=true;}PAD.kp=null;renderSheet();}
 function padInc(){const w=D.workouts[cur],e=w.exercises[PAD.i];return isLb()?5:(/dumbbell|\bdb\b/i.test(e.name)?2:2.5);}
 function padBump(f,d){const key=f==='weight'?'w':'r',v=padVal(f)||0;PAD[key]=String(Math.max(0,Math.round((v+d)*100)/100));PAD.fresh[f]=true;PAD.kp=null;renderSheet();}
@@ -4738,12 +4753,11 @@ function sheetPad(){
   return {title:esc(e.name),noFocus:true,body:`<div class="ps-sub">${isW?'Warm-up':'Set '+(+PAD.j+1)+' of '+e.sets.length}${lastTxt?` · last time ${lastTxt}`:''}</div>
     ${step('weight','Weight',wv,U(),inc)}${step('reps','Reps',rv,'',1)}
     ${PAD.kp?`<div class="np-keys">${['1','2','3','4','5','6','7','8','9',PAD.kp==='weight'?'.':'','0','del'].map(k=>k===''?'<span></span>':`<button onclick="padKey('${k}')" aria-label="${k==='del'?'Delete':k}">${k==='del'?ic('left'):k}</button>`).join('')}</div>`:''}
-    ${last&&!isW&&!PAD.kp?`<div class="ps-q"><button onclick="padSet(${+last.weight||0},${+last.reps||0})">Same as last time</button><button onclick="padSet(${(+last.weight||0)+(isLb()?5/LB_PER_KG:2.5)},${+last.reps||0})">+${isLb()?'5 lb':'2.5 kg'}</button></div>`:''}
     ${isW||PAD.kp?'':`<button class="ps-more" onclick="PAD.more=!PAD.more;renderSheet()" aria-expanded="${!!PAD.more}">${PAD.more?'Fewer options':'Mark this set…'}</button>
     ${PAD.more?`<div class="np-opts"><div class="chiprow">${[['drop','Drop set'],['failed','Went to failure'],['pain','Felt pain']].map(([k,l])=>`<button class="chip${PAD[k]?' on':''}" aria-pressed="${!!PAD[k]}" onclick="PAD.${k}=!PAD.${k};renderSheet()">${PAD[k]?ic('check'):''}${l}</button>`).join('')}</div>
       <div class="lab" style="margin:6px 0 4px">How hard? <span class="muted">(10 = nothing left)</span></div><div class="chiprow">${[6,7,8,9,10].map(n=>`<button class="chip${PAD.rpe===n?' on':''}" onclick="PAD.rpe=PAD.rpe===${n}?null:${n};renderSheet()">${n}</button>`).join('')}</div></div>`:''}`}`,
-    foot:PAD.wasDone?`<button class="btn danger" onclick="padClear()">${ic('trash')} Clear</button><button class="btn pri" onclick="commitPad(false,true)">Done</button>`
-      :`<button class="btn pri big block" onclick="commitPad(true,true)">${ic('check')} Done</button>`};
+    foot:padQuick(last)+(PAD.wasDone?`<button class="btn danger" onclick="padClear()">${ic('trash')} Clear</button><button class="btn pri" onclick="commitPad(false,true)">Done</button>`
+      :`<button class="btn pri big block" onclick="commitPad(true,true)">${ic('check')} Done</button>`)};
 }
 function padField(f){PAD.field=f;PAD.fresh[f]=true;renderSheet();}
 function padKey(k){const f=PAD.field,key=f==='weight'?'w':'r';let v=PAD[key];
@@ -6369,7 +6383,7 @@ function holoCard(c,i){
   const five=c.arr.slice(-5).reverse();
   return `<div class="holo${isNew?' is-new':''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(c.name)} personal best ${kg(c.best.top)} ${U()}. Tap to flip." onclick="flipPB(this)" onkeydown="if(event.key==='Enter'){flipPB(this);}"><div class="holo-tilt"><div class="holo-in">
     <div class="holo-face holo-front"><div class="holo-foil"></div><div class="holo-glare"></div>
-      <div class="hf-top"><span class="holo-tag">${isNew?'New · ':''}Heaviest weight</span>${ri>=0?`<span class="hf-rank" title="${RANKS[ri].l}">${rankBadge(ri,24)}</span>`:''}<span>${nice(c.best.d).a} ${c.best.d.slice(0,4)}</span></div>
+      <div class="hf-top"><span><span class="holo-tag">${isNew?'New PB':'PB'}</span><span class="hf-type">Heaviest weight</span></span>${ri>=0?`<span class="hf-rank" title="${RANKS[ri].l}">${rankBadge(ri,24)}</span>`:''}<span class="hf-date">${nice(c.best.d).a} ${c.best.d.slice(0,4)}</span></div>
       <div class="hf-load">${loadVisual(c.name,c.best.top,{w:220,h:78,anim:ANIM,dbw:120,dbh:46})}</div>
       <div class="holo-ex">${esc(c.name)}</div>
       <div class="holo-num">${kg(c.best.top)}<small>${U()}</small></div>
