@@ -1,9 +1,9 @@
 /* Log. offline support.
    Network first: when online you always get the newest version; the copy kept here is only used with no signal.
-   Only the app's own files are kept (the page, its icon and the barbell pictures). Your logged data lives in the browser's
+   Only the app's own files are kept (the page, its icon and the dumbbell picture). Your logged data lives in the browser's
    storage and is never touched or cached by this file. */
-const CACHE = 'log-shell-v6';
-const IMGS = ["./img/b/dumbbell.webp", "./img/c/kg1.25.webp", "./img/c/kg10.webp", "./img/c/kg15.webp", "./img/c/kg2.5.webp", "./img/c/kg20.webp", "./img/c/kg25.webp", "./img/c/kg5.webp", "./img/c/lb10.webp", "./img/c/lb2.5.webp", "./img/c/lb25.webp", "./img/c/lb35.webp", "./img/c/lb45.webp", "./img/c/lb5.webp", "./img/c/sleeve.webp", "./img/c/spring.webp"];
+const CACHE = 'log-shell-v7';
+const IMGS = ["./img/b/dumbbell.webp"];
 const SHELL = ['./', './index.html', './icon.png', ...IMGS];
 
 self.addEventListener('install', e => {
