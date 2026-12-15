@@ -1591,6 +1591,13 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 .holo-num{font-style:normal;font-stretch:100%;background:linear-gradient(180deg,#FFFFFF,#CFCFCA);-webkit-background-clip:text;background-clip:text;}
 
 .hdr.greet::before{display:none!important;}
+
+/* T2.5: Year play card is calm: dark with a thin plate stripe, no gradient wash */
+.play.big{background:var(--card)!important;border:0!important;box-shadow:none!important;position:relative;overflow:hidden;}
+.play.big::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#E0384B 0 20%,#3C82E8 20% 40%,#F2C230 40% 60%,#2FB457 60% 80%,#F4F4F2 80%);}
+.play.big .play-t span{color:var(--tx2)!important;}.play.big .play-t b{color:var(--tx)!important;}
+.play.big .dk-go{background:var(--white)!important;color:var(--ink)!important;}
+.play.big .play-s button{background:var(--card2)!important;color:var(--tx)!important;}
 </style>
 <div class="bgfx" aria-hidden="true"></div>
 <div id="storeWarn" role="alert" hidden></div>
