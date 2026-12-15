@@ -1147,6 +1147,55 @@ body[data-tab=today] .jrow{border:0;border-top:1px solid var(--line);border-radi
 body[data-tab=today] .hdr .gearbtn{border:0;background:transparent;}
 .dk-rare{gap:0;}.dk-rare button{padding:0 8px;font-size:14px;}
 .wd{width:30px;height:30px;font-size:12px;}.wk-days{gap:4px;}
+
+/* ---------- T2.2 session ---------- */
+.exs{--xc:var(--papaya);}
+.exs .ex{background:none;border:0;border-radius:0;padding:14px 2px 16px;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.exs .ex.ssA,.exs .ex.ssB,.exs .ex.ssC,.exs .ex.ssD{border-left:3px solid var(--ssc,var(--blue));padding-left:12px;}
+.exl{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 2px;text-align:left;}
+.exl+.exl{border-top:1px solid var(--line);}
+.exl-c{position:relative;flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--card3);overflow:hidden;}
+.exl-c i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--xc) var(--p),transparent 0);opacity:.75;}
+.exl.done .exl-c{background:var(--xc);box-shadow:none;color:#0B0E14;}
+.exl.done .exl-c .ic{width:17px;height:17px;stroke-width:2.6;}
+.exl-t{flex:1;min-width:0;}
+.exl-t b{display:block;font-size:16.5px;font-weight:700;}
+.exl-t span{display:block;font-size:14px;color:var(--tx2);font-variant-numeric:tabular-nums;}
+.exl.done .exl-t b{color:var(--tx2);}
+.exl.skipped .exl-t b{text-decoration:line-through;color:var(--tx3);}
+.exl .chev{width:18px;height:18px;color:var(--tx3);}
+.exs .val,.exs .val.tgt{border:0;background:var(--card);border-style:solid;}
+.exs .val.tgt{color:var(--tx2);}
+.exs .set.done .val,.exs .set.done .val.c-up,.exs .set.done .val.c-same,.exs .set.done .val.c-down{background:color-mix(in srgb,var(--xc) 24%,var(--card));border:0;}
+.exs .set.pb .val{background:color-mix(in srgb,var(--pb) 30%,var(--card));border:0;}
+.exs .chk{border-radius:50%;width:54px;height:54px;min-height:54px;align-self:center;justify-self:center;border:2px solid var(--line2);background:transparent;}
+.exs .set.done .chk{background:var(--xc);border-color:var(--xc);color:#0B0E14;}
+.exs .set.pb .chk{background:var(--pb);border-color:var(--pb);color:#fff;}
+.exs .set.pb.just .val{animation:pbflash 1s ease;}
+@keyframes pbflash{0%{box-shadow:0 0 0 0 rgba(182,94,255,0);}30%{box-shadow:0 0 0 4px rgba(182,94,255,.6);}100%{box-shadow:0 0 0 0 rgba(182,94,255,0);}}
+.exs .exf .btn{border:0;}
+.addex{border:0;background:transparent;}
+.cmp.up,.cmp .up{color:var(--green);}
+/* rest ring */
+.rring{--c:var(--papaya);display:flex;align-items:center;gap:18px;padding:10px 2px 18px;margin:0 0 6px;}
+.rr-dial{position:relative;flex:0 0 auto;width:150px;height:150px;}
+.rr-dial svg{position:absolute;inset:0;width:100%;height:100%;}
+.rr-arc{transition:stroke-dashoffset .25s linear;}
+.rr-t{position:absolute;inset:18px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:40px;font-variant-numeric:tabular-nums;color:var(--tx);}
+.rr-side{flex:1;min-width:0;}
+.rr-k{display:block;font-size:13px;font-weight:700;color:var(--c);}
+.rr-l{display:block;font-size:17px;line-height:1.2;margin:2px 0 2px;overflow-wrap:anywhere;}
+.rr-n{display:block;font-size:13.5px;color:var(--tx2);}
+.rr-b{display:flex;gap:8px;margin-top:12px;}
+.rr-b button{min-width:52px;min-height:44px;padding:0 10px;border-radius:999px;background:var(--card2);font-weight:700;font-size:14.5px;}
+.rr-b .sk{background:transparent;color:var(--tx2);}
+.rring.go .rr-t{color:#0B0E14;background:var(--c);animation:rrflash .6s ease 3;}
+.rring.go .rr-k{color:var(--green);}
+@keyframes rrflash{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+#restbar .rb{--c:var(--papaya);}
+#restbar .rb .fill{background:color-mix(in srgb,var(--c) 18%,transparent);}
+@media (prefers-reduced-motion: reduce){.rring.go .rr-t{animation:none;}.rr-arc{transition:none;}}
+.prog[style*="--xc"] i{background:var(--xc);}
 </style>
 <div class="bgfx" aria-hidden="true"></div>
 <div id="storeWarn" role="alert" hidden></div>
@@ -2106,7 +2155,7 @@ body[data-tab=today] .hdr .gearbtn{border:0;background:transparent;}
 </script>
 <script>
 const STANDARDS={"source":"strengthlevel.com","units":"kg, estimated one-rep max (1RM); bw = lifter bodyweight in kg","levels":[{"key":"beginner","label":"Beginner","percentile":5,"description":"Stronger than 5% of lifters. A beginner lifter can perform the movement correctly and has practiced it for at least a month."},{"key":"novice","label":"Novice","percentile":20,"description":"Stronger than 20% of lifters. A novice lifter has trained regularly in the technique for at least six months."},{"key":"intermediate","label":"Intermediate","percentile":50,"description":"Stronger than 50% of lifters. An intermediate lifter has trained regularly in the technique for at least two years."},{"key":"advanced","label":"Advanced","percentile":80,"description":"Stronger than 80% of lifters. An advanced lifter has progressed for over five years."},{"key":"elite","label":"Elite","percentile":95,"description":"Stronger than 95% of lifters. An elite lifter has dedicated over five years to become competitive at strength sports."}],"notes":["Level wording is quoted verbatim from the site's 'What do the strength standards mean?' section.","Male by-bodyweight tables cover 50-140 kg bodyweight in 5 kg steps (19 rows). The site prints no rows above 140 kg; it points to its calculator for other bodyweights. No values here are interpolated or extrapolated.","Dumbbell lifts (perDumbbell: true): site says 'Dumbbell weights are for one dumbbell and include the weight of the bar, normally 2 kg / 4.4 lb'.","Barbell lifts: site says 'Barbell weights include the weight of the bar, normally 20 kg / 44 lb'.","requestedAs = the slug originally asked for, where the site uses a different slug for the same lift. 'skull-crusher' -> 'lying-tricep-extension' and 'leg-press' -> 'sled-leg-press' are our mappings; the site does not state these aliases.","Every table was extracted twice (row-wise and column-wise) and both extractions matched exactly; every row is strictly increasing Beginner to Elite and no column decreases with bodyweight (light dumbbell lifts have some flat steps from whole-kg rounding)."],"lifts":{"bench-press":{"name":"Bench Press","url":"https://strengthlevel.com/strength-standards/bench-press/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[27,32,37,42,47,51,56,60,65,69,73,77,81,85,89,93,97,100,104],"novice":[41,47,53,59,64,70,75,80,85,90,95,99,104,108,113,117,121,125,129],"intermediate":[58,65,72,79,85,92,98,104,109,115,120,125,131,135,140,145,150,154,158],"advanced":[78,87,95,102,110,117,124,130,137,143,149,155,160,166,171,176,181,186,191],"elite":[101,110,119,128,136,144,151,158,165,172,179,185,191,197,203,209,214,220,225]}},"squat":{"name":"Squat","url":"https://strengthlevel.com/strength-standards/squat/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[36,43,49,56,62,69,75,81,87,93,98,104,109,115,120,125,130,135,140],"novice":[55,63,71,79,86,94,101,108,115,121,128,134,140,147,152,158,164,169,175],"intermediate":[78,88,98,107,116,124,132,140,148,156,163,170,177,184,191,197,203,209,215],"advanced":[106,118,129,139,149,159,168,177,186,194,203,211,218,226,233,240,247,254,261],"elite":[137,150,162,174,185,196,206,216,226,235,244,253,261,270,278,285,293,300,307]}},"deadlift":{"name":"Deadlift","url":"https://strengthlevel.com/strength-standards/deadlift/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[46,54,61,68,75,82,89,96,102,108,114,120,126,132,137,143,148,153,159],"novice":[68,77,86,95,103,111,119,127,134,141,148,155,161,168,174,180,186,192,198],"intermediate":[96,107,117,127,137,146,155,164,172,180,188,195,203,210,217,224,231,237,243],"advanced":[129,141,153,164,175,186,196,205,215,224,232,241,249,257,265,272,280,287,294],"elite":[164,178,191,204,216,228,239,250,260,270,279,289,298,306,315,323,331,339,346]}},"romanian-deadlift":{"name":"Romanian Deadlift","url":"https://strengthlevel.com/strength-standards/romanian-deadlift/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[32,37,43,49,54,60,65,70,75,80,85,90,95,99,104,108,112,116,121],"novice":[51,58,65,72,79,85,92,98,104,110,115,121,126,132,137,142,147,151,156],"intermediate":[76,85,93,102,110,117,125,132,139,145,152,158,164,170,176,182,188,193,198],"advanced":[106,117,127,136,145,154,163,171,179,186,194,201,208,214,221,227,233,240,245],"elite":[140,152,163,174,184,194,203,213,221,230,238,246,254,261,268,275,282,289,295]}},"stiff-leg-deadlift":{"name":"Stiff Leg Deadlift","url":"https://strengthlevel.com/strength-standards/stiff-leg-deadlift/kg","perDumbbell":false,"requestedAs":"stiff-legged-deadlift","male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[33,39,45,50,55,61,66,71,76,80,85,90,94,98,103,107,111,115,119],"novice":[54,61,68,75,82,88,94,100,106,112,117,122,128,133,138,142,147,152,156],"intermediate":[82,90,99,107,115,122,130,136,143,150,156,162,168,174,180,185,190,196,201],"advanced":[115,125,135,144,153,162,170,178,186,193,201,208,214,221,227,233,239,245,251],"elite":[151,163,175,185,196,205,215,224,232,240,248,256,264,271,278,285,291,298,304]}},"incline-dumbbell-bench-press":{"name":"Incline Dumbbell Bench Press","url":"https://strengthlevel.com/strength-standards/incline-dumbbell-bench-press/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[10,12,14,16,18,20,22,23,25,27,28,30,31,33,34,36,37,39,40],"novice":[16,19,21,23,25,27,29,32,33,35,37,39,41,42,44,46,47,49,51],"intermediate":[24,26,29,32,34,37,39,42,44,46,48,50,52,54,56,58,60,61,63],"advanced":[32,36,39,42,45,48,50,53,55,58,60,63,65,67,69,71,73,75,77],"elite":[42,46,49,53,56,59,62,65,68,71,73,76,78,81,83,85,87,89,91]}},"dumbbell-shoulder-press":{"name":"Dumbbell Shoulder Press","url":"https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[7,8,10,11,12,14,15,16,18,19,20,21,23,24,25,26,27,28,29],"novice":[12,14,15,17,19,21,22,24,25,27,28,30,31,33,34,35,37,38,39],"intermediate":[19,21,23,25,27,29,31,33,35,37,39,40,42,44,45,47,48,50,51],"advanced":[27,30,32,35,37,40,42,44,46,48,50,52,54,56,58,59,61,63,64],"elite":[36,40,43,46,48,51,54,56,59,61,63,65,67,69,71,73,75,77,79]}},"lat-pulldown":{"name":"Lat Pulldown","url":"https://strengthlevel.com/strength-standards/lat-pulldown/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[29,32,35,39,42,44,47,50,52,55,57,60,62,64,66,68,70,72,74],"novice":[43,47,50,54,57,61,64,67,70,73,76,79,81,84,86,89,91,93,95],"intermediate":[60,64,69,73,77,81,85,88,92,95,98,101,104,107,110,112,115,118,120],"advanced":[79,85,90,95,99,104,108,112,116,120,123,127,130,133,136,139,142,145,148],"elite":[101,107,113,118,123,128,133,137,142,146,150,154,157,161,164,167,171,174,177]}},"bent-over-row":{"name":"Bent Over Row","url":"https://strengthlevel.com/strength-standards/bent-over-row/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[23,27,31,36,40,44,48,52,56,59,63,67,70,74,77,80,84,87,90],"novice":[36,41,46,51,56,61,66,71,75,79,84,88,92,96,100,103,107,111,114],"intermediate":[52,59,65,71,77,83,88,93,99,104,108,113,118,122,127,131,135,139,143],"advanced":[72,80,87,94,101,107,114,120,125,131,136,142,147,152,157,161,166,170,175],"elite":[94,103,111,119,127,134,141,147,154,160,166,172,178,183,188,194,199,203,208]}},"sled-leg-press":{"name":"Sled Leg Press","url":"https://strengthlevel.com/strength-standards/sled-leg-press/kg","perDumbbell":false,"requestedAs":"leg-press","male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[51,61,71,81,90,100,109,118,127,135,144,152,160,168,176,184,191,199,206],"novice":[89,102,115,127,139,151,162,173,184,194,205,214,224,234,243,252,261,269,278],"intermediate":[141,157,173,188,202,216,230,243,255,268,280,291,302,313,324,334,344,354,364],"advanced":[204,223,242,260,277,293,309,324,338,353,366,379,392,405,417,429,440,451,462],"elite":[275,298,319,339,359,377,395,412,429,444,460,475,489,503,516,529,542,554,567]}},"hack-squat":{"name":"Hack Squat","url":"https://strengthlevel.com/strength-standards/hack-squat/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[30,36,41,47,52,58,63,69,74,79,84,88,93,98,102,107,111,115,119],"novice":[58,66,73,81,88,95,102,109,115,121,127,133,139,145,150,156,161,166,171],"intermediate":[97,107,117,126,135,144,152,161,168,176,183,190,197,204,210,217,223,229,235],"advanced":[146,159,171,182,193,203,213,223,232,241,249,257,265,273,281,288,295,302,309],"elite":[203,218,231,245,257,269,280,291,302,312,321,331,340,349,357,365,373,381,389]}},"dumbbell-curl":{"name":"Dumbbell Curl","url":"https://strengthlevel.com/strength-standards/dumbbell-curl/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[4,5,6,6,7,8,8,9,9,10,11,11,12,12,13,13,14,14,15],"novice":[9,10,11,11,12,13,14,15,16,16,17,18,19,19,20,21,21,22,22],"intermediate":[15,16,18,19,20,21,22,23,24,25,26,27,28,28,29,30,31,31,32],"advanced":[23,25,26,28,29,30,32,33,34,35,36,37,38,39,40,41,42,43,44],"elite":[32,34,36,38,39,41,42,44,45,47,48,49,50,51,52,53,54,55,56]}},"hammer-curl":{"name":"Hammer Curl","url":"https://strengthlevel.com/strength-standards/hammer-curl/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[5,6,7,8,9,10,11,12,12,13,14,15,16,17,17,18,19,20,20],"novice":[9,10,12,13,14,15,16,18,19,20,21,22,23,24,25,26,27,27,28],"intermediate":[15,16,18,20,21,23,24,25,27,28,29,30,31,33,34,35,36,37,38],"advanced":[22,24,26,28,29,31,33,34,36,37,39,40,41,43,44,45,46,48,49],"elite":[30,32,34,37,39,41,42,44,46,48,49,51,52,54,55,57,58,59,61]}},"tricep-pushdown":{"name":"Tricep Pushdown","url":"https://strengthlevel.com/strength-standards/tricep-pushdown/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[10,12,14,16,18,20,22,23,25,27,29,30,32,34,35,37,38,40,41],"novice":[21,23,26,29,31,34,36,39,41,43,46,48,50,52,54,56,58,59,61],"intermediate":[36,40,43,47,50,53,56,59,62,65,67,70,72,75,77,79,82,84,86],"advanced":[55,60,64,69,73,76,80,83,87,90,93,96,99,102,105,107,110,113,115],"elite":[78,83,89,93,98,102,107,111,115,118,122,125,129,132,135,138,141,144,147]}},"leg-extension":{"name":"Leg Extension","url":"https://strengthlevel.com/strength-standards/leg-extension/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[29,32,36,39,42,45,48,51,53,56,58,61,63,65,68,70,72,74,76],"novice":[49,53,57,61,65,69,72,76,79,82,85,88,91,94,97,99,102,104,107],"intermediate":[75,80,85,90,95,99,103,108,111,115,119,122,126,129,132,135,138,141,144],"advanced":[106,113,119,125,130,135,140,145,149,154,158,162,166,170,173,177,180,183,187],"elite":[142,149,156,163,169,175,180,186,191,196,201,205,209,214,218,222,225,229,233]}},"lying-leg-curl":{"name":"Lying Leg Curl","url":"https://strengthlevel.com/strength-standards/lying-leg-curl/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[15,18,21,23,25,28,30,32,35,37,39,41,43,45,47,49,51,52,54],"novice":[27,31,34,37,40,43,46,49,51,54,57,59,62,64,66,68,71,73,75],"intermediate":[43,47,52,55,59,63,66,70,73,76,79,82,85,87,90,93,95,98,100],"advanced":[63,68,73,77,82,86,90,94,98,101,105,108,111,114,117,120,123,126,129],"elite":[85,91,96,102,107,112,116,121,125,129,133,137,140,144,147,150,154,157,160]}},"seated-leg-curl":{"name":"Seated Leg Curl","url":"https://strengthlevel.com/strength-standards/seated-leg-curl/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[23,26,29,31,34,36,39,41,44,46,48,50,52,54,56,58,60,62,63],"novice":[38,42,45,49,52,55,58,61,64,67,69,72,74,77,79,81,84,86,88],"intermediate":[58,63,67,72,76,79,83,86,90,93,96,99,102,105,107,110,113,115,118],"advanced":[83,89,94,99,103,108,112,116,120,123,127,130,134,137,140,143,146,149,152],"elite":[111,117,123,128,134,139,144,148,152,157,161,164,168,172,175,179,182,185,188]}},"dumbbell-lateral-raise":{"name":"Dumbbell Lateral Raise","url":"https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[2,3,3,4,4,5,5,6,6,6,7,7,8,8,8,9,9,10,10],"novice":[6,6,7,8,9,9,10,10,11,12,12,13,13,14,14,15,15,16,16],"intermediate":[11,12,13,14,15,16,16,17,18,19,19,20,21,22,22,23,23,24,25],"advanced":[18,19,20,22,23,24,25,26,27,28,28,29,30,31,32,32,33,34,34],"elite":[26,28,29,31,32,33,34,35,37,38,39,40,40,41,42,43,44,45,46]}},"chest-supported-dumbbell-row":{"name":"Chest Supported Dumbbell Row","url":"https://strengthlevel.com/strength-standards/chest-supported-dumbbell-row/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[6,7,9,10,12,13,14,16,17,19,20,21,23,24,25,26,28,29,30],"novice":[12,14,16,18,20,22,24,26,28,30,31,33,35,36,38,39,41,42,44],"intermediate":[22,25,27,30,32,35,37,39,42,44,46,48,50,52,54,55,57,59,61],"advanced":[34,38,41,44,47,50,53,56,58,61,63,66,68,70,72,74,76,78,80],"elite":[49,53,57,60,64,67,71,74,77,80,82,85,88,90,93,95,97,99,102]}},"ez-bar-curl":{"name":"EZ Bar Curl","url":"https://strengthlevel.com/strength-standards/ez-bar-curl/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[14,16,18,20,21,23,25,26,28,30,31,33,34,35,37,38,39,41,42],"novice":[21,24,26,28,31,33,35,36,38,40,42,44,45,47,48,50,51,53,54],"intermediate":[31,34,37,39,42,44,46,49,51,53,55,57,59,61,62,64,66,67,69],"advanced":[42,46,49,52,55,58,60,63,65,67,70,72,74,76,78,80,82,84,85],"elite":[55,59,62,66,69,72,75,78,80,83,85,88,90,92,95,97,99,101,103]}},"lying-tricep-extension":{"name":"Lying Tricep Extension","url":"https://strengthlevel.com/strength-standards/lying-tricep-extension/kg","perDumbbell":false,"requestedAs":"skull-crusher","male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[8,10,12,14,16,18,20,22,24,26,27,29,31,33,35,36,38,40,41],"novice":[15,18,20,23,25,28,30,33,35,37,39,42,44,46,48,50,52,54,56],"intermediate":[25,28,31,34,38,41,43,46,49,52,54,57,59,62,64,66,69,71,73],"advanced":[37,41,45,48,52,56,59,62,65,68,71,74,77,80,83,85,88,90,93],"elite":[50,55,60,64,68,72,76,80,83,87,90,93,96,100,103,105,108,111,114]}}},"missing":["leg-press: site has no plain 'leg-press' page (only sled-, horizontal-, vertical- and single-leg-press); the 45-degree sled version is included as 'sled-leg-press'","skull-crusher: no page by that name; the site's equivalent, 'lying-tricep-extension', is included instead"]};
-const KEY='log-tester-v1',APP_V='T2.1 (build 28)';
+const KEY='log-tester-v1',APP_V='T2.2 (build 29)';
 /* training days come from the user's own plan (D.plan). A session stores the id of its day and the name it had. */
 const PLAN_COLS=['var(--papaya)','var(--blue)','var(--pink)','var(--teal)','var(--yellow)','var(--violet)','var(--green)'];
 function planDays(){return (D&&D.plan&&Array.isArray(D.plan.days))?D.plan.days:[];}
@@ -2208,7 +2257,7 @@ function load(){
   if(ok&&!newer&&oldV<SCHEMA&&migrate(oldV)){DATA_V++;_flush();}
   if(ok&&!newer&&t21Migrate()){DATA_V++;_flush();}
   histLoad();HIST_BASE=_snapshot();
-  draw();
+  draw();restRestore();
   storeWarn(!ok?'off':newer?'newer':'');
   obMaybe();
 }
@@ -3790,7 +3839,7 @@ Object.assign(IC,{
 const TABS=[['today','today','Today'],['train','dumbbell','Train'],['progress','progress','Progress'],['history','history','History']];
 const OLD_TAB={goals:'progress',trends:'progress',insights:'progress',cal:'history',journal:'history'};
 let PTAB='overview';
-function T(t){t=OLD_TAB[t]||t;if(t!=='progress')BK_DAY=null;if(HDAY&&!KEEP_CUR&&t!=='history'&&t!==tab){HDAY=null;cur=todayStr();}if(t==='history'&&HDAY)cur=HDAY;const changed=tab!==t;tab=t;if(changed)window.scrollTo(0,0);renderTabs();renderView(changed);syncWake();}
+function T(t){t=OLD_TAB[t]||t;EX_OPEN=null;if(t!=='progress')BK_DAY=null;if(HDAY&&!KEEP_CUR&&t!=='history'&&t!==tab){HDAY=null;cur=todayStr();}if(t==='history'&&HDAY)cur=HDAY;const changed=tab!==t;tab=t;if(changed)window.scrollTo(0,0);renderTabs();renderView(changed);syncWake();}
 function go(n){cur=shift(cur,n);refresh();}
 function goToday(){cur=todayStr();HDAY=null;refresh();}
 function editDay(d){openDay(d);}
@@ -3894,25 +3943,28 @@ document.addEventListener('visibilitychange',()=>{syncWake();if(document.visibil
 
 /* ---------- rest timer, docked above the tabs ---------- */
 let REST={end:0,total:0,h:0,label:'',done:false,goT:0,ex:''};
-function startRest(secs,label,ex){clearInterval(REST.h);REST={end:Date.now()+secs*1000,total:secs,h:setInterval(restTick,250),label:label||'',done:false,goT:0,ex:ex||''};buildRestBar();restTick();}
+function startRest(secs,label,ex){clearInterval(REST.h);REST={end:Date.now()+secs*1000,total:secs,h:setInterval(restTick,250),label:label||'',done:false,goT:0,ex:ex||''};restSaveState();buildRestBar();if(tab==='train')refresh();restTick();}
 function restTick(){if(!REST.total)return;const left=Math.ceil((REST.end-Date.now())/1000);
   if(left<=0&&!REST.done){REST.done=true;REST.goT=Date.now()+9000;beep();}
   if(REST.done&&Date.now()>REST.goT){stopRest();return;}
   updateRestBar();}
-function restAdj(d){if(!REST.total)return;REST.end+=d*1000;REST.total=Math.max(15,REST.total+d);if(REST.end>Date.now())REST.done=false;updateRestBar();}
-function stopRest(){clearInterval(REST.h);REST={end:0,total:0,h:0,label:'',done:false,goT:0,ex:''};updateRestBar();}
+function restAdj(d){if(!REST.total)return;REST.end+=d*1000;REST.total=Math.max(15,REST.total+d);if(REST.end>Date.now()){REST.done=false;REST.goT=0;}restSaveState();updateRestBar();}
+function stopRest(){const was=!!REST.total;clearInterval(REST.h);REST={end:0,total:0,h:0,label:'',done:false,goT:0,ex:''};restSaveState();updateRestBar();if(was&&tab==='train')refresh();}
 function buildRestBar(){const el=document.getElementById('restbar');if(!el)return;
   el.innerHTML=`<div class="rb" role="timer" aria-live="off"><i class="fill"></i><button class="rt" onclick="openRestSet()" aria-label="Set the rest time exactly">0:00</button><span class="rl"></span>
     <button onclick="restAdj(-15)" aria-label="15 seconds less">−15</button><button onclick="restAdj(15)" aria-label="15 seconds more">+15</button><button onclick="stopRest()" aria-label="Skip rest">${ic('x')}</button></div>`;
   updateRestBar();}
 function updateRestBar(){const el=document.getElementById('restbar');if(!el)return;
-  if(!REST.total){el.hidden=true;return;}el.hidden=false;
+  restRingTick();
+  const ring=tab==='train'?document.getElementById('rring'):null,ringVis=!!(ring&&ring.getBoundingClientRect().bottom>70);
+  if(!REST.total||ringVis){el.hidden=true;return;}el.hidden=false;
   const rb=el.querySelector('.rb');if(!rb){buildRestBar();return;}
   const left=Math.max(0,Math.ceil((REST.end-Date.now())/1000)),pct=Math.min(100,(1-left/REST.total)*100);
   rb.classList.toggle('go',REST.done);
   rb.querySelector('.fill').style.width=(REST.done?100:pct)+'%';
   rb.querySelector('.rt').textContent=REST.done?'Go':`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
   rb.querySelector('.rl').textContent=REST.done?'Rest done. Next set.':(REST.label||'Resting');
+  rb.style.setProperty('--c',exColour());
 }
 
 /* ---------- small helpers ---------- */
@@ -4097,15 +4149,15 @@ function vTrain(){
     <div class="acts" style="grid-template-columns:1fr"><button class="btn" onclick="openSessionPicker()">Train after all</button></div></section>`;
   const st=sessionStats(cur),mins=w.start?Math.max(1,Math.round(((w.end||Date.now())-w.start)/60000)):null;
   const tg=w.exercises.map((e,i)=>({e,i}));
-  const next=nextSetPos();
+  const next=nextSetPos(),oi=openIdx(),oss=oi!=null&&w.exercises[oi]?w.exercises[oi].ss:null,isOpen=i=>i===oi||(oss&&w.exercises[i].ss===oss);
   return `<header class="sess-h"><div><div class="tt">${esc(tLabel(w.type,w))}${w.short?' <span class="tag" style="vertical-align:middle">Short</span>':''}</div>
       <div class="ss"><span id="elapsed">${w.end?'Finished · ':''}${mins?mins+' min · ':''}</span>${st.sets} of ${st.total} sets</div></div>
     <button class="iconbtn" onclick="openSessionMenu()" aria-label="Session options">${ic('more')}</button></header>
   ${pastPill()}
-  <div class="prog" style="margin:-4px 0 14px"><i style="width:${st.total?Math.round(st.sets/st.total*100):0}%"></i></div>
+  <div class="prog" style="margin:-4px 0 14px;--xc:${exColour()}"><i style="width:${st.total?Math.round(st.sets/st.total*100):0}%"></i></div>
   ${w.mode&&!['normal','easy','push'].includes(w.mode)?`<button class="modebar" style="width:100%;text-align:left" onclick="openModeInfo()">${ic(w.mode==='maintain'?'cap':w.mode==='easy'?'moon':w.mode==='ret'?'history':w.mode==='deload'?'pause':'bolt')}<span class="grow"><b>${MODE_COPY[w.mode]||'Normal day'}</b>${w.mode==='push'?' · targets go up where you earned it':''}</span>${ic('info')}</button>`:''}
-  <div class="cmpkey" aria-label="Colour key, compared with last session"><span>vs last time</span><span><b class="up">▲</b> beat it</span><span><b class="same">=</b> matched</span><span><b class="down">▼</b> below</span></div>
-  ${tg.length?tg.map(({e,i})=>exCard(e,i,next)).join(''):`<div class="card">${emptyState('lift','No exercises yet','Add the first one and log your sets as you go.')}</div>`}
+  ${restHead()}
+  <div class="exs" style="--xc:${exColour()}">${tg.length?tg.map(({e,i})=>isOpen(i)?exCard(e,i,next):exLine(e,i)).join(''):`<div class="card">${emptyState('lift','No exercises yet','Add the first one and log your sets as you go.')}</div>`}</div>
   <button class="addex" onclick="openAddExercise()">${ic('plus')} Add exercise</button>
   ${w.end?`<div class="card" style="margin-top:12px"><b>Session finished</b><div class="muted small">${plural(st.sets,'set')} · ${kgn(st.vol)} ${U()} moved</div>
      <div class="row" style="margin-top:12px"><button class="btn grow" onclick="resumeSession()">${ic('play')} Resume</button><button class="btn grow" onclick="openFinish(true)">Summary</button></div></div>`
@@ -4140,11 +4192,36 @@ function exCard(e,i,next){
       ${vs?`<span class="vs ${vs.cls}" aria-label="${vs.label}">${vs.glyph} ${vs.txt}</span>`:''}
       <button class="iconbtn" onclick="openExMenu(${i})" aria-label="Options for ${esc(e.name)}">${ic('more')}</button></div>
     ${pain&&!e.painAck?`<div class="warnb">${ic('alert')}<span class="grow">Pain noted ${nice(pain.d).a}${pain.note&&pain.note!=='Pain flagged'?': '+esc(pain.note):''}</span><button class="btn" onclick="openSwap(${i})">Swap</button></div>`:''}
-    ${tg&&tg.why?`<div class="why">${ic('target')}<span>${esc(tg.why)}</span></div>`:''}
+    ${tg&&tg.why&&!['ret','deload','maintain'].includes(tg.mode)?`<div class="why">${ic('target')}<span>${esc(tg.why)}</span></div>`:''}
     ${(()=>{if(!isBarbell(e.name))return '';const nx=e.sets.find(x=>!isDone(x))||e.sets[e.sets.length-1],pw=nx?num0(num0(nx.weight)!=null?nx.weight:nx.tw):null,pt=pw?plateText(pw):'';return pt?`<div class="plates">${ic('plates')}<span><b>${kg(pw)} ${U()}</b> = ${pt}</span></div>`:'';})()}
     <div class="sets">${rows.join('')}</div>
     <div class="exf"><button class="btn" onclick="addSetTo(${i})">${ic('plus')} Set</button><button class="btn" onclick="startRest(restFor(${JSON.stringify(e.name).replace(/"/g,'&quot;')}).secs,${JSON.stringify(e.name).replace(/"/g,'&quot;')},${JSON.stringify(e.name).replace(/"/g,'&quot;')})">${ic('timer')} Rest ${fmtRest(restFor(e.name).secs)}</button></div></div>`;
 }
+/* ---------- T2.2: one open exercise, the rest as single lines ---------- */
+let EX_OPEN=null;
+function exColour(){const w=D&&D.workouts[cur];return w&&planDay(w.type)?typeCol(w.type):'var(--papaya)';}
+function openIdx(){const w=D.workouts[cur];if(!w)return null;if(EX_OPEN!=null&&w.exercises[EX_OPEN]&&!w.exercises[EX_OPEN].skipped)return EX_OPEN;const n=nextSetPos();return n?+n.split(':')[0]:null;}
+function exLine(e,i){const ds=doneSets(e),all=e.sets.length,done=all>0&&ds.length===all;
+  const w0=ds.length?Math.max(...ds.map(x=>+x.weight||0)):(()=>{const x=e.sets[0]||{};const v=num0(x.weight);return v!=null?v:num0(x.tw);})();
+  return `<button class="exl${done?' done':''}${e.skipped?' skipped':''}" id="ex-${i}" data-k="exl-${i}" onclick="exOpen(${i})" aria-label="Open ${esc(e.name)}"><span class="exl-c">${done?ic('check'):ds.length?`<i style="--p:${Math.round(ds.length/all*100)}%"></i>`:''}</span>
+    <span class="exl-t"><b>${esc(e.name)}</b><span>${e.skipped?'Skipped':`${ds.length&&!done?ds.length+' of ':''}${plural(all,'set')}${w0?' · '+kg(w0)+' '+U():''}`}</span></span>${ic('right','chev')}</button>`;}
+function exOpen(i){EX_OPEN=i;refresh();setTimeout(()=>{const el=document.getElementById('ex-'+i);if(el)el.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});},60);}
+/* ---------- T2.2: the rest timer takes over the session header ---------- */
+const RR=58,RRC=2*Math.PI*RR;
+function restHead(){if(!REST.total)return '';const nx=nextSetPos(),w=D.workouts[cur],e=nx&&w?w.exercises[+nx.split(':')[0]]:null;
+  return `<section class="rring" id="rring" data-k="rring" style="--c:${exColour()}" role="timer" aria-label="Rest timer">
+    <div class="rr-dial"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${RR}" fill="none" stroke="color-mix(in srgb,var(--c) 22%,transparent)" stroke-width="9"/><circle class="rr-arc" cx="66" cy="66" r="${RR}" fill="none" stroke="var(--c)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${RRC.toFixed(1)}" transform="rotate(-90 66 66)"/></svg>
+      <button class="rr-t" onclick="openRestSet()" aria-label="Set the rest time exactly">0:00</button></div>
+    <div class="rr-side"><span class="rr-k">Rest</span><b class="rr-l">${esc(REST.label||'')}</b><span class="rr-n">${e?'Next: '+esc(e.name):'Last set done'}</span>
+      <div class="rr-b"><button onclick="restAdj(-15)" aria-label="15 seconds less">−15</button><button onclick="restAdj(15)" aria-label="15 seconds more">+15</button><button class="sk" onclick="stopRest()">Skip</button></div></div></section>`;}
+function restRingTick(){const r=document.getElementById('rring');if(!r||!REST.total)return;const left=Math.max(0,Math.ceil((REST.end-Date.now())/1000)),f=REST.done?0:Math.max(0,Math.min(1,left/REST.total));
+  const a=r.querySelector('.rr-arc');if(a)a.style.strokeDashoffset=(RRC*(1-f)).toFixed(1);const t=r.querySelector('.rr-t');if(t)t.textContent=REST.done?'Go':`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  r.classList.toggle('go',REST.done);}
+function restSaveState(){try{if(REST.total)localStorage.setItem(KEY+':rest',JSON.stringify({end:REST.end,total:REST.total,label:REST.label,ex:REST.ex,d:cur}));else localStorage.removeItem(KEY+':rest');}catch(e){}}
+function restRestore(){try{const r=JSON.parse(localStorage.getItem(KEY+':rest')||'null');if(!r||!r.end||r.d!==todayStr()||Date.now()>r.end+9000){localStorage.removeItem(KEY+':rest');return;}
+  clearInterval(REST.h);REST={end:r.end,total:r.total,h:setInterval(restTick,250),label:r.label||'',done:false,goT:0,ex:r.ex||''};buildRestBar();restTick();}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&REST.total)restTick();});
+window.addEventListener('scroll',()=>{if(REST.total)updateRestBar();},{passive:true});
 function fmtRest(s){return s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:s+'s';}
 /* green / yellow / red against the same set last session. Arrow and sign carry it too, never colour alone. */
 function num0(v){return v===''||v==null||isNaN(+v)?null:+v;}
@@ -4174,7 +4251,7 @@ function setRow(e,i,j,s,prior,next,pv){
     <button class="sl${isW?' w':''}" onclick="openPad(${i},'${j}')" aria-label="${isW?'Warm-up':'Set '+(j+1)} details">${isW?'W<small>warm</small>':(j+1)}${tags}</button>
     <button class="val${tW?' tgt':''}${cmp&&cmp.w?' c-'+cmp.w.c:''}" onclick="openPad(${i},'${j}','weight')" aria-label="Weight"><span class="vn">${showW}<small>${U()}</small></span>${cw}</button>
     <button class="val${tR?' tgt':''}${cmp&&cmp.r?' c-'+cmp.r.c:''}" onclick="openPad(${i},'${j}','reps')" aria-label="Reps"><span class="vn">${showR}<small>reps</small></span>${cr}</button>
-    <button class="chk" style="${isNext?'border-color:var(--papaya);color:var(--papaya-hi);box-shadow:0 0 0 3px rgba(255,138,31,.18)':''}" onclick="tapCheck(${i},'${j}')" aria-label="${done?'Edit this set':'Log this set'}">${pb?ic('trophy'):ic('check')}</button></div>`;
+    <button class="chk" style="${isNext?'border-color:var(--xc,var(--papaya));color:var(--xc,var(--papaya-hi));box-shadow:0 0 0 3px color-mix(in srgb,var(--xc,var(--papaya)) 22%,transparent)':''}" onclick="tapCheck(${i},'${j}')" aria-label="${done?'Edit this set':'Log this set'}">${pb?ic('trophy'):ic('check')}</button></div>`;
 }
 function getSet(i,j){const e=D.workouts[cur].exercises[i];return j==='w'?e.warmup:e.sets[+j];}
 function tapCheck(i,j){
@@ -4194,13 +4271,18 @@ function completeSet(i,j){
     const key=cur+'|'+e.name+'|'+s.weight;
     if(prior>0&&+s.weight>prior&&+s.weight>=others&&!CELEBRATED.has(key)){CELEBRATED.add(key);celebratePB(e.name,+s.weight,s.reps,prior);}
   }
+  {const ex=w.exercises[i];if(ex.sets.every(isDone)&&(!ex.warmup||isDone(ex.warmup))){if(EX_OPEN===i)EX_OPEN=null;refresh();const n=openIdx();if(n!=null&&n!==i)setTimeout(()=>{const el=document.getElementById('ex-'+n);if(el)el.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});},280);}}
   if(w.back)return; /* filled in after the fact: no rest timer */
+  /* smart skip: no timer on past days, or when sets are ticked seconds apart (logging after the workout) */
+  if(cur!==todayStr())return;
+  {const now=Date.now(),others=w.exercises.flatMap(x=>[x.warmup,...x.sets]).filter(x=>x&&x!==s&&x.t).map(x=>+x.t),prevT=others.length?Math.max(...others):0;
+   if(prevT&&now-prevT<8000){if(REST.total)stopRest();return;}}
   /* supersets: go straight to the partner exercise, rest after the round */
   if(e.ss&&j!=='w'){const k=w.exercises.findIndex((x,ix)=>ix>i&&x.ss===e.ss&&!x.skipped&&x.sets[+j]&&!isDone(x.sets[+j]));
     if(k>-1){toast(`Now: ${w.exercises[k].name}`,'Superset, no rest in between');const el=document.getElementById('ex-'+k);if(el)el.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});return;}}
   if(P().restMode==='off')return;
   const r=j==='w'?{secs:60,learned:false}:restFor(e.name);
-  startRest(r.secs,`${e.name}${r.fixed?' · your set rest':r.learned?' · your usual rest':''} · tap time to change`,e.name);
+  startRest(r.secs,e.name,e.name);
   if(!nextSetPos())setTimeout(()=>toast('All sets logged','Tap Finish workout when you are done.'),400);
 }
 
