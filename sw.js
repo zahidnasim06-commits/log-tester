@@ -2,8 +2,8 @@
    Network first: when online you always get the newest version; the copy kept here is only used with no signal.
    Only the app's own files are kept (the page, its icon and the barbell pictures). Your logged data lives in the browser's
    storage and is never touched or cached by this file. */
-const CACHE = 'log-shell-v2';
-const IMGS = ["./img/b/dumbbell.webp", "./img/b/inner.webp", "./img/b/kg1.25.webp", "./img/b/kg10.webp", "./img/b/kg15.webp", "./img/b/kg2.5.webp", "./img/b/kg20.webp", "./img/b/kg25.webp", "./img/b/kg5.webp", "./img/b/lb10.webp", "./img/b/lb2.5.webp", "./img/b/lb25.webp", "./img/b/lb35.webp", "./img/b/lb45.webp", "./img/b/lb5.webp", "./img/b/shaft.webp", "./img/b/sleeveL.webp", "./img/b/sleeveR.webp", "./img/b/spring.webp"];
+const CACHE = 'log-shell-v3';
+const IMGS = ["./img/b/dumbbell.webp", "./img/b/inner.webp", "./img/b/inner_L.webp", "./img/b/kg1.25.webp", "./img/b/kg1.25_L.webp", "./img/b/kg10.webp", "./img/b/kg10_L.webp", "./img/b/kg15.webp", "./img/b/kg15_L.webp", "./img/b/kg2.5.webp", "./img/b/kg2.5_L.webp", "./img/b/kg20.webp", "./img/b/kg20_L.webp", "./img/b/kg25.webp", "./img/b/kg25_L.webp", "./img/b/kg5.webp", "./img/b/kg5_L.webp", "./img/b/lb10.webp", "./img/b/lb10_L.webp", "./img/b/lb2.5.webp", "./img/b/lb2.5_L.webp", "./img/b/lb25.webp", "./img/b/lb25_L.webp", "./img/b/lb35.webp", "./img/b/lb35_L.webp", "./img/b/lb45.webp", "./img/b/lb45_L.webp", "./img/b/lb5.webp", "./img/b/lb5_L.webp", "./img/b/shaft.webp", "./img/b/sleeveL.webp", "./img/b/sleeveR.webp", "./img/b/sleeveR_L.webp", "./img/b/spring.webp", "./img/b/spring_L.webp"];
 const SHELL = ['./', './index.html', './icon.png', ...IMGS];
 
 self.addEventListener('install', e => {

@@ -1539,7 +1539,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .hf-load{position:relative;margin:auto 0 4px;}
 .hf-load .lv-l{color:rgba(255,255,255,.75);font-size:11.5px;}.hf-load .lv-l b{display:none;}
 .plates2{margin:6px 0 10px;}
-.plates2 .loadv{flex-direction:row;gap:10px;justify-content:flex-start;}
+.plates2 .loadv{flex-direction:column;gap:4px;align-items:flex-start;}
 .plates2 .loadv svg{max-width:150px;flex:0 0 auto;}
 .plates2 .lv-l{text-align:left;}
 .lvup-bar{margin:-6px auto 20px;max-width:280px;}
@@ -1616,7 +1616,7 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 .bh{display:block;height:auto;}
 .mbody{display:flex;gap:0;flex:0 0 auto;height:104px;margin:-4px -6px 0 0;}
 .mbody .bh{height:104px;width:auto;}
-.mbody .bh>g:first-of-type{fill:#22252B;}
+.mbody .bh>g:first-of-type{fill:#1E2025;}
 .mface .bh.big{width:100%;max-width:300px;margin:0 auto;}
 .bh .mg{cursor:pointer;}
 .dr-credit{margin:0;font-size:14px;color:var(--tx2);min-height:44px;display:flex;align-items:center;}
@@ -1630,7 +1630,10 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 .bb img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;}
 .bb-sh{position:absolute;left:8%;right:8%;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));}
 .bb.anim .bp{animation:bpIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 110ms + 150ms);}
-@keyframes bpIn{from{transform:translate(var(--dx),var(--dy));opacity:0;}to{transform:none;opacity:1;}}
+@keyframes bpIn{from{transform:translateX(var(--dx));opacity:0;}to{transform:none;opacity:1;}}
+.bb img.fl{transform:scaleX(-1);}
+@keyframes bpInF{from{transform:translateX(var(--dx)) scaleX(-1);opacity:0;}to{transform:scaleX(-1);opacity:1;}}
+.bb.anim .bp.fl{animation-name:bpInF;}
 @media (prefers-reduced-motion: reduce){.bb.anim .bp{animation:none;}}
 .loadv .bb{margin:0 auto;}
 .plates2 .loadv .bb{margin:0;}
@@ -1864,14 +1867,15 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 
   // ---------- personal best ----------
   function barRow(ctx, b) {                                         // the rendered barbell, layered like in the app
-    const B = b.layout, sc = Math.min(1.25, CW * .86 / B.w, 190 / B.h), bh = B.h * sc, h = bh + 74;
+    const B = b.layout, sc = Math.min(1, CW * .9 / B.w, 200 / B.h), bh = B.h * sc, h = bh + 74;
     return { h, gap: 36, draw: y => {
       const ox = M + (CW - B.w * sc) / 2;
       ctx.save(); const gy = y + (B.floor - B.y0) * sc, g = ctx.createRadialGradient(M + CW / 2, gy, 0, M + CW / 2, gy, B.w * sc * .5);
       g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.setTransform(1, 0, 0, .12, 0, gy * .88); ctx.fillRect(M, gy - B.w * sc * .5, CW, B.w * sc); ctx.restore();
       B.items.forEach(it => { const im = (typeof BAR_IMG !== 'undefined' ? BAR_IMG : {})[it.k]; if (!im || !im.complete || !im.naturalWidth) return;
         const x = ox + (it.l - B.x0) * sc, yy = y + (it.t - B.y0) * sc, cl = it.clip || 0;
-        ctx.drawImage(im, cl, 0, it.w - cl, it.h, x + cl * sc, yy, (it.w - cl) * sc, it.h * sc); });
+        if (it.clipR) ctx.drawImage(im, 0, 0, it.clipR, it.h, x, yy, it.clipR * sc, it.h * sc);
+        else ctx.drawImage(im, cl, 0, it.w - cl, it.h, x + cl * sc, yy, (it.w - cl) * sc, it.h * sc); });
       if (b.label) { const c = cap(ctx, SZ.label, F.strong); text(ctx, b.label, M + CW / 2 - tw(ctx, b.label, SZ.label, F.strong) / 2, y + bh + c + 26, SZ.label, F.strong, C.tx2); }
     } };
   }
@@ -4634,7 +4638,7 @@ function exCard(e,i,next){
       <button class="iconbtn" onclick="openExMenu(${i})" aria-label="Options for ${esc(e.name)}">${ic('more')}</button></div>
     ${pain&&!e.painAck?`<div class="warnb">${ic('alert')}<span class="grow">Pain noted ${nice(pain.d).a}${pain.note&&pain.note!=='Pain flagged'?': '+esc(pain.note):''}</span><button class="btn" onclick="openSwap(${i})">Swap</button></div>`:''}
     ${tg&&tg.why&&!['ret','deload','maintain'].includes(tg.mode)?`<div class="why">${ic('target')}<span>${esc(tg.why)}</span></div>`:''}
-    ${(()=>{if(!isBarbell(e.name))return '';const nx=e.sets.find(x=>!isDone(x))||e.sets[e.sets.length-1],pw=nx?num0(num0(nx.weight)!=null?nx.weight:nx.tw):null,pt=pw?loadVisual(e.name,pw,{w:200,h:56,dbw:110,dbh:40}):'';return pt?`<div class="plates2">${pt}</div>`:'';})()}
+    ${(()=>{if(!isBarbell(e.name))return '';const nx=e.sets.find(x=>!isDone(x))||e.sets[e.sets.length-1],pw=nx?num0(num0(nx.weight)!=null?nx.weight:nx.tw):null,pt=pw?loadVisual(e.name,pw,{w:230,dbw:96}):'';return pt?`<div class="plates2">${pt}</div>`:'';})()}
     <div class="sets">${rows.join('')}</div>
     <div class="exf"><button class="btn" onclick="addSetTo(${i})">${ic('plus')} Set</button><button class="btn" onclick="startRest(restFor(${JSON.stringify(e.name).replace(/"/g,'&quot;')}).secs,${JSON.stringify(e.name).replace(/"/g,'&quot;')},${JSON.stringify(e.name).replace(/"/g,'&quot;')})">${ic('timer')} Rest ${fmtRest(restFor(e.name).secs)}</button></div></div>`;
 }
@@ -6349,7 +6353,7 @@ function holoCard(c,i){
   return `<div class="holo${isNew?' is-new':''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(c.name)} personal best ${kg(c.best.top)} ${U()}. Tap to flip." onclick="flipPB(this)" onkeydown="if(event.key==='Enter'){flipPB(this);}"><div class="holo-tilt"><div class="holo-in">
     <div class="holo-face holo-front"><div class="holo-foil"></div><div class="holo-glare"></div>
       <div class="hf-top"><span><span class="holo-tag">${isNew?'New PB':'PB'}</span><span class="hf-type">Heaviest weight</span></span>${ri>=0?`<span class="hf-rank" title="${RANKS[ri].l}">${rankBadge(ri,24)}</span>`:''}<span class="hf-date">${nice(c.best.d).a} ${c.best.d.slice(0,4)}</span></div>
-      <div class="hf-load">${loadVisual(c.name,c.best.top,{w:220,h:78,anim:ANIM,dbw:120,dbh:46})}</div>
+      <div class="hf-load">${loadVisual(c.name,c.best.top,{w:176,anim:ANIM,dbw:110})}</div>
       <div class="holo-ex">${esc(c.name)}</div>
       <div class="holo-num">${kg(c.best.top)}<small>${U()}</small></div>
       <div class="holo-meta">${r===1?'1 rep':r>1?`${r} reps · est. max ${kg(e1)}${U()}`:'Reps not logged'}</div>
@@ -6828,7 +6832,7 @@ function bhFigure(side,colOf,o){o=o||{};const parts=bhSet(side),gid='bhg'+(o.cls
 
 /* small front + back pair on Train cards: lit in the day's plate colour */
 function tintCol(hex,t){const n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,m=v=>Math.round(v+(255-v)*t);return `rgb(${m(r)},${m(g)},${m(b)})`;}
-function miniBody(ms,col){col=tintCol(col||'#F4F4F2',.62);const f=k=>{const v=ms[k]||0;return v>=.5?{c:col,w:v,o:v>=.9?1:.7}:null;};
+function miniBody(ms,col){const f=k=>{const v=ms[k]||0;return v>=.5?{c:'#FFFFFF',w:v,o:v>=.9?1:.72}:null;};
   return `<div class="mbody">${bhFigure('front',f,{cls:'mini',sw:.5,glow:true})}${bhFigure('back',f,{cls:'mini',sw:.5,glow:true})}</div>`;}
 
 /* Overview map: heat scale with a soft glow, tap a muscle to pick it */
@@ -6842,32 +6846,30 @@ function bodySvg(side,vals,anim){const f=k=>{const c=mapColour(k,vals[k]||0);ret
    28 mm shaft, 50 mm sleeves 415 mm long. Orthographic, so one fixed step
    per mm along the bar (BAR_META.ux, px at 2x) places every piece exactly.
    ===================================================================== */
-const BAR_META={"ux":[0.35507,0.03912],"i":{"kg25":[106,190,53,95,27],"kg20":[104,188,52,94,22],"kg15":[92,168,46,84,20],"kg10":[76,138,38,69,17],"kg5":[56,98,28,49,14],"kg2.5":[48,82,24,41,12.5],"kg1.25":[40,70,20,35,11],"lb45":[104,190,52,95,24],"lb35":[92,168,46,84,21],"lb25":[76,138,38,69,18],"lb10":[56,98,28,49,14],"lb5":[48,82,24,41,12.5],"lb2.5":[40,70,20,35,11],"sleeveL":[162,42,155,29,0],"sleeveR":[162,42,7,13,0],"shaft":[476,68,238,34,0],"inner":[28,36,14,18,0],"spring":[30,55,15,39,40],"dumbbell":[146,114,73,57,0]}};
-
+const BAR_META={"ux":[0.53154,0],"i":{"kg25":[82,252,41,126,27],"kg25_L":[82,252,41,126,27],"kg20":[80,252,40,126,22],"kg20_L":[80,252,40,126,22],"kg15":[72,224,36,112,20],"kg15_L":[72,224,36,112,20],"kg10":[58,184,29,92,17],"kg10_L":[58,184,29,92,17],"kg5":[44,130,22,65,14],"kg5_L":[44,130,22,65,14],"kg2.5":[46,132,23,66,16],"kg2.5_L":[46,132,23,66,16],"kg1.25":[40,114,20,57,15],"kg1.25_L":[40,114,20,57,15],"lb45":[80,252,40,126,24],"lb45_L":[80,252,40,126,24],"lb35":[72,224,36,112,21],"lb35_L":[72,224,36,112,21],"lb25":[60,184,30,92,18],"lb25_L":[60,184,30,92,18],"lb10":[44,130,22,65,14],"lb10_L":[44,130,22,65,14],"lb5":[46,132,23,66,16],"lb5_L":[46,132,23,66,16],"lb2.5":[40,114,20,57,15],"lb2.5_L":[40,114,20,57,15],"sleeveL":[232,32,226,16,0],"sleeveR":[232,32,6,16,0],"shaft":[706,20,353,10,0],"inner":[30,44,15,22,0],"spring":[34,71,18,51,40],"sleeveR_L":[232,32,226,16,0],"inner_L":[30,44,15,22,0],"spring_L":[32,72,16,52,40],"dumbbell":[210,142,105,71,0]}};
 const BAR_DIR='img/b/';
 const BAR_X={shaft:0,inner:669,sleeve:683,sleeveLen:415,spring:40};
 function plateKey(w){return (isLb()?'lb':'kg')+String(w);}
 /* every piece with its 2x pixel position, in the order it is painted (far to near) */
-function barLayout(kgW){const L=loadBar(kgW),M=BAR_META,ux=M.ux,P=x=>[x*ux[0],x*ux[1]],items=[];
-  const add=(k,x,extra)=>{const m=M.i[k];if(!m)return;const [px,py]=P(x);items.push({k,x,l:px-m[2],t:py-m[3],w:m[0],h:m[1],...(extra||{})});};
-  const th=L.plates.map(p=>(M.i[plateKey(p[0])]||[0,0,0,0,15])[4]),need=th.reduce((a,t)=>a+t+1,0),room=BAR_X.sleeveLen-BAR_X.spring-8,k=need>room?room/need:1;
-  const pos=[];let x=BAR_X.sleeve+1;th.forEach(t=>{pos.push(x+t*k/2);x+=(t+1)*k;});const outer=x,springX=outer+BAR_X.spring/2;
-  // left side, far to near: sleeve, spring collar, plates from the outside in, inner collar
-  add('sleeveL',-BAR_X.sleeve);if(L.plates.length)add('spring',-springX);
-  for(let i=L.plates.length-1;i>=0;i--)add(plateKey(L.plates[i][0]),-pos[i],{pl:-1,i});
-  add('inner',-BAR_X.inner);add('shaft',0);
-  // right side, far to near: sleeve, inner collar, plates from the inside out, spring collar, then the bit of sleeve that sticks out past it
+function barLayout(kgW){const L=loadBar(kgW),M=BAR_META,ux=M.ux,P=x=>[x*ux[0],x*ux[1]],right=[];
+  const add=(k,x,extra)=>{const m=M.i[k];if(!m)return;const [px,py]=P(x);right.push({k,x,l:px-m[2],t:py-m[3],w:m[0],h:m[1],ax:m[2],...(extra||{})});};
+  const GAP=3,th=L.plates.map(p=>(M.i[plateKey(p[0])]||[0,0,0,0,15])[4]),need=th.reduce((a,t)=>a+t+GAP,0),room=BAR_X.sleeveLen-BAR_X.spring-8,k=need>room?room/need:1;
+  const pos=[];let x=BAR_X.sleeve+GAP;th.forEach(t=>{pos.push(x+t*k/2);x+=(t+GAP)*k;});const outer=x,springX=outer+BAR_X.spring/2;
+  // one side, far to near: sleeve, inner collar, plates from the inside out, spring collar, then the bit of sleeve past it
   add('sleeveR',BAR_X.sleeve);add('inner',BAR_X.inner);
   L.plates.forEach((p,i)=>add(plateKey(p[0]),pos[i],{pl:1,i}));
   if(L.plates.length){add('spring',springX);const m=M.i.sleeveR,cut=m[2]+(springX+BAR_X.spring/2-BAR_X.sleeve)*ux[0];add('sleeveR',BAR_X.sleeve,{clip:Math.max(0,cut)});}
+  // the other side is an exact mirror, so both sides look the same
+  const left=right.map(it=>{const k=it.k+'_L',m=M.i[k]||M.i[it.k],[px,py]=P(-it.x),cl=it.clip?m[0]-(m[2]-(it.clip-it.ax)):0;
+    return {...it,k:M.i[k]?k:it.k,l:px-m[2],t:py-m[3],w:m[0],h:m[1],ax:m[2],pl:it.pl?-1:0,clip:0,clipR:it.clip?Math.max(0,m[2]-(it.clip-it.ax)):0};});
+  const sh=M.i.shaft,items=[{k:'shaft',x:0,l:-sh[2],t:-sh[3],w:sh[0],h:sh[1]},...left,...right];
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;items.forEach(it=>{x0=Math.min(x0,it.l);y0=Math.min(y0,it.t);x1=Math.max(x1,it.l+it.w);y1=Math.max(y1,it.t+it.h);});
-  // the bar sits on its biggest plates: contact shadow under the lowest point
   return {L,items,x0,y0,w:x1-x0,h:y1-y0,floor:y1};}
-function barbellHTML(kgW,o){o=o||{};const B=barLayout(kgW),cssW=o.w||300,sc=Math.min(.5,cssW/B.w),W=B.w*sc,H=B.h*sc+10*sc+6;
-  const imgs=B.items.map(it=>{const st=`left:${((it.l-B.x0)*sc).toFixed(1)}px;top:${((it.t-B.y0)*sc).toFixed(1)}px;width:${(it.w*sc).toFixed(1)}px;height:${(it.h*sc).toFixed(1)}px`
-      +(it.clip?`;clip-path:inset(0 0 0 ${(it.clip*sc).toFixed(1)}px)`:'')+(it.pl?`;--dx:${(it.pl*46*sc*2).toFixed(1)}px;--dy:${(it.pl*5*sc*2).toFixed(1)}px;--i:${it.pl<0?it.i:it.i}`:'');
+function barbellHTML(kgW,o){o=o||{};const B=barLayout(kgW),cssW=o.w||300,sc=Math.min(1/3,cssW/B.w),W=B.w*sc,H=B.h*sc+8;
+  const imgs=B.items.map(it=>{const st=`left:${((it.l-B.x0)*sc).toFixed(2)}px;top:${((it.t-B.y0)*sc).toFixed(2)}px;width:${(it.w*sc).toFixed(2)}px;height:${(it.h*sc).toFixed(2)}px`
+      +(it.clip?`;clip-path:inset(0 0 0 ${(it.clip*sc).toFixed(2)}px)`:'')+(it.clipR?`;clip-path:inset(0 ${((it.w-it.clipR)*sc).toFixed(2)}px 0 0)`:'')+(it.pl?`;--dx:${(it.pl*40).toFixed(1)}px;--i:${it.i}`:'');
     return `<img src="${BAR_DIR}${it.k}.webp" alt="" draggable="false" decoding="async" class="${it.pl?'bp':''}" style="${st}">`;}).join('');
-  return `<div class="bb${o.anim?' anim':''}" style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px" role="img" aria-label="${esc(kg(+kgW))} ${U()} on the bar: ${esc(barLabel(B.L))}"><i class="bb-sh" style="top:${((B.floor-B.y0)*sc-4).toFixed(1)}px"></i>${imgs}</div>`;}
+  return `<div class="bb${o.anim?' anim':''}" style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px" role="img" aria-label="${esc(kg(+kgW))} ${U()} on the bar: ${esc(barLabel(B.L))}"><i class="bb-sh" style="top:${((B.floor-B.y0)*sc-3).toFixed(1)}px"></i>${imgs}</div>`;}
 function dumbbellHTML(kgW,o){o=o||{};const m=BAR_META.i.dumbbell,w=o.dbw||110,h=w*m[1]/m[0];
   return `<div class="bb db" style="width:${w}px;height:${(h+6).toFixed(1)}px" role="img" aria-label="${esc(kg(+kgW))} ${U()} dumbbell"><i class="bb-sh" style="top:${(h-4).toFixed(1)}px"></i><img src="${BAR_DIR}dumbbell.webp" alt="" style="left:0;top:0;width:${w}px;height:${h.toFixed(1)}px"></div>`;}
 /* the visual for a lift at a weight: bar, one dumbbell, or nothing for machines and cables */
