@@ -6846,9 +6846,10 @@ function bodySvg(side,vals,anim){const f=k=>{const c=mapColour(k,vals[k]||0);ret
    28 mm shaft, 50 mm sleeves 415 mm long. Orthographic, so one fixed step
    per mm along the bar (BAR_META.ux, px at 2x) places every piece exactly.
    ===================================================================== */
-const BAR_META={"ux":[0.53154,0],"i":{"kg25":[82,252,41,126,27],"kg25_L":[82,252,41,126,27],"kg20":[80,252,40,126,22],"kg20_L":[80,252,40,126,22],"kg15":[72,224,36,112,20],"kg15_L":[72,224,36,112,20],"kg10":[58,184,29,92,17],"kg10_L":[58,184,29,92,17],"kg5":[44,130,22,65,14],"kg5_L":[44,130,22,65,14],"kg2.5":[46,132,23,66,16],"kg2.5_L":[46,132,23,66,16],"kg1.25":[40,114,20,57,15],"kg1.25_L":[40,114,20,57,15],"lb45":[80,252,40,126,24],"lb45_L":[80,252,40,126,24],"lb35":[72,224,36,112,21],"lb35_L":[72,224,36,112,21],"lb25":[60,184,30,92,18],"lb25_L":[60,184,30,92,18],"lb10":[44,130,22,65,14],"lb10_L":[44,130,22,65,14],"lb5":[46,132,23,66,16],"lb5_L":[46,132,23,66,16],"lb2.5":[40,114,20,57,15],"lb2.5_L":[40,114,20,57,15],"sleeveL":[232,32,226,16,0],"sleeveR":[232,32,6,16,0],"shaft":[706,20,353,10,0],"inner":[30,44,15,22,0],"spring":[34,71,18,51,40],"sleeveR_L":[232,32,226,16,0],"inner_L":[30,44,15,22,0],"spring_L":[32,72,16,52,40],"dumbbell":[210,142,105,71,0]}};
+const BAR_META={"ux":[0.53154,0],"i":{"kg25":[82,252,41,126,27],"kg25_L":[82,252,41,126,27],"kg20":[80,252,40,126,22],"kg20_L":[80,252,40,126,22],"kg15":[72,224,36,112,20],"kg15_L":[72,224,36,112,20],"kg10":[58,184,29,92,17],"kg10_L":[58,184,29,92,17],"kg5":[44,130,22,65,14],"kg5_L":[44,130,22,65,14],"kg2.5":[46,132,23,66,16],"kg2.5_L":[46,132,23,66,16],"kg1.25":[40,114,20,57,15],"kg1.25_L":[40,114,20,57,15],"lb45":[80,252,40,126,24],"lb45_L":[80,252,40,126,24],"lb35":[72,224,36,112,21],"lb35_L":[72,224,36,112,21],"lb25":[60,184,30,92,18],"lb25_L":[60,184,30,92,18],"lb10":[44,130,22,65,14],"lb10_L":[44,130,22,65,14],"lb5":[46,132,23,66,16],"lb5_L":[46,132,23,66,16],"lb2.5":[40,114,20,57,15],"lb2.5_L":[40,114,20,57,15],"shaftS":[240,20,120,10,0],"sleeveL":[232,32,226,16,0],"sleeveR":[232,32,6,16,0],"shaft":[706,20,353,10,0],"inner":[30,44,15,22,0],"spring":[34,71,18,51,40],"sleeveR_L":[232,32,226,16,0],"inner_L":[30,44,15,22,0],"spring_L":[32,72,16,52,40],"dumbbell":[210,142,105,71,0]}};
 const BAR_DIR='img/b/';
-const BAR_X={shaft:0,inner:669,sleeve:683,sleeveLen:415,spring:40};
+const BAR_SHORT=655-218;   // shaft drawn at about a third of its 1310 mm so the plates show bigger
+const BAR_X={shaft:0,inner:669-BAR_SHORT,sleeve:683-BAR_SHORT,sleeveLen:415,spring:40};
 function plateKey(w){return (isLb()?'lb':'kg')+String(w);}
 /* every piece with its 2x pixel position, in the order it is painted (far to near) */
 function barLayout(kgW){const L=loadBar(kgW),M=BAR_META,ux=M.ux,P=x=>[x*ux[0],x*ux[1]],right=[];
@@ -6862,7 +6863,7 @@ function barLayout(kgW){const L=loadBar(kgW),M=BAR_META,ux=M.ux,P=x=>[x*ux[0],x*
   // the other side is an exact mirror, so both sides look the same
   const left=right.map(it=>{const k=it.k+'_L',m=M.i[k]||M.i[it.k],[px,py]=P(-it.x),cl=it.clip?m[0]-(m[2]-(it.clip-it.ax)):0;
     return {...it,k:M.i[k]?k:it.k,l:px-m[2],t:py-m[3],w:m[0],h:m[1],ax:m[2],pl:it.pl?-1:0,clip:0,clipR:it.clip?Math.max(0,m[2]-(it.clip-it.ax)):0};});
-  const sh=M.i.shaft,items=[{k:'shaft',x:0,l:-sh[2],t:-sh[3],w:sh[0],h:sh[1]},...left,...right];
+  const sh=M.i.shaftS,items=[{k:'shaftS',x:0,l:-sh[2],t:-sh[3],w:sh[0],h:sh[1]},...left,...right];
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;items.forEach(it=>{x0=Math.min(x0,it.l);y0=Math.min(y0,it.t);x1=Math.max(x1,it.l+it.w);y1=Math.max(y1,it.t+it.h);});
   return {L,items,x0,y0,w:x1-x0,h:y1-y0,floor:y1};}
 function barbellHTML(kgW,o){o=o||{};const B=barLayout(kgW),cssW=o.w||300,sc=Math.min(1/3,cssW/B.w),W=B.w*sc,H=B.h*sc+8;
