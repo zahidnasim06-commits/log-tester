@@ -6905,7 +6905,7 @@ function barScene(kgW,slide){const L=loadBar(kgW),T=isLb()?LB_LB:LB_KG,S=[],G=BA
     sideParts.forEach(p=>{const off=slide?slide(p.i||0):0,o=p.plate?off:0;S.push({...p,x0:sd>0?p.x0+o:-(p.x1+o),x1:sd>0?p.x1+o:-(p.x0+o),side:sd});});});
   return {L,S,Rmax:Math.max(225,...sideParts.map(p=>p.r))};}
 /* camera: three-quarter "product photo" view, perspective */
-function barCam(){const o=window.BARCAM||{},az=(o.az||46)*Math.PI/180,el=(o.el||16)*Math.PI/180,dist=o.dist||2300,tx=o.tx!=null?o.tx:180;
+function barCam(){const o=window.BARCAM||{},az=(o.az||36)*Math.PI/180,el=(o.el||15)*Math.PI/180,dist=o.dist||4200,tx=o.tx!=null?o.tx:80;
   const pos=[tx+Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist],tgt=[tx,-20,0];
   const f=[tgt[0]-pos[0],tgt[1]-pos[1],tgt[2]-pos[2]],fl=Math.hypot(...f);f.forEach((v,i)=>f[i]=v/fl);
   let r=[f[1]*0-f[2]*1,f[2]*0-f[0]*0,f[0]*1-f[1]*0];const rl=Math.hypot(...r);r=r.map(v=>v/rl);
@@ -6915,7 +6915,7 @@ function proj(c,p){const d=[p[0]-c.pos[0],p[1]-c.pos[1],p[2]-c.pos[2]],z=d[0]*c.
   return [(d[0]*c.r[0]+d[1]*c.r[1]+d[2]*c.r[2])/z*c.F,-(d[0]*c.u[0]+d[1]*c.u[1]+d[2]*c.u[2])/z*c.F,z];}
 const LIGHT=(()=>{const v=[.35,.85,.55],l=Math.hypot(...v);return v.map(x=>x/l);})();
 /* draw the whole loaded bar into a rectangle of a 2D context */
-function drawBarbell(ctx,X,Y,W,H,kgW,opts){opts=opts||{};const cam=barCam(),sc=barScene(kgW,opts.slide),N=56;
+function drawBarbell(ctx,X,Y,W,H,kgW,opts){opts=opts||{};const cam=barCam(),sc=barScene(kgW,opts.slide),N=120;
   // fit: the empty bar plus the largest plate so every load sits in the same frame
   // frame = the space a full-size plate could take anywhere on either sleeve, plus the bar ends: the same for every load
   const ext=[];[[-1100,25],[-1050,225],[-683,225],[683,225],[1050,225],[1100,25]].forEach(([x,r])=>{for(let a=0;a<24;a++){const t=a/24*Math.PI*2;ext.push(proj(cam,[x,Math.cos(t)*r,Math.sin(t)*r]));}});
@@ -6934,13 +6934,16 @@ function shade(col,n,metal,hi){const d=Math.max(0,n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[
 function drawSolid(ctx,P,cam,s,N){const ring=x=>{const a=[];for(let i=0;i<N;i++){const t=i/N*Math.PI*2;a.push([x,Math.cos(t)*s.r,Math.sin(t)*s.r]);}return a;};
   const A=ring(s.x0),B=ring(s.x1),PA=A.map(P),PB=B.map(P),toCam=p=>[cam.pos[0]-p[0],cam.pos[1]-p[1],cam.pos[2]-p[2]];
   // sides: only the quads that face the camera
-  for(let i=0;i<N;i++){const j=(i+1)%N,t=(i+.5)/N*Math.PI*2,n=[0,Math.cos(t),Math.sin(t)],m=[(s.x0+s.x1)/2,n[1]*s.r,n[2]*s.r],v=toCam(m);
+  const vis=[];for(let i=0;i<N;i++){const j=(i+1)%N,t=(i+.5)/N*Math.PI*2,n=[0,Math.cos(t),Math.sin(t)],m=[(s.x0+s.x1)/2,n[1]*s.r,n[2]*s.r],v=toCam(m);
     if(n[1]*v[1]+n[2]*v[2]<=0)continue;let col=s.col,k=.9,add=0;
     if(s.plate){const rim=rgbS(s.col,.78);[col,k,add]=shade(s.chrome?[200,203,208]:s.col,n,s.chrome,1);k*=.82;}
     else{[col,k,add]=shade(s.col,n,1,1.4);}
     ctx.fillStyle=rgbS(col,k,add);ctx.beginPath();ctx.moveTo(PA[i][0],PA[i][1]);ctx.lineTo(PA[j][0],PA[j][1]);ctx.lineTo(PB[j][0],PB[j][1]);ctx.lineTo(PB[i][0],PB[i][1]);ctx.closePath();ctx.fill();
-    ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.6;ctx.stroke();
-    if(s.plate){ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(PA[i][0],PA[i][1]);ctx.lineTo(PA[j][0],PA[j][1]);ctx.moveTo(PB[i][0],PB[i][1]);ctx.lineTo(PB[j][0],PB[j][1]);ctx.stroke();}}
+    ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.8;ctx.lineJoin='round';ctx.stroke();vis.push(i);}
+  // plates: one smooth dark line along the back edge so stacked plates separate cleanly
+  if(s.plate&&vis.length){const set=new Set(vis);let st=vis.find(i=>!set.has((i-1+N)%N));if(st==null)st=0;
+    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1.3;ctx.beginPath();
+    for(let n=0,i=st;n<=vis.length;n++,i=(i+1)%N){const q=PA[i];n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);if(!set.has(i))break;}ctx.stroke();ctx.restore();}
   // the end face that looks at the camera
   [[s.x1,PB,1],[s.x0,PA,-1]].forEach(([x,PP,sg])=>{const v=toCam([x,0,0]);if(v[0]*sg<=0)return;if(!s.plate&&!s.capEnd&&s.r<30&&!s.metal)return;
     const poly=(pts)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();};
@@ -6948,7 +6951,7 @@ function drawSolid(ctx,P,cam,s,N){const ring=x=>{const a=[];for(let i=0;i<N;i++)
     if(!s.plate){const [c,k,a]=shade(s.col,[sg,0,0],1,1.2);ctx.fillStyle=rgbS(c,k*.95,a);poly(PP);ctx.fill();return;}
     const [c,k]=shade(s.chrome?[200,203,208]:s.col,[sg,0,0],s.chrome,1),rimW=Math.max(9,s.r*.08),hub=Math.max(40,s.r*.24);
     ctx.fillStyle=rgbS(c,k*.8);poly(PP);ctx.fill();                                    // darker rim
-    ctx.strokeStyle=rgbS(c,k*1.3,45);ctx.lineWidth=1.4;poly(PP);ctx.stroke();               // edge highlight: identical plates stay countable
+    ctx.save();ctx.lineJoin='round';ctx.strokeStyle=rgbS(c,k*1.45,70);ctx.lineWidth=1.8;poly(PP);ctx.stroke();ctx.restore();               // edge highlight: identical plates stay countable
     const face=disc(s.r-rimW),g=ctx.createLinearGradient(face[0][0],face[0][1]-40,face[N/2][0],face[N/2][1]+40);
     g.addColorStop(0,rgbS(c,k*1.06,8));g.addColorStop(1,rgbS(c,k*.92));ctx.fillStyle=g;poly(face);ctx.fill();
     // stamped weight: lay the text flat on the face with a local affine map
