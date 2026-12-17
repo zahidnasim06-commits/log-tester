@@ -2,7 +2,7 @@
    Network first: when online you always get the newest version; the copy kept here is only used with no signal.
    Only the app's own files are kept (the page, its icon, its fonts and the barbell pictures). Your logged data lives in the browser's
    storage and is never touched or cached by this file. */
-const CACHE = 'log-shell-v20';
+const CACHE = 'log-shell-v21';
 const IMGS = ["./img/b/dumbbell.webp"];
 const FONTS = ['./fonts/saira-normal.woff2', './fonts/saira-italic.woff2'];
 const SHELL = ['./', './index.html', './icon.png', ...IMGS, ...FONTS];
