@@ -2628,7 +2628,7 @@ body[data-tab=today] .hdr h1{background:none;color:var(--tx);-webkit-text-fill-c
 </script>
 <script>
 const STANDARDS={"source":"strengthlevel.com","units":"kg, estimated one-rep max (1RM); bw = lifter bodyweight in kg","levels":[{"key":"beginner","label":"Beginner","percentile":5,"description":"Stronger than 5% of lifters. A beginner lifter can perform the movement correctly and has practiced it for at least a month."},{"key":"novice","label":"Novice","percentile":20,"description":"Stronger than 20% of lifters. A novice lifter has trained regularly in the technique for at least six months."},{"key":"intermediate","label":"Intermediate","percentile":50,"description":"Stronger than 50% of lifters. An intermediate lifter has trained regularly in the technique for at least two years."},{"key":"advanced","label":"Advanced","percentile":80,"description":"Stronger than 80% of lifters. An advanced lifter has progressed for over five years."},{"key":"elite","label":"Elite","percentile":95,"description":"Stronger than 95% of lifters. An elite lifter has dedicated over five years to become competitive at strength sports."}],"notes":["Level wording is quoted verbatim from the site's 'What do the strength standards mean?' section.","Male by-bodyweight tables cover 50-140 kg bodyweight in 5 kg steps (19 rows). The site prints no rows above 140 kg; it points to its calculator for other bodyweights. No values here are interpolated or extrapolated.","Dumbbell lifts (perDumbbell: true): site says 'Dumbbell weights are for one dumbbell and include the weight of the bar, normally 2 kg / 4.4 lb'.","Barbell lifts: site says 'Barbell weights include the weight of the bar, normally 20 kg / 44 lb'.","requestedAs = the slug originally asked for, where the site uses a different slug for the same lift. 'skull-crusher' -> 'lying-tricep-extension' and 'leg-press' -> 'sled-leg-press' are our mappings; the site does not state these aliases.","Every table was extracted twice (row-wise and column-wise) and both extractions matched exactly; every row is strictly increasing Beginner to Elite and no column decreases with bodyweight (light dumbbell lifts have some flat steps from whole-kg rounding)."],"lifts":{"bench-press":{"name":"Bench Press","url":"https://strengthlevel.com/strength-standards/bench-press/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[27,32,37,42,47,51,56,60,65,69,73,77,81,85,89,93,97,100,104],"novice":[41,47,53,59,64,70,75,80,85,90,95,99,104,108,113,117,121,125,129],"intermediate":[58,65,72,79,85,92,98,104,109,115,120,125,131,135,140,145,150,154,158],"advanced":[78,87,95,102,110,117,124,130,137,143,149,155,160,166,171,176,181,186,191],"elite":[101,110,119,128,136,144,151,158,165,172,179,185,191,197,203,209,214,220,225]}},"squat":{"name":"Squat","url":"https://strengthlevel.com/strength-standards/squat/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[36,43,49,56,62,69,75,81,87,93,98,104,109,115,120,125,130,135,140],"novice":[55,63,71,79,86,94,101,108,115,121,128,134,140,147,152,158,164,169,175],"intermediate":[78,88,98,107,116,124,132,140,148,156,163,170,177,184,191,197,203,209,215],"advanced":[106,118,129,139,149,159,168,177,186,194,203,211,218,226,233,240,247,254,261],"elite":[137,150,162,174,185,196,206,216,226,235,244,253,261,270,278,285,293,300,307]}},"deadlift":{"name":"Deadlift","url":"https://strengthlevel.com/strength-standards/deadlift/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[46,54,61,68,75,82,89,96,102,108,114,120,126,132,137,143,148,153,159],"novice":[68,77,86,95,103,111,119,127,134,141,148,155,161,168,174,180,186,192,198],"intermediate":[96,107,117,127,137,146,155,164,172,180,188,195,203,210,217,224,231,237,243],"advanced":[129,141,153,164,175,186,196,205,215,224,232,241,249,257,265,272,280,287,294],"elite":[164,178,191,204,216,228,239,250,260,270,279,289,298,306,315,323,331,339,346]}},"romanian-deadlift":{"name":"Romanian Deadlift","url":"https://strengthlevel.com/strength-standards/romanian-deadlift/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[32,37,43,49,54,60,65,70,75,80,85,90,95,99,104,108,112,116,121],"novice":[51,58,65,72,79,85,92,98,104,110,115,121,126,132,137,142,147,151,156],"intermediate":[76,85,93,102,110,117,125,132,139,145,152,158,164,170,176,182,188,193,198],"advanced":[106,117,127,136,145,154,163,171,179,186,194,201,208,214,221,227,233,240,245],"elite":[140,152,163,174,184,194,203,213,221,230,238,246,254,261,268,275,282,289,295]}},"stiff-leg-deadlift":{"name":"Stiff Leg Deadlift","url":"https://strengthlevel.com/strength-standards/stiff-leg-deadlift/kg","perDumbbell":false,"requestedAs":"stiff-legged-deadlift","male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[33,39,45,50,55,61,66,71,76,80,85,90,94,98,103,107,111,115,119],"novice":[54,61,68,75,82,88,94,100,106,112,117,122,128,133,138,142,147,152,156],"intermediate":[82,90,99,107,115,122,130,136,143,150,156,162,168,174,180,185,190,196,201],"advanced":[115,125,135,144,153,162,170,178,186,193,201,208,214,221,227,233,239,245,251],"elite":[151,163,175,185,196,205,215,224,232,240,248,256,264,271,278,285,291,298,304]}},"incline-dumbbell-bench-press":{"name":"Incline Dumbbell Bench Press","url":"https://strengthlevel.com/strength-standards/incline-dumbbell-bench-press/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[10,12,14,16,18,20,22,23,25,27,28,30,31,33,34,36,37,39,40],"novice":[16,19,21,23,25,27,29,32,33,35,37,39,41,42,44,46,47,49,51],"intermediate":[24,26,29,32,34,37,39,42,44,46,48,50,52,54,56,58,60,61,63],"advanced":[32,36,39,42,45,48,50,53,55,58,60,63,65,67,69,71,73,75,77],"elite":[42,46,49,53,56,59,62,65,68,71,73,76,78,81,83,85,87,89,91]}},"dumbbell-shoulder-press":{"name":"Dumbbell Shoulder Press","url":"https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[7,8,10,11,12,14,15,16,18,19,20,21,23,24,25,26,27,28,29],"novice":[12,14,15,17,19,21,22,24,25,27,28,30,31,33,34,35,37,38,39],"intermediate":[19,21,23,25,27,29,31,33,35,37,39,40,42,44,45,47,48,50,51],"advanced":[27,30,32,35,37,40,42,44,46,48,50,52,54,56,58,59,61,63,64],"elite":[36,40,43,46,48,51,54,56,59,61,63,65,67,69,71,73,75,77,79]}},"lat-pulldown":{"name":"Lat Pulldown","url":"https://strengthlevel.com/strength-standards/lat-pulldown/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[29,32,35,39,42,44,47,50,52,55,57,60,62,64,66,68,70,72,74],"novice":[43,47,50,54,57,61,64,67,70,73,76,79,81,84,86,89,91,93,95],"intermediate":[60,64,69,73,77,81,85,88,92,95,98,101,104,107,110,112,115,118,120],"advanced":[79,85,90,95,99,104,108,112,116,120,123,127,130,133,136,139,142,145,148],"elite":[101,107,113,118,123,128,133,137,142,146,150,154,157,161,164,167,171,174,177]}},"bent-over-row":{"name":"Bent Over Row","url":"https://strengthlevel.com/strength-standards/bent-over-row/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[23,27,31,36,40,44,48,52,56,59,63,67,70,74,77,80,84,87,90],"novice":[36,41,46,51,56,61,66,71,75,79,84,88,92,96,100,103,107,111,114],"intermediate":[52,59,65,71,77,83,88,93,99,104,108,113,118,122,127,131,135,139,143],"advanced":[72,80,87,94,101,107,114,120,125,131,136,142,147,152,157,161,166,170,175],"elite":[94,103,111,119,127,134,141,147,154,160,166,172,178,183,188,194,199,203,208]}},"sled-leg-press":{"name":"Sled Leg Press","url":"https://strengthlevel.com/strength-standards/sled-leg-press/kg","perDumbbell":false,"requestedAs":"leg-press","male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[51,61,71,81,90,100,109,118,127,135,144,152,160,168,176,184,191,199,206],"novice":[89,102,115,127,139,151,162,173,184,194,205,214,224,234,243,252,261,269,278],"intermediate":[141,157,173,188,202,216,230,243,255,268,280,291,302,313,324,334,344,354,364],"advanced":[204,223,242,260,277,293,309,324,338,353,366,379,392,405,417,429,440,451,462],"elite":[275,298,319,339,359,377,395,412,429,444,460,475,489,503,516,529,542,554,567]}},"hack-squat":{"name":"Hack Squat","url":"https://strengthlevel.com/strength-standards/hack-squat/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[30,36,41,47,52,58,63,69,74,79,84,88,93,98,102,107,111,115,119],"novice":[58,66,73,81,88,95,102,109,115,121,127,133,139,145,150,156,161,166,171],"intermediate":[97,107,117,126,135,144,152,161,168,176,183,190,197,204,210,217,223,229,235],"advanced":[146,159,171,182,193,203,213,223,232,241,249,257,265,273,281,288,295,302,309],"elite":[203,218,231,245,257,269,280,291,302,312,321,331,340,349,357,365,373,381,389]}},"dumbbell-curl":{"name":"Dumbbell Curl","url":"https://strengthlevel.com/strength-standards/dumbbell-curl/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[4,5,6,6,7,8,8,9,9,10,11,11,12,12,13,13,14,14,15],"novice":[9,10,11,11,12,13,14,15,16,16,17,18,19,19,20,21,21,22,22],"intermediate":[15,16,18,19,20,21,22,23,24,25,26,27,28,28,29,30,31,31,32],"advanced":[23,25,26,28,29,30,32,33,34,35,36,37,38,39,40,41,42,43,44],"elite":[32,34,36,38,39,41,42,44,45,47,48,49,50,51,52,53,54,55,56]}},"hammer-curl":{"name":"Hammer Curl","url":"https://strengthlevel.com/strength-standards/hammer-curl/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[5,6,7,8,9,10,11,12,12,13,14,15,16,17,17,18,19,20,20],"novice":[9,10,12,13,14,15,16,18,19,20,21,22,23,24,25,26,27,27,28],"intermediate":[15,16,18,20,21,23,24,25,27,28,29,30,31,33,34,35,36,37,38],"advanced":[22,24,26,28,29,31,33,34,36,37,39,40,41,43,44,45,46,48,49],"elite":[30,32,34,37,39,41,42,44,46,48,49,51,52,54,55,57,58,59,61]}},"tricep-pushdown":{"name":"Tricep Pushdown","url":"https://strengthlevel.com/strength-standards/tricep-pushdown/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[10,12,14,16,18,20,22,23,25,27,29,30,32,34,35,37,38,40,41],"novice":[21,23,26,29,31,34,36,39,41,43,46,48,50,52,54,56,58,59,61],"intermediate":[36,40,43,47,50,53,56,59,62,65,67,70,72,75,77,79,82,84,86],"advanced":[55,60,64,69,73,76,80,83,87,90,93,96,99,102,105,107,110,113,115],"elite":[78,83,89,93,98,102,107,111,115,118,122,125,129,132,135,138,141,144,147]}},"leg-extension":{"name":"Leg Extension","url":"https://strengthlevel.com/strength-standards/leg-extension/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[29,32,36,39,42,45,48,51,53,56,58,61,63,65,68,70,72,74,76],"novice":[49,53,57,61,65,69,72,76,79,82,85,88,91,94,97,99,102,104,107],"intermediate":[75,80,85,90,95,99,103,108,111,115,119,122,126,129,132,135,138,141,144],"advanced":[106,113,119,125,130,135,140,145,149,154,158,162,166,170,173,177,180,183,187],"elite":[142,149,156,163,169,175,180,186,191,196,201,205,209,214,218,222,225,229,233]}},"lying-leg-curl":{"name":"Lying Leg Curl","url":"https://strengthlevel.com/strength-standards/lying-leg-curl/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[15,18,21,23,25,28,30,32,35,37,39,41,43,45,47,49,51,52,54],"novice":[27,31,34,37,40,43,46,49,51,54,57,59,62,64,66,68,71,73,75],"intermediate":[43,47,52,55,59,63,66,70,73,76,79,82,85,87,90,93,95,98,100],"advanced":[63,68,73,77,82,86,90,94,98,101,105,108,111,114,117,120,123,126,129],"elite":[85,91,96,102,107,112,116,121,125,129,133,137,140,144,147,150,154,157,160]}},"seated-leg-curl":{"name":"Seated Leg Curl","url":"https://strengthlevel.com/strength-standards/seated-leg-curl/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[23,26,29,31,34,36,39,41,44,46,48,50,52,54,56,58,60,62,63],"novice":[38,42,45,49,52,55,58,61,64,67,69,72,74,77,79,81,84,86,88],"intermediate":[58,63,67,72,76,79,83,86,90,93,96,99,102,105,107,110,113,115,118],"advanced":[83,89,94,99,103,108,112,116,120,123,127,130,134,137,140,143,146,149,152],"elite":[111,117,123,128,134,139,144,148,152,157,161,164,168,172,175,179,182,185,188]}},"dumbbell-lateral-raise":{"name":"Dumbbell Lateral Raise","url":"https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[2,3,3,4,4,5,5,6,6,6,7,7,8,8,8,9,9,10,10],"novice":[6,6,7,8,9,9,10,10,11,12,12,13,13,14,14,15,15,16,16],"intermediate":[11,12,13,14,15,16,16,17,18,19,19,20,21,22,22,23,23,24,25],"advanced":[18,19,20,22,23,24,25,26,27,28,28,29,30,31,32,32,33,34,34],"elite":[26,28,29,31,32,33,34,35,37,38,39,40,40,41,42,43,44,45,46]}},"chest-supported-dumbbell-row":{"name":"Chest Supported Dumbbell Row","url":"https://strengthlevel.com/strength-standards/chest-supported-dumbbell-row/kg","perDumbbell":true,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[6,7,9,10,12,13,14,16,17,19,20,21,23,24,25,26,28,29,30],"novice":[12,14,16,18,20,22,24,26,28,30,31,33,35,36,38,39,41,42,44],"intermediate":[22,25,27,30,32,35,37,39,42,44,46,48,50,52,54,55,57,59,61],"advanced":[34,38,41,44,47,50,53,56,58,61,63,66,68,70,72,74,76,78,80],"elite":[49,53,57,60,64,67,71,74,77,80,82,85,88,90,93,95,97,99,102]}},"ez-bar-curl":{"name":"EZ Bar Curl","url":"https://strengthlevel.com/strength-standards/ez-bar-curl/kg","perDumbbell":false,"male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[14,16,18,20,21,23,25,26,28,30,31,33,34,35,37,38,39,41,42],"novice":[21,24,26,28,31,33,35,36,38,40,42,44,45,47,48,50,51,53,54],"intermediate":[31,34,37,39,42,44,46,49,51,53,55,57,59,61,62,64,66,67,69],"advanced":[42,46,49,52,55,58,60,63,65,67,70,72,74,76,78,80,82,84,85],"elite":[55,59,62,66,69,72,75,78,80,83,85,88,90,92,95,97,99,101,103]}},"lying-tricep-extension":{"name":"Lying Tricep Extension","url":"https://strengthlevel.com/strength-standards/lying-tricep-extension/kg","perDumbbell":false,"requestedAs":"skull-crusher","male":{"bw":[50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"beginner":[8,10,12,14,16,18,20,22,24,26,27,29,31,33,35,36,38,40,41],"novice":[15,18,20,23,25,28,30,33,35,37,39,42,44,46,48,50,52,54,56],"intermediate":[25,28,31,34,38,41,43,46,49,52,54,57,59,62,64,66,69,71,73],"advanced":[37,41,45,48,52,56,59,62,65,68,71,74,77,80,83,85,88,90,93],"elite":[50,55,60,64,68,72,76,80,83,87,90,93,96,100,103,105,108,111,114]}}},"missing":["leg-press: site has no plain 'leg-press' page (only sled-, horizontal-, vertical- and single-leg-press); the 45-degree sled version is included as 'sled-leg-press'","skull-crusher: no page by that name; the site's equivalent, 'lying-tricep-extension', is included instead"]};
-const KEY='log-tester-v1',APP_V='T2.8 (build 35)';
+const KEY='log-tester-v1',APP_V='T2.9 (build 36)';
 /* training days come from the user's own plan (D.plan). A session stores the id of its day and the name it had. */
 /* T2.5 Plates: plan days take Olympic plate colours in order; a day can pick its own */
 const PLATE_COLS=[['red','Red','#E0384B'],['blue','Blue','#3C82E8'],['yellow','Yellow','#F2C230'],['green','Green','#2FB457'],['white','White','#F4F4F2']];
@@ -2733,7 +2733,7 @@ function load(){
   if(ok&&!newer&&oldV<SCHEMA&&migrate(oldV)){DATA_V++;_flush();}
   if(ok&&!newer&&t21Migrate()){DATA_V++;_flush();}
   histLoad();HIST_BASE=_snapshot();
-  draw();restRestore();swRegister();
+  draw();restRestore();swRegister();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist();}).catch(()=>{});}catch(e){}
   storeWarn(!ok?'off':newer?'newer':'');
   obMaybe();
 }
@@ -5167,7 +5167,7 @@ function drBody(k){const p=P();
       <label class="btn big block" style="margin-top:10px;cursor:pointer">${ic('upload')} Restore my data<input type="file" accept=".json,application/json,text/plain" class="sr-only" onchange="restorePick(this)"></label>
       <div id="exportOut" style="display:none;margin-top:10px"></div><div id="restoreOut" style="display:none;margin-top:10px"></div></div>`,
       `Everything is saved on this device only. ${backupLine()} The home screen app and Safari keep separate data, so this file is how you move between them.`)+
-    drGroup('',drLink('Restore last change','Undo any of your last 20 edits or deletes',"openChanges()")+drLink('Export to spreadsheet','CSV files for sets, workouts and days',"openExport()"));
+    drGroup('',drLink('Bring in your history','From Strong, Hevy or a spreadsheet',"openImport()")+drLink('Restore last change','Undo any of your last 20 edits or deletes',"openChanges()")+drLink('Export to spreadsheet','CSV files for sets, workouts and days',"openExport()"))+impList();
   if(k==='about'){
     return drGroup('',drCell('Version',`<span class="num">${APP_V}</span>`)+drCell('Training days saved',`${trainedDays().length} on this device`))+
     drGroup('',drLink('How to use Log.','Replay the short tour',"drClose();tourStart()")+drLink('Send feedback','Copies a short note to paste into a message',"sendFeedback()",'copy'))+
@@ -7439,6 +7439,167 @@ function ydSheet(){const d=YD_D,s=ydState(d),w=D.workouts[d],off=dayOff(d),t=tod
 
 </script>
 <script>window.dispatchEvent(new Event("three-ready"));</script>
+
+<style id="imp">
+.imp-how{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:10px;}
+.imp-how li{display:grid;grid-template-columns:72px 1fr;gap:10px;font-size:15px;line-height:1.35;}
+.imp-how b{color:var(--tx);}
+.imp-how span{color:var(--tx2,#A9A9AE);}
+.imp-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px;}
+.imp-sum div{display:flex;flex-direction:column;gap:2px;}
+.imp-sum b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;}
+.imp-sum span{font-size:13px;color:var(--tx2,#A9A9AE);}
+.imp-map{display:grid;gap:0;}
+.imp-row{display:grid;grid-template-columns:1fr;gap:6px;padding:12px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08));}
+.imp-row .nm{display:flex;flex-direction:column;min-width:0;}
+.imp-row .nm b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.imp-row .nm span{font-size:13px;color:var(--tx2,#A9A9AE);}
+.imp-row select{width:100%;min-height:44px;background:var(--card2,#1d1d21);color:var(--tx);border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:12px;padding:0 10px;font:inherit;font-size:14px;}
+.imp-row select.same{border-color:var(--good,#2FB457);}
+.imp-warn{font-size:14px;color:var(--tx2,#A9A9AE);margin:10px 0 0;}
+.imp-done{display:flex;align-items:center;gap:10px;}
+</style>
+<script>
+/* =====================================================================
+   T2.9 Bring in your history: Strong CSV, Hevy CSV or a plain spreadsheet.
+   Everything happens on the phone. An import only ever ADDS days that are
+   empty here, is tagged with its own id, and can be undone in one tap.
+   ===================================================================== */
+let IMP=null;
+const IMP_EQUIP={barbell:'',bodyweight:'',dumbbell:'Dumbbell',cable:'Cable',machine:'Machine','smith machine':'Smith machine',kettlebell:'Kettlebell',band:'Band','ez bar':'EZ bar',assisted:'Assisted','weighted':'Weighted','trap bar':'Trap bar',plate:'Plate'};
+function impCSV(txt){txt=String(txt||'').replace(/^\uFEFF/,'');const first=txt.split(/\r?\n/,1)[0]||'';
+  const cnt=c=>first.split(c).length;const sep=cnt('\t')>cnt(',')&&cnt('\t')>cnt(';')?'\t':cnt(';')>cnt(',')?';':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;continue;}
+    if(c==='"')q=true;else if(c===sep){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[];}else f+=c;}
+  row.push(f);if(row.some(x=>x.trim()!==''))rows.push(row);return rows;}
+const IMP_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+/* -> {d:'YYYY-MM-DD', ms} or null */
+function impDate(s){s=String(s||'').trim();if(!s)return null;const p=n=>String(n).padStart(2,'0');let y,m,d,h=0,mi=0,mt;
+  if((mt=s.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d?):(\d\d))?/))){y=+mt[1];m=+mt[2];d=+mt[3];h=+(mt[4]||0);mi=+(mt[5]||0);}
+  else if((mt=s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})(?:,?\s+(\d\d?):(\d\d))?/))){d=+mt[1];m=IMP_MON[mt[2].slice(0,3).toLowerCase()];y=+mt[3];h=+(mt[4]||0);mi=+(mt[5]||0);}
+  else if((mt=s.match(/^([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d\d?):(\d\d))?/))){m=IMP_MON[mt[1].slice(0,3).toLowerCase()];d=+mt[2];y=+mt[3];h=+(mt[4]||0);mi=+(mt[5]||0);}
+  else if((mt=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})(?:,?\s+(\d\d?):(\d\d))?/))){let a=+mt[1],b=+mt[2];y=+mt[3];if(y<100)y+=2000;if(a>12){d=a;m=b;}else if(b>12){m=a;d=b;}else{d=a;m=b;}h=+(mt[4]||0);mi=+(mt[5]||0);}
+  else return null;
+  if(!y||!m||!d||m>12||d>31||y<1990||y>2100)return null;const ds=`${y}-${p(m)}-${p(d)}`;if(ds>todayStr())return null;
+  return {d:ds,ms:new Date(y,m-1,d,h,mi).getTime()};}
+function impNum(v){if(v==null)return NaN;const s=String(v).trim().replace(/\s/g,'');if(!s)return NaN;return parseFloat(s.indexOf(',')>-1&&s.indexOf('.')<0?s.replace(',','.'):s);}
+function impDur(s){s=String(s||'').trim();if(!s)return 0;let mt;
+  if((mt=s.match(/^(\d+):(\d\d)(?::(\d\d))?$/)))return mt[3]!=null?(+mt[1]*3600+ +mt[2]*60+ +mt[3]):(+mt[1]*60+ +mt[2]);
+  let t=0;(s.match(/(\d+)\s*([hms])/g)||[]).forEach(x=>{const n=parseInt(x),u=x.slice(-1);t+=u==='h'?n*3600:u==='m'?n*60:n;});return t;}
+/* "Bench Press (Barbell)" -> "Bench press", "Lateral Raise (Dumbbell)" -> "Dumbbell lateral raise" */
+function impName(raw){let n=String(raw||'').trim().replace(/\s+/g,' ');if(!n)return '';let pre='';
+  n=n.replace(/\s*\(([^)]*)\)\s*$/,(m,eq)=>{const k=eq.trim().toLowerCase();if(k in IMP_EQUIP){pre=IMP_EQUIP[k];return '';}return ' ('+eq.trim()+')';});
+  let out=(pre?pre+' ':'')+n.trim().toLowerCase();out=out.replace(/\bez\b/g,'EZ').replace(/\brdl\b/g,'RDL').replace(/\bohp\b/g,'OHP');
+  return out.charAt(0).toUpperCase()+out.slice(1);}
+function impKey(n){let w=String(n||'').toLowerCase().replace(/[()]/g,' ').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+  const drop=new Set(['barbell','bb','bodyweight','bw','cable','the','of','a']);
+  if(w.includes('incline')||w.includes('decline'))drop.add('bench');
+  if(w.includes('squat'))drop.add('back');if(w.includes('row')){drop.add('bent');drop.add('over');}drop.add('flat');
+  w=w.filter(x=>!drop.has(x)).map(x=>x==='db'?'dumbbell':x==='chin'?'chin':x.length>2&&x.endsWith('s')&&!x.endsWith('ss')?x.slice(0,-1):x).map(x=>x==='pullup'?'pull up':x==='pushup'?'push up':x==='chinup'?'chin up':x).join(' ').split(' ');
+  return Array.from(new Set(w)).sort().join(' ');}
+/* names this device already knows: logged, planned, suggested */
+function impKnown(){const s=new Set(Object.keys(exerciseCounts()));planDays().forEach(p=>(p.ex||[]).forEach(e=>e&&e.name&&s.add(e.name)));
+  Object.values(ALT_LIBRARY).forEach(l=>l.forEach(n=>s.add(n)));return Array.from(s).sort((a,b)=>a.localeCompare(b));}
+function impParse(txt,fname){const rows=impCSV(txt);if(rows.length<2)return {err:"That file has no rows in it."};
+  const H=rows[0].map(h=>h.trim().toLowerCase()),col=(...ns)=>{for(const n of ns){const i=H.indexOf(n);if(i>-1)return i;}return -1;};
+  const colRe=re=>H.findIndex(h=>re.test(h));
+  let src,C;
+  if(col('exercise_title')>-1&&col('start_time')>-1){src='Hevy';
+    const wk=col('weight_kg'),wl=col('weight_lbs');
+    C={date:col('start_time'),end:col('end_time'),title:col('title'),ex:col('exercise_title'),set:col('set_index'),type:col('set_type'),w:wk>-1?wk:wl,unit:wk>-1?'kg':wl>-1?'lb':null,reps:col('reps'),rpe:col('rpe')};}
+  else if(col('exercise name')>-1&&col('date')>-1){src='Strong';
+    const wi=colRe(/^weight/);const wh=wi>-1?H[wi]:'';
+    C={date:col('date'),title:col('workout name'),dur:col('duration'),ex:col('exercise name'),set:col('set order'),w:wi,unit:/lb/.test(wh)?'lb':/kg/.test(wh)?'kg':null,reps:col('reps'),rpe:col('rpe')};}
+  else{const d=colRe(/^(date|day|when)/),e=colRe(/exercise|lift|movement/),r=colRe(/^reps?\b|^rep count/),wi=colRe(/^(weight|load|kg|lbs?)\b/);
+    if(d<0||e<0||r<0)return {err:"Couldn't read that file. It needs columns for date, exercise and reps, like the template."};
+    src='Spreadsheet';const wh=wi>-1?H[wi]:'';
+    C={date:d,title:colRe(/^(workout|session|routine)/),ex:e,set:colRe(/^set/),w:wi,unit:/lb/.test(wh)?'lb':/kg/.test(wh)?'kg':null,reps:r,rpe:colRe(/^rpe/)};}
+  const days={},names={};let sets=0,skipped=0,bad=0;
+  for(let i=1;i<rows.length;i++){const r=rows[i],g=k=>C[k]>-1&&C[k]!=null?(r[C[k]]||'').trim():'';
+    const dt=impDate(g('date'));const raw=g('ex');if(!dt||!raw){bad++;continue;}
+    const reps=impNum(g('reps'));if(!(reps>0)){skipped++;continue;}
+    const wv=impNum(g('w')),setTag=g('set').toLowerCase(),typ=g('type').toLowerCase();
+    const warm=typ==='warmup'||setTag==='w',drop=typ==='dropset'||setTag==='d';
+    const key=raw;if(!names[key])names[key]={raw,to:null,n:0,sets:0};
+    const day=days[dt.d]||(days[dt.d]={titles:[],start:null,end:null,dur:0,order:[],ex:{}});
+    const t=g('title');if(t&&!day.titles.includes(t))day.titles.push(t);
+    if(dt.ms&&(day.start==null||dt.ms<day.start))day.start=dt.ms;
+    if(C.end!=null&&C.end>-1){const e=impDate(g('end'));if(e&&e.ms&&(!day.end||e.ms>day.end))day.end=e.ms;}
+    if(C.dur!=null&&C.dur>-1){const s=impDur(g('dur'));if(s>day.dur)day.dur=s;}
+    if(!day.ex[key]){day.ex[key]={warm:[],sets:[]};day.order.push(key);names[key].n++;}
+    const s={reps:Math.round(reps),weight:isNaN(wv)||wv<=0?'':wv};
+    const rpe=impNum(g('rpe'));if(rpe>=5&&rpe<=10)s.rpe=rpe;if(drop)s.drop=true;
+    (warm?day.ex[key].warm:day.ex[key].sets).push(s);if(!warm){sets++;names[key].sets++;}}
+  const ds=Object.keys(days).filter(d=>day0(days[d])).sort();
+  function day0(x){return x.order.some(k=>x.ex[k].sets.length);}
+  if(!ds.length)return {err:bad?"Couldn't read the dates in that file.":"No lifting sets found in that file."};
+  const known=impKnown(),kmap={};known.forEach(n=>{const k=impKey(n);if(!kmap[k])kmap[k]=n;});
+  Object.values(names).forEach(o=>{const nice=impName(o.raw),hit=kmap[impKey(o.raw)]||kmap[impKey(nice)];o.nice=nice;o.to=hit||nice;o.hit=!!hit;});
+  const clash=ds.filter(d=>sessionHasWork(d)).length;
+  return {src,fname,days,ds,names,sets,skipped,bad,clash,unit:C.unit,unitPick:C.unit||(isLb()?'lb':'kg'),known};}
+function openImport(){IMP=null;const r=()=>sheetImport();if(SH)swapSheet(r,{noFocus:true});else openSheet(r,{noFocus:true});}
+function sheetImport(){if(IMP&&IMP.ds)return sheetImportCheck();
+  return {title:'Bring in your history',noFocus:true,body:`<p class="muted" style="margin-top:0">Moving from another app? Bring your sets, reps and weights with you. Your history, PRs and charts fill in straight away. Nothing leaves your phone.</p>
+    <ul class="imp-how"><li><b>Strong</b><span>Settings, Export Data, CSV. Save it to Files.</span></li>
+    <li><b>Hevy</b><span>Profile, Settings, Export &amp; Import Data, Export Workouts.</span></li>
+    <li><b>Spreadsheet</b><span>One row per set: date, exercise, weight, reps. <button class="lnk" onclick="impTemplate()">Get the template</button></span></li></ul>
+    <label class="btn pri big block" style="margin-top:18px;cursor:pointer">${ic('upload')} Choose the file<input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr-only" onchange="impPick(this)"></label>
+    <div id="impOut" style="display:none;margin-top:10px"></div>
+    <p class="muted small" style="margin-top:12px">Only days with nothing logged here get filled. You can undo the whole import in one tap.</p>`};}
+function impMsg(msg){const el=document.getElementById('impOut');if(!el){toast('Not imported',msg,'bad');return;}el.style.display='block';el.innerHTML=`<div class="hint" role="alert" style="text-align:left;padding:4px;color:var(--red)">${esc(msg)}</div>`;}
+function impPick(inp){const f=inp&&inp.files&&inp.files[0];if(inp)inp.value='';if(!f)return;
+  if(f.size>8e6){impMsg('That file is too big to read here.');return;}
+  const r=new FileReader();r.onload=()=>{let o;try{o=impParse(r.result,f.name);}catch(e){o={err:"Couldn't read that file."};}
+    if(o.err){impMsg(o.err);return;}IMP=o;swapSheet(sheetImport,{noFocus:true});};
+  r.onerror=()=>impMsg("Couldn't read that file.");r.readAsText(f);}
+function impTemplate(){const body='Date,Workout,Exercise,Weight (kg),Reps\n2026-01-05,Push,Bench press,80,8\n2026-01-05,Push,Bench press,80,7\n2026-01-05,Push,Dumbbell shoulder press,24,10\n2026-01-07,Legs,Squat,100,5\n';
+  try{dlBlob('log-import-template.csv',new Blob([body],{type:'text/csv'}));toast('Template saved','log-import-template.csv','good');}catch(e){toast('Not saved',"Saving a file didn't work here.",'bad');}}
+function impSet(key,val){if(!IMP||!IMP.names[key])return;IMP.names[key].to=val;IMP.names[key].hit=IMP.known.includes(val);renderSheet();}
+function impUnit(u){if(!IMP)return;IMP.unitPick=u;renderSheet();}
+function sheetImportCheck(){const I=IMP,keys=Object.keys(I.names).sort((a,b)=>I.names[b].sets-I.names[a].sets),add=I.ds.length-I.clash;
+  const y0=I.ds[0].slice(0,4),y1=I.ds[I.ds.length-1].slice(0,4),bk=bkpGet().last===todayStr();
+  const opts=k=>{const o=I.names[k],list=Array.from(new Set([o.nice].concat(I.known)));
+    return list.map(n=>`<option value="${esc(n)}"${n===o.to?' selected':''}>${n===o.nice&&!I.known.includes(n)?'New: ':''}${esc(n)}</option>`).join('');};
+  return {title:`From ${I.src}`,noFocus:true,back:'openImport()',body:`<div class="imp-sum"><div><b>${add}</b><span>${add===1?'session':'sessions'} to add</span></div><div><b>${keys.length}</b><span>exercises</span></div><div><b>${y0===y1?y0:y0+'–'+y1.slice(2)}</b><span>${y0===y1?'year':'years'}</span></div></div>
+    ${I.clash?`<p class="imp-warn">${plural(I.clash,'day')} already ${I.clash===1?'has':'have'} a session here. ${I.clash===1?'It stays':'They stay'} as ${I.clash===1?'it is':'they are'}.</p>`:''}
+    ${I.unit?'':`<div class="lab" style="margin:12px 0 6px">The file doesn't say. Weights are in</div><div class="seg2" role="group" aria-label="Weight unit"><button class="${I.unitPick==='kg'?'on':''}" onclick="impUnit('kg')">kg</button><button class="${I.unitPick==='lb'?'on':''}" onclick="impUnit('lb')">lb</button></div>`}
+    <div class="lab" style="margin:16px 0 2px">Exercise names</div><p class="muted small" style="margin:0 0 4px">Green means it joins an exercise you already have, so its history and PRs line up.</p>
+    <div class="imp-map">${keys.map(k=>{const o=I.names[k];return `<div class="imp-row"><span class="nm"><b>${esc(o.raw)}</b><span>${plural(o.sets,'set')} · ${plural(o.n,'session')}</span></span>
+      <select class="${o.hit?'same':''}" aria-label="Save ${esc(o.raw)} as" onchange="impSet(${esc(JSON.stringify(k))},this.value)">${opts(k)}</select></div>`;}).join('')}</div>
+    ${I.skipped||I.bad?`<p class="imp-warn">${[I.skipped?plural(I.skipped,'row')+' with no reps (cardio or timed sets)':'',I.bad?plural(I.bad,'row')+' with no date or exercise':''].filter(Boolean).join(' and ')} left out.</p>`:''}
+    ${bk?'':`<p class="imp-warn">Want a copy of what's here first? <button class="lnk" onclick="saveData()">Save my data</button></p>`}`,
+    foot:`<button class="btn" onclick="IMP=null;closeSheet()">Cancel</button><button class="btn pri" ${add?'':'disabled'} onclick="impGo()">${ic('check')} Add ${plural(add,'session')}</button>`};}
+function impGo(){const I=IMP;if(!I)return;const id='imp'+Date.now().toString(36),f=I.unitPick==='lb'?0.45359237:1,added=[];
+  const pmap={};planDays().forEach(p=>{pmap[String(p.name||'').trim().toLowerCase()]=p.id;});
+  I.ds.forEach(d=>{if(sessionHasWork(d))return;const x=I.days[d];
+    const exs=[],seen={};x.order.forEach(k=>{const e=x.ex[k];if(!e.sets.length)return;const name=(I.names[k].to||I.names[k].nice).trim();
+      const cv=s=>{const o={reps:s.reps,weight:s.weight===''?'':Math.round(s.weight*f*100)/100};if(s.rpe)o.rpe=s.rpe;if(s.drop)o.drop=true;return o;};
+      if(seen[name]){seen[name].sets.push(...e.sets.map(cv));return;}
+      const w0=e.warm.slice().sort((a,b)=>(+b.weight||0)-(+a.weight||0))[0];
+      const ex={name,warmup:w0?{reps:w0.reps,weight:w0.weight===''?'':Math.round(w0.weight*f*100)/100}:null,sets:e.sets.map(cv),skipped:false,reason:''};
+      seen[name]=ex;exs.push(ex);});
+    if(!exs.length)return;const title=x.titles.join(' + ')||'Session',pid=pmap[title.toLowerCase()];
+    const w={type:pid||'free',label:title,note:(D.workouts[d]&&D.workouts[d].note)||'',exercises:exs,back:true,imp:id};
+    if(x.start){w.start=x.start;w.end=x.end&&x.end>x.start?x.end:x.dur?x.start+x.dur*1000:x.start+3600e3;}
+    D.workouts[d]=w;added.push(d);});
+  if(!added.length){toast('Nothing added','Every day in the file already has a session here.');return;}
+  if(!D.imports||!Array.isArray(D.imports))D.imports=[];
+  D.imports.push({id,src:I.src,at:todayStr(),n:added.length,from:added[0],to:added[added.length-1]});
+  if(!D.since||added[0]<D.since)D.since=added[0];
+  IMP=null;clearTimeout(HIST_T);HIST_T=null;HIST_MUTE=true;save();HIST_MUTE=false;_flush();HIST_BASE=_snapshot();
+  if(STORE_STATE==='full'){impUndo(id,true);toast('Not imported','This browser ran out of room. Nothing was added.','bad');return;}
+  closeSheet(true);draw();toast(`${plural(added.length,'session')} added`,`From ${I.src}, ${nice(added[0]).a} ${added[0].slice(0,4)} on`,'good');}
+function impUndo(id,quiet){const it=(D.imports||[]).find(x=>x.id===id);let n=0;
+  Object.keys(D.workouts).forEach(d=>{if(D.workouts[d]&&D.workouts[d].imp===id){delete D.workouts[d];n++;}});
+  D.imports=(D.imports||[]).filter(x=>x.id!==id);clearTimeout(HIST_T);HIST_T=null;HIST_MUTE=true;save();HIST_MUTE=false;_flush();HIST_BASE=_snapshot();
+  if(!quiet){refresh();toast('Import undone',`${plural(n,'session')} removed`);}
+  return it;}
+function impList(){const L=(D.imports||[]).slice().reverse();if(!L.length)return '';
+  return drGroup('Imports',L.map(x=>`<div class="dr-cell"><span class="dr-rt"><b>${esc(x.src)} · ${plural(x.n,'session')}</b><span>${MON[+x.from.slice(5,7)-1]} ${x.from.slice(0,4)} to ${MON[+x.to.slice(5,7)-1]} ${x.to.slice(0,4)} · added ${nice(x.at).a}</span></span>
+    <button class="btn sm hold" data-hold="impUndo('${x.id}')" aria-label="Hold to undo the ${esc(x.src)} import">Hold to undo</button></div>`).join(''));}
+</script>
 
 <style id="micro">
 .exbody{display:flex;justify-content:center;gap:10px;margin:2px 0 4px;}
