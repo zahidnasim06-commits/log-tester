@@ -20,10 +20,10 @@ const GEN_SLOTS={
   FB:[['hinge','hamstrings',1],['ipress','chest'],['vpull','lats'],['lunge','quads'],['triext','triceps'],['calf','calves']]};
 const GEN_FOCUS=[['arms','Arms',['biceps','triceps']],['shoulders','Shoulders',['shoulders']],['chest','Chest',['chest']],['back','Back',['back','lats']],['glutes','Glutes',['glutes']],['legs','Legs',['quads','hamstrings']]];
 const GEN_ISO={biceps:'curl',triceps:'triext',shoulders:'lateral',chest:'fly',back:'hrow',lats:'vpull',glutes:'hipext',quads:'kneeext',hamstrings:'kneeflex'};
-function genOpen(){GEN={k:0,a:{days:Math.min(6,Math.max(2,+P().weeklyTarget||4)),mins:60,goal:'both',focus:[],equip:P().gym||'full',level:'mid',avoid:[]}};PL=PL||plFresh();PL.step='gen';if(SH)swapSheet(sheetPlan,{noFocus:true});else openSheet(sheetPlan,{noFocus:true});}
+function genOpen(){GEN={k:0,a:{days:Math.min(6,Math.max(2,+P().weeklyTarget||4)),mins:60,goal:'both',focus:[],equip:P().gym||'full',level:'mid',avoid:[]}};if(!PL)PL=plFresh(null,true);PL.step='gen';if(SH)swapSheet(sheetPlan,{noFocus:true});else openSheet(sheetPlan,{noFocus:true});}
 function genSet(k,v){if(k==='focus'||k==='avoid'){const a=GEN.a[k],i=a.indexOf(v);if(i>-1)a.splice(i,1);else{if(k==='focus'&&a.length>=2)a.shift();a.push(v);}renderSheet();return;}GEN.a[k]=v;if(k!=='level'){GEN.k++;}renderSheet();}
 function genNext(){if(GEN.k<GEN_Q.length-1)GEN.k++;else{GEN.res=genBuild(GEN.a);GEN.k=GEN_Q.length;}renderSheet();}
-function genBack(){if(GEN.k>0){GEN.k--;renderSheet();}else{GEN=null;plGo(planDays().length?'edit':'start');}}
+function genBack(){if(GEN.k>0){GEN.k--;renderSheet();}else{GEN=null;plGo(PL.days.length?'edit':'start');}}
 const GEN_BAD={back:/deadlift(?!.*trap)|good morning|pendlay|barbell row|yates|jefferson|rack pull|zercher|stiff|kroc|t-bar row$/i,shoulders:/behind-the-neck|guillotine|upright row|\bdips\b|weighted dips|bench dips|lu raise|super rom/i,knees:/sissy|reverse nordic|deficit|pendulum|spanish/i};
 function genPick(slot,a,used,seen){const [p,m,flag]=slot,gym=GYMS.find(g=>g[0]===a.equip)||GYMS[0],c=exerciseCounts();
   const ok=e=>e.p===p&&(!m||catPrimary(e)===m||p==='hinge'||p==='hrow')&&(!gym[2]||gym[2].includes(e.eq))&&!a.avoid.some(k=>GEN_BAD[k]&&GEN_BAD[k].test(e.n))&&!used.has(e.n);
@@ -54,7 +54,7 @@ function genWhy(a,days){const s={2:'2 days → full body, so every muscle still 
   if(a.focus.length)lines.push(`Extra sets for ${a.focus.map(f=>(GEN_FOCUS.find(x=>x[0]===f)||[,f])[1].toLowerCase()).join(' and ')}.`);
   if(a.avoid.length)lines.push(`Left out moves that load your ${a.avoid.map(x=>x==='back'?'lower back':x).join(' and ')} heavily.`);return lines;}
 function genUse(edit){const r=GEN&&GEN.res;if(!r)return;PL.days=JSON.parse(JSON.stringify(r.days));PL.lo=GEN.a.level==='new'?8:GEN.a.level==='adv'?12:10;PL.hi=GEN.a.level==='new'?14:GEN.a.level==='adv'?20:18;PL.dirty=true;
-  setPref('gym',GEN.a.equip);D.prefs=Object.assign({},D.prefs||{},{weeklyTarget:GEN.a.days});GEN=null;
+  setPref('gym',GEN.a.equip);PL.wk=GEN.a.days;PL.vg=null;if(!PL.name)PL.name=planAuto(r.days);GEN=null;
   if(edit){plGo('edit');return;}plSave();}
 function sheetGen(){const a=GEN.a,k=GEN.k,dots=`<div class="gen-dots" aria-hidden="true">${GEN_Q.map((q,j)=>`<i class="${j<=k?'d':''}"></i>`).join('')}</div>`;
   const ch=(key,opts,two)=>`<div class="gen-ch${two?' two':''}">${opts.map(([v,l,s])=>{const on=Array.isArray(a[key])?a[key].includes(v):a[key]===v;return `<button class="${on?'on':''}" aria-pressed="${on}" onclick='genSet("${key}",${JSON.stringify(v)})'><b>${l}</b>${s?`<span>${s}</span>`:''}</button>`;}).join('')}</div>`;
@@ -73,4 +73,3 @@ function sheetGen(){const a=GEN.a,k=GEN.k,dots=`<div class="gen-dots" aria-hidde
   const q=Q[GEN_Q[k]],multi=['focus','level'].includes(GEN_Q[k]);
   return {title:'Make a plan for me',noFocus:true,back:'genBack()',body:`${dots}<div class="gen-q">${q[0]}</div>${q[1]}`,foot:multi?`<button class="btn pri block" onclick="genNext()">${k===GEN_Q.length-1?ic('spark')+' Build my plan':'Next'}</button>`:''};}
 function genEntry(){return `<button class="gen-make" onclick="genOpen()">${ic('spark')}<span style="flex:1"><b>Make one for me</b><span>Six quick questions, a plan built around you</span></span>${ic('right','chev')}</button>`;}
-function genAgain(){return `<button class="btn ghost block" style="margin-top:10px" onclick="genOpen()">${ic('spark')} Make a new one for me</button>`;}

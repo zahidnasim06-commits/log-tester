@@ -19,7 +19,7 @@ function vTrain(){
       <div class="ss"><span id="elapsed">${w.end?'Finished · ':''}${mins?mins+' min · ':''}</span>${st.sets} of ${st.total} sets</div>${etaHTML()}</div>
     <button class="iconbtn" onclick="openSessionMenu()" aria-label="Session options">${ic('more')}</button></header>
   ${pastPill()}
-  <div class="prog" style="margin:-4px 0 14px;--xc:${exColour()}"><i style="width:${st.total?Math.round(st.sets/st.total*100):0}%"></i></div>${lateHTML()}
+  <div class="prog" style="margin:-4px 0 14px;--xc:${exColour()}"><i style="width:${st.total?Math.round(st.sets/st.total*100):0}%"></i></div>${sgHTML()||lateHTML()}
   ${w.mode&&!['normal','easy','push'].includes(w.mode)?`<button class="modebar" style="width:100%;text-align:left" onclick="openModeInfo()">${ic(w.mode==='maintain'?'cap':w.mode==='easy'?'moon':w.mode==='ret'?'history':w.mode==='deload'?'pause':'bolt')}<span class="grow"><b>${MODE_COPY[w.mode]||'Normal day'}</b>${w.mode==='push'?' · targets go up where you earned it':''}</span>${ic('info')}</button>`:''}
   ${restHead()}
   <div class="exs" style="--xc:${exColour()}">${tg.length?tg.map(({e,i})=>isOpen(i)?exCard(e,i,next):exLine(e,i)).join(''):`<div class="card">${emptyState('lift','No exercises yet','Add the first one and log your sets as you go.')}</div>`}</div>
@@ -257,11 +257,18 @@ function openAddExercise(){pkInit('add');openSheet(sheetPick,{noFocus:true});}
 function sheetAdd(){pkInit('add');return sheetPick();}
 function openRename(i){const e=D.workouts[cur].exercises[i];swapSheet(()=>({title:'Rename',body:`<div class="field"><label for="rn-in">Exercise name</label><input id="rn-in" class="inp" value="${esc(e.name)}"></div>
   <p class="muted small">Renaming here only changes today's session. To merge history, use the same name each time.</p>`,foot:`<button class="btn pri" onclick="const v=document.getElementById('rn-in').value.trim();if(v){D.workouts[cur].exercises[${i}].name=v;save();}closeSheet()">Save</button>`}));}
-function openSkip(i){const e=D.workouts[cur].exercises[i];
-  swapSheet(()=>({title:`Skip ${esc(e.name)}?`,body:`<p class="muted" style="margin-top:0">Why are you skipping it? This shows up in your skip patterns.</p>
-    <div class="chiprow">${SKIP_TAGS.map(t=>`<button class="chip${e.skipTag===t?' on':''}" onclick="D.workouts[cur].exercises[${i}].skipTag='${t}';save();renderSheet()">${t}</button>`).join('')}</div>
+function openSkip(i){swapSheet(()=>sheetSkip(i));}
+/* the reason decides what comes next: a taken machine gets a swap, an injury is left alone */
+function sheetSkip(i){const e=D.workouts[cur]&&D.workouts[cur].exercises[i];if(!e)return null;const t=e.skipTag,hurt=t==='Injury',ex=D.workouts[cur].exercises.map(x=>x.name),o=exCat(e.name);
+  const alt=hurt||t==='No time'?[]:pkSwapList(e.name,ex).filter(x=>!['Machine taken','No equipment'].includes(t)||!o||!x.e||x.e.eq!==o.eq).slice(0,3),cost=hurt?'':sessCost(i);
+  return {title:`Skip ${esc(e.name)}?`,noFocus:true,body:`<p class="muted" style="margin-top:0">Why? It shows up in your skip patterns.</p>
+    <div class="chiprow">${SKIP_TAGS.map(x=>`<button class="chip${t===x?' on':''}" onclick="D.workouts[cur].exercises[${i}].skipTag='${x}';save();renderSheet()">${x}</button>`).join('')}</div>
+    ${hurt?'<p class="muted" style="margin-top:14px">Good call. Leave it today. If it keeps hurting, see a physio or your GP.</p>':cost?`<div style="margin-top:16px">${cost}</div>`:''}
+    ${alt.length?`<div class="lab" style="margin-top:14px">Do one of these instead</div><div class="list">${alt.map(x=>`<button class="li" onclick="skipSwap(${i},${esc(JSON.stringify(x.name))})"><span class="lt"><b>${esc(x.name)}</b><span>${[x.why,x.e?EQ_NAME[x.e.eq]:''].filter(Boolean).join(' · ')}</span></span>${ic('swap','chev')}</button>`).join('')}</div>`:''}
     <div class="field" style="margin-top:12px"><label for="sk-r">Any detail? <span class="muted">(optional)</span></label><input id="sk-r" class="inp" value="${esc(e.reason||'')}" onchange="sR(${i},this.value)"></div>
-    ${skipNudge()}`,foot:`<button class="btn" onclick="closeSheet()">Keep it</button><button class="btn pri" onclick="sk(${i},true);closeSheet()">Skip it</button>`}));}
+    ${skipNudge()}`,foot:`<button class="btn" onclick="closeSheet()">Keep it</button><button class="btn pri" onclick="skipGo(${i})">Skip it</button>`};}
+function skipGo(i){const e=D.workouts[cur].exercises[i],t=e.skipTag;sessEdit(()=>{e.skipped=true;save();},{pain:t==='Injury'||t==='No time',name:e.name});closeSheet();refresh();}
+function skipSwap(i,n){const e=D.workouts[cur].exercises[i],fr=e.name;delete e.skipTag;sessEdit(()=>swapExercise(i,n),{name:fr});closeSheet();toast('Swapped in',n,'good');}
 function skipNudge(){const n=skipsThisWeek();if(n<2)return '';
   return `<div class="card tight" style="margin-top:14px;border-color:rgba(224,56,75,.4);background:rgba(224,56,75,.07)"><b>That's ${n} skips this week.</b><div class="muted small">Stop negotiating with yourself. Do one set, then decide.</div></div>`;}
 

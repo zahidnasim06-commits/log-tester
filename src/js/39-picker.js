@@ -42,6 +42,13 @@ function pkSwapList(name,exclude){const o=exCat(name),pm=o?catPrimary(o):primary
   same.filter(e=>c[preferName(e)]).forEach(e=>add(e));Object.keys(c).filter(n=>primaryMuscle(n)===pm&&!exCat(n)).forEach(n=>{if(!used.has(n)){used.add(n);out.push({name:n,e:null,mine:c[n],why:''});}});
   same.sort((a,b)=>a.t-b.t).forEach(e=>add(e));near.sort((a,b)=>a.t-b.t).slice(0,6).forEach(e=>add(e));return out;}
 
+/* why you are swapping changes what comes first: other equipment if it is taken, joint-friendly moves if it hurts */
+function swapWhy(){const e=D.workouts[cur]&&D.workouts[cur].exercises[PK.i],m=e&&primaryMuscle(e.name),a=m&&cur===todayStr()?weekProj():null;
+  return `<div class="chiprow swy" role="radiogroup" aria-label="Why are you swapping?">${[['taken','Machine taken'],['prefer','Prefer another'],['pain','It hurts']].map(([k,l])=>`<button class="chip sm${PK.why===k?' on':''}" role="radio" aria-checked="${PK.why===k}" onclick="PK.why=PK.why==='${k}'?null:'${k}';PK.open=null;renderSheet()">${l}</button>`).join('')}</div>
+    ${PK.why==='pain'?'<p class="muted small swn">Sharp pain is a reason to stop, not to push on. If it keeps coming back, see a physio or your GP. No set targets to make up here.</p>':a?`${volBar(m,a[m],null,volLo(),+D.plan.hi||20,'sets this week')}<p class="muted small swn">Any of these keeps your ${muscleName(m).toLowerCase()} sets where they are.</p>`:''}`;}
+function swapOrder(L){const o=exCat(PK.from);if(PK.why==='taken'&&o)return L.slice().sort((a,b)=>((a.e&&a.e.eq===o.eq)?1:0)-((b.e&&b.e.eq===o.eq)?1:0));
+  if(PK.why==='pain'){const s=x=>!x.e?0:(x.e.tg.includes('joint')?3:0)+(x.e.tg.includes('stable')?1:0)+(x.e.tg.includes('back')?1:0)-(o&&x.e.p===o.p&&x.e.eq===o.eq?2:0)-(Object.values(GEN_BAD).some(r=>r.test(x.name))?4:0);return L.slice().sort((a,b)=>s(b)-s(a)).slice(0,8);}
+  return L;}
 /* ---------- the picker ---------- */
 let PK=null;
 function pkInit(mode,o){PK=Object.assign({mode,q:'',mus:null,open:null,items:[]},o||{});}
@@ -61,7 +68,7 @@ function pkDetail(x,i){const e=x.e||exCat(x.name),m=muscleOf(x.name)||{},f=k=>{c
 function pkPick(i){const x=PK&&PK.items[i];if(!x)return;const n=x.name;
   if(PK.mode==='add'){addExercise(n);closeSheet();toast('Added',n,'good');}
   else if(PK.mode==='plan'){plAddEx(n);}
-  else if(PK.mode==='swap'){swapExercise(PK.i,n);closeSheet();toast('Swapped in',n,'good');}}
+  else if(PK.mode==='swap'){const pn=PK.why==='pain',fr=PK.from,i=PK.i,o=exCat(fr);sessEdit(()=>{swapExercise(i,n);if(pn){const w=D.workouts[cur];w.hurt=[...new Set((w.hurt||[]).concat(fr))];save();}},{pain:pn,name:fr,eq:PK.why==='taken'&&o?o.eq:null});refresh();closeSheet();toast('Swapped in',n,'good');}}
 function pkInfo(i){PK.open=PK.open===i?null:i;renderSheet();}
 function pkMus(k){PK.mus=PK.mus===k?null:k;PK.open=null;renderSheet();}
 function pkGym(){const i=GYMS.findIndex(g=>g[0]===(P().gym||'full'));setPref('gym',GYMS[(i+1)%GYMS.length][0]);renderSheet();}
@@ -76,7 +83,7 @@ function sheetPick(){if(!PK)return null;const q=PK.q.trim(),ex=pkCurNames(),item
   const g=GYMS.find(x=>x[0]===(P().gym||'full'))||GYMS[0];
   if(q){const r=pkSearch(q);html=sec(r.length?'Results':'',r);
     if(!r.some(x=>x.name.toLowerCase()===q.toLowerCase()))html=`<button class="btn block pk-new" onclick="pkNew()">${ic('plus')} Add "${esc(q)}" as your own</button>`+html;}
-  else if(PK.mode==='swap'){html=sec(`Instead of ${esc(PK.from)}`,pkSwapList(PK.from,ex));}
+  else if(PK.mode==='swap'){html=(PK.i!=null?swapWhy():'')+sec(PK.why==='pain'?'Kinder on the joints':`Instead of ${esc(PK.from)}`,swapOrder(pkSwapList(PK.from,ex)));}
   else{const c=exerciseCounts(),label=pkLabel();
     html+=sec(label?`Suggested for ${esc(label)}`:'Suggested',pkSuggest(label,ex,ex));
     const sug=new Set(items.map(x=>x.name));
@@ -90,7 +97,7 @@ function sheetPick(){if(!PK)return null;const q=PK.q.trim(),ex=pkCurNames(),item
       <button class="chip sm pk-gym" onclick="pkGym()" aria-label="Equipment: ${g[1]}. Tap to change">${ic('dumbbell')} ${g[1]}</button></div>
       ${PK.mode==='swap'?'<p class="muted small" style="margin:6px 2px 0">Your completed sets stay as they are.</p>':''}
       ${PK.mode==='plan'&&ex.length?`<p class="muted small" style="margin:6px 2px 0">In this day: ${ex.map(esc).join(', ')}</p>`:''}${html}`,
-    foot:PK.mode==='plan'?`<button class="btn pri" onclick="plGo('edit')">Done</button>`:''};}
+    foot:PK.mode==='plan'?`${plGuard()}<button class="btn pri" onclick="plGo('edit')">Done</button>`:''};}
 /* ---------- keep sheets above the keyboard ---------- */
 (function(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement;
   const fit=()=>{r.style.setProperty('--vvh',vv.height+'px');r.style.setProperty('--vvt',vv.offsetTop+'px');};

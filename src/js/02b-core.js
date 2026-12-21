@@ -1,11 +1,11 @@
-const KEY='log-tester-v1',APP_V='T2.23 (build 50)';
+const KEY='log-tester-v1',APP_V='T2.24 (build 51)';
 /* training days come from the user's own plan (D.plan). A session stores the id of its day and the name it had. */
 /* T2.5 Plates: plan days take Olympic plate colours in order; a day can pick its own */
 const PLATE_COLS=[['red','Red','#E0384B'],['blue','Blue','#3C82E8'],['yellow','Yellow','#F2C230'],['green','Green','#2FB457'],['white','White','#F4F4F2']];
 const PLAN_COLS=PLATE_COLS.map(x=>x[2]);
 function plateCol(k){const x=PLATE_COLS.find(c=>c[0]===k);return x?x[2]:null;}
 function planDays(){return (D&&D.plan&&Array.isArray(D.plan.days))?D.plan.days:[];}
-function planDay(id){return planDays().find(d=>d.id===id)||null;}
+function planDay(id){const d=planDays().find(d=>d.id===id);if(d)return d;const a=id?anyDay(id):null;return a?a.d:null;}
 function prettyType(t){if(t==='free')return 'Session';return String(t||'').replace(/^rt_/,'').split(/[-_]+/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join(' & ');}
 function typeNames(){return memo('typeNames',()=>{const m={};Object.keys(D.workouts).sort().forEach(d=>{const w=D.workouts[d];if(w&&w.type&&w.label)m[w.type]=w.label;});planDays().forEach(p=>{m[p.id]=p.name;});return m;});}
 function tLabel(t,w){if(t==='rest')return 'Rest';if(t==='missed')return 'Missed';if(w&&w.label)return w.label;if(!t)return '';return typeNames()[t]||prettyType(t)||'Session';}
@@ -33,7 +33,7 @@ function _fixShape(){
   if(!D.macroGoals)D.macroGoals={cal:null,protein:null,carb:null,fat:null,steps:null};
   else if(D.macroGoals.steps===undefined)D.macroGoals.steps=null;
   ['workouts','weight','study','books','hygiene','dailyScore','gymScore','journal','measurements','soreness','nutrition','steps','templates','sleepLog','prefs','ticks','sleepTimes','jprompts','restPrefs','marks'].forEach(k=>{if(!D[k]||typeof D[k]!=='object')D[k]={};});
-  ['favorites','pausedWeeks','deadlines','meals','deload','deloadNo','shelf'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
+  ['favorites','pausedWeeks','deadlines','meals','deload','deloadNo','shelf','plans'].forEach(k=>{if(!Array.isArray(D[k]))D[k]=[];});
   if(!Array.isArray(D.modules))D.modules=MOD_PRESETS.map(m=>Object.assign({target:240},m));
   if(D.warmupPct===undefined)D.warmupPct=null;
   if(!D.plan||typeof D.plan!=='object'||!Array.isArray(D.plan.days))D.plan={days:[],lo:10,hi:20};

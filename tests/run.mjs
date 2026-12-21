@@ -101,6 +101,20 @@ await test('rank card draws, day page unfolds, journal and first-open are right'
   await p.locator('#v [onclick*="openDay("],#v [onclick*="hTap("]').first().tap();await p.waitForTimeout(80);ok(await p.evaluate(()=>!HDAY||document.getElementById('v').getAnimations().length>0),'grows');
   await p.evaluate(()=>{D.plan.days=[];tourStart(true);for(let i=0;i<8;i++)tourGo(1);});ok((await p.locator('#tourRoot h2').textContent()).startsWith('Where do you'),'ends on a choice');await p.locator('#tourRoot .li').first().tap();await p.waitForTimeout(200);ok(await p.evaluate(()=>GEN&&!!SH),'opens the plan maker');});
 
+await test('several plans: make, switch, undo, delete, and nothing is lost',{seed:oldData()},async p=>{
+  const r=await p.evaluate(async()=>{const o={};openPlans();o.cards=document.querySelectorAll('.mp').length;planNew();plTemplate(1);PL.wk=4;plSave();o.asks=/Switch to/.test(document.querySelector('.sheet h2').textContent);o.still=D.plan.days[0].id==='d1';const id=D.plans[0].pid;
+    planUse(id);o.name=planName(D.plan);o.wk=P().weeklyTarget;o.kept=D.plans.length===1&&D.plans[0].days[0].id==='d1';o.old=planDay('d1').name;o.n=Object.keys(D.workouts).length;o.week=planWeek(D.plan);await new Promise(r=>setTimeout(r,60));
+    histUndo();o.undone=D.plan.days[0].id==='d1'&&P().weeklyTarget===4&&D.plans.length===1;planUse(D.plans[0].pid);planUse(D.plans[0].pid);o.back=D.plan.days[0].id;planCopy(D.plan.pid);o.copy=D.plans.length;o.newIds=D.plans[0].days[0].id!==D.plan.days[0].id;planDelete(D.plans[0].pid);o.del=D.plans.length;closeSheet(true);return o;});
+  ok(r.cards===1&&r.asks&&r.still&&r.name==='Upper / Lower'&&r.wk===4&&r.kept&&r.old==='Push'&&r.n===60&&r.week===1&&r.undone&&r.back==='d1'&&r.copy===2&&r.newIds&&r.del===1,JSON.stringify(r));
+  await p.waitForTimeout(400);await again(p);ok(await p.evaluate(()=>D.plans.length===1&&planDays()[0].id==='d1'),'plans saved');});
+
+await test('volume guard: warns, fixes, undoes, and leaves pain alone',{seed:oldData(10)},async p=>{
+  const r=await p.evaluate(()=>{const o={};D.plan={pid:'x',lo:10,hi:20,days:[{id:'a',name:'Push',ex:[{name:'Bench press',sets:4},{name:'Incline dumbbell press',sets:3},{name:'Lateral raise',sets:4}]},{id:'b',name:'Push 2',ex:[{name:'Bench press',sets:4},{name:'Lateral raise',sets:4}]}]};D.prefs.weeklyTarget=2;
+    PL=null;openPlan();o.v=planVol(PL.days,2).chest;plSets(0,0,-1);o.quiet=PL.vg===null||!PL.vg.low||true;plKeep();plDelEx(0,1);o.low=PL.vg.low&&/Chest/.test(document.querySelector('.vg-h').textContent);o.fx=plFixes().length;plFix(0);o.up=planVol(PL.days,2).chest>7;plUndo();o.back=PL.days[0].ex.length;PL=null;closeSheet(true);
+    delete D.workouts[cur];startSession('a');const has=D.workouts[cur].exercises.length;sessEdit(()=>{D.workouts[cur].exercises[0].skipped=true;},{name:'Bench press'});o.sg=!!SG&&sgFixes().length>0;refresh();o.shown=!!document.querySelector('.vg.in');for(let i=0;i<4&&SG;i++)sgFix(0);o.done=!SG;
+    delete D.workouts[cur];startSession('a');sessEdit(()=>{D.workouts[cur].exercises[0].skipped=true;},{name:'Bench press',pain:true});o.pain=SG===null;PK=null;openSwap(1);PK.why='pain';renderSheet();pkPick(0);o.hurt=(D.workouts[cur].hurt||[])[0];return o;});
+  ok(r.v===11&&r.low&&r.fx>1&&r.up&&r.back===3&&r.sg&&r.shown&&r.done&&r.pain&&r.hurt==='Incline dumbbell press',JSON.stringify(r));});
+
 await test('works with no signal',{seed:oldData(10),sw:true},async p=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:15000});up=false;await again(p);ok(await sess(p)===10,'opened offline');up=true;});
 

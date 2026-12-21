@@ -188,7 +188,7 @@ function restFor(name){
 const PAIN_RE=/pain|hurt|injur|strain|tweak|twinge|niggle/i;
 function painInfo(name,beforeDate){
   const lim=shift(beforeDate,-60),ds=Object.keys(D.workouts).filter(d=>d<beforeDate&&d>=lim).sort().reverse();
-  for(const d of ds){const e=(D.workouts[d].exercises||[]).find(x=>x.name===name);if(!e)continue;
+  for(const d of ds){if((D.workouts[d].hurt||[]).includes(name))return {d,note:'Swapped out because it hurt'};const e=(D.workouts[d].exercises||[]).find(x=>x.name===name);if(!e)continue;
     if(e.pain)return {d,note:e.pain.note||'Pain flagged'};
     if(e.reason&&PAIN_RE.test(e.reason))return {d,note:e.reason};
     if((e.sets||[]).some(s=>s.pain))return {d,note:'Pain on a set'};}

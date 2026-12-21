@@ -2,7 +2,7 @@
    History: the month at a glance, any day in full, journal, search.
    ===================================================================== */
 let HSEL=null,J_N=12;
-function typeCol(t){const ds=planDays(),i=ds.findIndex(p=>p.id===t);if(i>-1)return plateCol(ds[i].col)||PLAN_COLS[i%PLAN_COLS.length];let h=0;String(t||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0;});return PLAN_COLS[h%PLAN_COLS.length];}
+function typeCol(t){const ds=planDays(),i=ds.findIndex(p=>p.id===t);if(i>-1)return plateCol(ds[i].col)||PLAN_COLS[i%PLAN_COLS.length];const o=t?anyDay(t):null;if(o)return plateCol(o.d.col)||PLAN_COLS[o.i%PLAN_COLS.length];let h=0;String(t||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0;});return PLAN_COLS[h%PLAN_COLS.length];}
 /* a short code per plan day that never repeats: first letter, else first two letters, else letter + number */
 function planLetters(){return memo('planLet',()=>{const out={},used=new Set();planDays().forEach((p,i)=>{const n=String(p.name||'').replace(/[^A-Za-z0-9]/g,'')||'D';
   const f=n[0].toUpperCase(),two=n[1]?f+n[1].toLowerCase():'';let c=!used.has(f)?f:two&&!used.has(two)?two:f+(i+1);used.add(c);out[p.id]=c;});return out;});}

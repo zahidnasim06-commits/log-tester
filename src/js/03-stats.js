@@ -62,7 +62,7 @@ function sameAsLastEx(i){
   save();refresh();
 }
 function exSummary(e){return `${e.warmup&&(e.warmup.reps!==''||e.warmup.weight!=='')?`wu ${e.warmup.reps}×${e.warmup.weight!==''?kg(e.warmup.weight):'—'}${U()} · `:''}${e.sets.filter(s=>s.reps!==''||s.weight!=='').map(s=>`${s.reps}×${s.weight===''?'stack':kg(s.weight)+U()}`).join('  ·  ')}${e.reason?' — '+esc(e.reason):''}`;}
-const SKIP_TAGS=['Injury','Lazy','No time','No equipment','Other'];
+const SKIP_TAGS=['Machine taken','Injury','No time','No equipment','Lazy','Other'];
 function sk(i,v){D.workouts[cur].exercises[i].skipped=v;save();refresh();}
 function sR(i,v){D.workouts[cur].exercises[i].reason=v;save();}
 function sTag(i,t){D.workouts[cur].exercises[i].skipTag=t;save();refresh();}
@@ -73,7 +73,7 @@ function toggleFav(name){
   save();refresh();
 }
 function toggleFail(i,j){const s=D.workouts[cur].exercises[i].sets[j];s.failed=!s.failed;save();refresh();}
-function rmEx(i){snapUndo('Exercise');D.workouts[cur].exercises.splice(i,1);save();refresh();}
+function rmEx(i){snapUndo('Exercise');const e=D.workouts[cur].exercises[i];sessEdit(()=>{D.workouts[cur].exercises.splice(i,1);save();},{name:e&&e.name,pain:!!(e&&e.pain)});refresh();}
 function sWu(i,f,v){const e=D.workouts[cur].exercises[i];if(!e.warmup)e.warmup={reps:'',weight:''};e.warmup[f]=v===''?'':parseFloat(v);save();refresh();}
 let JUST_DONE=null;const PB_DELAY=1600;const CELEBRATED=new Set();const EXB=new Map();
 function bestBefore(name,date){

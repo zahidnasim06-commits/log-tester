@@ -29,7 +29,7 @@ function dayStreak(has){const t=todayStr(),y=shift(t,-1);let d=t,n=0;
 let HIST=[],HIST_BASE=null,HIST_T=null,HIST_LABEL=null,HIST_MUTE=false,UNDO_ARM=0,UNDO_T=null;
 const HIST_MAX=20;
 const HIST_NAMES={workouts:'workout',weight:'weigh-in',habits:'quick log',study:'study',books:'reading',hygiene:'hygiene',dailyScore:'mood',gymScore:'session rating',journal:'journal',measurements:'measurements',soreness:'soreness',nutrition:'food',steps:'steps',sleepLog:'sleep',ticks:'creatine',sleepTimes:'sleep',jprompts:'journal',marks:'day mark'};
-const HIST_META={k_meals:'Meals',k_deadlines:'Deadlines',k_modules:'Study modules',k_macroGoals:'Food goals',k_templates:'Routines',k_pausedWeeks:'Paused weeks',k_goals:'Goals',k_goals2:'Goals',k_favorites:'Favourites',k_books:'Books'};
+const HIST_META={k_plan:'Training plan',k_plans:'My plans',k_meals:'Meals',k_deadlines:'Deadlines',k_modules:'Study modules',k_macroGoals:'Food goals',k_templates:'Routines',k_pausedWeeks:'Paused weeks',k_goals:'Goals',k_goals2:'Goals',k_favorites:'Favourites',k_books:'Books'};
 const HIST_SKIP=/^k_(focus|lastRestSecs|recapSeen|since)$/;
 function histLoad(){try{const v=JSON.parse(HIST_RAW||'[]');if(Array.isArray(v))HIST=v.filter(e=>e&&e.days&&e.meta);}catch(e){HIST=[];}HIST_RAW=null;}
 function histStore(){let h=HIST.slice(-HIST_MAX);while(h.length){const s=JSON.stringify(h);if(s.length>700000&&h.length>1){h=h.slice(1);continue;}if(histPut(s))return;h=h.slice(1);}
