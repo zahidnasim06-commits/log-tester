@@ -1995,3 +1995,19 @@ body[data-bg=black],body[data-bg=black] .tabs{background-color:#000;}
 .sw-r em{display:block;font-style:normal;font-weight:500;color:var(--tx3);text-decoration:line-through;}
 .sw-early{display:flex;gap:10px;margin:0 0 8px;padding:12px 14px;border-radius:16px;background:rgba(242,194,48,.12);font-size:14.5px;}
 .sw-early .ic{flex:0 0 auto;color:var(--yellow);}
+
+/* ---------- plan maker results ---------- */
+.gen-day h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.gen-day h3 span{font-size:13px;font-weight:600;color:var(--tx2);white-space:nowrap;}
+.gen-day .gx,.gen-day .gx-s,.gen-day .chiprow{display:block;padding:0;}
+.gen-day .chiprow{display:flex;justify-content:flex-start;padding:6px 0 10px;}
+.gen-day .gx+.gx{border-top:1px solid var(--line);}
+.gx-t{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;min-height:52px;padding:8px 0;}
+.gx-t>span{min-width:0;color:var(--tx)!important;}
+.gx-t b{display:block;font-size:15.5px;}
+.gx-t em,.pexw em{display:block;font-style:normal;font-size:13.5px;line-height:1.35;color:var(--tx2);}
+.gx-t strong{flex:0 0 auto;font-size:14.5px;font-variant-numeric:tabular-nums;}
+.gx-s{margin-top:8px;}
+.gx-s .chip{min-height:44px;}
+.pexw{min-width:0;}
+.gen-src{margin:8px 0;padding-left:18px;color:var(--tx2);font-size:14px;display:grid;gap:8px;}

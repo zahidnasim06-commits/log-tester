@@ -115,6 +115,13 @@ await test('volume guard: warns, fixes, undoes, and leaves pain alone',{seed:old
     delete D.workouts[cur];startSession('a');sessEdit(()=>{D.workouts[cur].exercises[0].skipped=true;},{name:'Bench press',pain:true});o.pain=SG===null;PK=null;openSwap(1);PK.why='pain';renderSheet();pkPick(0);o.hurt=(D.workouts[cur].hurt||[])[0];return o;});
   ok(r.v===11&&r.low&&r.fx>1&&r.up&&r.back===3&&r.sg&&r.shown&&r.done&&r.pain&&r.hurt==='Incline dumbbell press',JSON.stringify(r));});
 
+await test('plan maker: every kind of answer gives a sane plan',{seed:FRESH},async p=>{
+  const r=await p.evaluate(()=>{PL=null;genOpen();const bad=[];let n=0;for(const days of [2,3,4,5,6])for(const mins of [30,45,60,75])for(const goal of ['size','strength','both'])for(const freq of [0,1,2,3])for(const per of [0,2,3])for(const equip of ['full','db','home'])for(const level of ['new','adv']){
+    const a={days,mins,goal,freq,per,equip,level,focus:per?['arms']:[],avoid:per===3?['knees','back']:[]};GEN.a=a;const g=genBuild(a),cap=genCap(a);n++;if(g.days.length!==days)bad.push('days');g.days.forEach(d=>{const t=d.ex.reduce((x,e)=>x+e.sets,0);if(t>cap+1||d.ex.length<2||new Set(d.ex.map(e=>e.name)).size!==d.ex.length||d.ex.some(e=>!(e.hi>e.lo)||GEN_NOT.test(e.name)))bad.push(JSON.stringify(a)+d.name+t+'/'+cap+' '+d.ex.length);});}
+    GEN.a={days:4,mins:60,goal:'size',freq:0,per:0,equip:'full',level:'mid',focus:[],avoid:[]};const v=planVol(genBuild(GEN.a).days,4),f=planFreq(genBuild(GEN.a).days,4);
+    GEN.k=GEN_Q.length;GEN.res=genBuild(GEN.a);genTap('0-1');const alt=genAlts(GEN.res.days[0].ex[1].name,GEN.res.days[0].ex.map(x=>x.name))[0];genSwap(0,1,alt);const sw=GEN.res.days[0].ex[1].name===alt;genUse(true);plSwapTo(0,0,'Machine chest press');return {n,bad:bad.length,b:bad.slice(0,3),chest:v.chest,quads:v.quads,f:f.chest,sw,pl:PL.days[0].ex[0].name,name:PL.name};});
+  ok(!r.bad&&r.chest>=10&&r.quads>=9&&r.f===2&&r.sw&&r.pl==='Machine chest press'&&r.name==='Upper / Lower',JSON.stringify(r));});
+
 await test('works with no signal',{seed:oldData(10),sw:true},async p=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:15000});up=false;await again(p);ok(await sess(p)===10,'opened offline');up=true;});
 

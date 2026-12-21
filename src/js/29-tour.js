@@ -16,7 +16,7 @@ const TOUR=[
    rows:[['today','Tiles','Sleep, food and steps to start with. Tap a tile to add it.'],
      ['body','Top of the page','Which muscles are fresh, and your sessions this week'],['calendar','Missed a day?','One card offers to fill in the last empty day. Dismiss it if you don\'t care.']]},
   {tab:'train',hi:'tab1',t:'Train: log a workout',p:'Set your plan once, tap Start, then log sets as you go.',
-   rows:[['edit','Your plan','Answer six questions and get one made for you, or build your own.'],['check','Log a set','Tap the tick, or swipe the row right. Swipe left to edit it.'],['grid','Number pad','Tap a weight or rep number to type it exactly'],
+   rows:[['edit','Your plan','Answer a few questions and get one made for you, or build your own.'],['check','Log a set','Tap the tick, or swipe the row right. Swipe left to edit it.'],['grid','Number pad','Tap a weight or rep number to type it exactly'],
      ['up','Colours','Green beat last session, yellow matched it, red is below'],['trophy','Finish','Tap Finish at the bottom for the summary and any PBs']]},
   {tab:'progress',hi:'tab2',t:'Progress: see the trend',p:'Fills in after a few sessions.',
    rows:[['body','Body map','Which muscles you have trained lately. Tap one for detail.'],['trends','Charts','Each dot is a session. A line going up means stronger.'],
@@ -50,7 +50,7 @@ function tourPaint(){const root=document.getElementById('tourRoot');if(!root||!T
     foot=`${i?`<button class="btn" onclick="tourGo(-1)">Back</button>`:`<button class="btn" onclick="tourEnd()">Skip tour</button>`}<button class="btn pri" onclick="tourGo(1)">Next</button>`;}
   else if(i>n){const li=(c,icn,t,s,fn)=>`<button class="li" style="--c:${c}" onclick="${fn}"><span class="qi">${ic(icn)}</span><span class="lt"><b>${t}</b><span>${s}</span></span>${ic('right','chev')}</button>`;
     body=`<h2>Where do you want to start?</h2><p class="tlead">All of these are in the app later too.</p><div class="list" style="margin-top:8px">
-      ${li('var(--papaya)','spark','Make a plan for me','Six quick questions','tourEnd();genOpen()')}
+      ${li('var(--papaya)','spark','Make a plan for me','A few quick questions','tourEnd();genOpen()')}
       ${li('var(--blue)','edit','Build my own plan','Pick a template or start blank','tourEnd();openPlan()')}
       ${li('var(--green)','download','Bring my history over','From Strong, Hevy or a spreadsheet','tourEnd();openImport()')}</div>`;
     foot=`<button class="btn" onclick="tourGo(-1)">Back</button><button class="btn pri" onclick="tourEnd()">Look around</button>`;}

@@ -38,7 +38,7 @@ function planAsk(id){MP=Object.assign(MP||{},{ask:id});const r=()=>sheetSwitch()
 function sheetSwitch(){const p=planById(MP&&MP.ask);if(!p)return sheetPlans();const has=planDays().length>0,o=D.plan,a=has?planVol(o.days,planWk(o)):{},b=planVol(p.days,planWk(p)),lo=+p.lo||10;
   const ch=MUSCLES.map(m=>({m:m.k,a:r5(a[m.k]),b:r5(b[m.k])})).filter(x=>Math.abs(x.a-x.b)>=2).sort((x,y)=>Math.abs(y.a-y.b)-Math.abs(x.a-x.b)).slice(0,5);
   const wk=has?planWeek(o):0,early=has&&wk>0&&wk<5&&planRuns(o).length>0,runs=planRuns(p),days=p.days,k=runs.length?days.findIndex(d=>d.id===D.workouts[runs[runs.length-1]].type):-1,nx=days[(k+1)%days.length];
-  const row=(l,x,y)=>`<div class="sw-r"><span>${l}</span><b>${has?`<em>${x}</em>`:''}${y}</b></div>`;
+  const row=(l,x,y)=>`<div class="sw-r"><span>${l}</span><b>${has&&x!==''&&String(x)!==String(y)?`<em>${x}</em>`:''}${y}</b></div>`;
   return {title:`Switch to ${esc(planName(p))}?`,noFocus:true,back:"MP.ask=null;openPlans()",body:`
     ${early?`<p class="sw-early">${ic('info')}<span>You are in week ${wk} of ${esc(planName(o))}. Plans need a few weeks before you can tell if they work, so only switch if you mean to.</span></p>`:''}
     <div class="sw">${row('Days a week',has?planWk(o):'',planWk(p))}${row('Sessions',has?o.days.map(d=>esc(d.name)).join(', '):'',days.map(d=>esc(d.name)).join(', '))}${row('Up next','',esc(nx?nx.name:''))}</div>
