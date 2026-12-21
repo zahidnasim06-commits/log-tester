@@ -419,6 +419,42 @@
     }) }], top, bottom, 0.5);
   }
 
+  // ---------- strength ranks ----------
+  function shield(ctx, x, y, s, i, col) {                            // the same badge the app shows
+    ctx.save(); ctx.translate(x, y); ctx.scale(s / 40, s / 40);
+    ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = s * 0.25; ctx.fillStyle = col; ctx.fill(new Path2D('M20 2l15 7v11c0 9-6.5 15.5-15 18C11.5 35.5 5 29 5 20V9z')); ctx.restore();
+    ctx.strokeStyle = '#0D0D0E'; ctx.lineWidth = 2.4; ctx.lineCap = ctx.lineJoin = 'round';
+    for (let k = 0; k <= i; k++) ctx.stroke(new Path2D('M14 ' + (31 - k * 5) + 'l6-4 6 4'));
+    ctx.restore();
+  }
+  function drawRank(ctx, d) {
+    const L = d.lifts, t = L[0], pal = d.colors;
+    backdrop(ctx, [[0, 0, 860, RGB.pap, 0.6, 0.8], [1080, 200, 800, RGB.blue, 0.5], [460, 1450, 980, RGB.pb, 0.35, 0.5]]);
+    const top = header(ctx, ukDate(d.date)) + 90, S = 230, c1 = cap(ctx, SZ.label, F.body), c2 = cap(ctx, 104, F.title), c3 = cap(ctx, SZ.body, F.strong);
+    shield(ctx, M - S * 0.125, top, S, t.i, pal[t.i]);
+    const x = M + S, by = top + (S - (c1 + 30 + c2 + 30 + c3)) / 2;
+    text(ctx, 'My top rank', x, by + c1, SZ.label, F.body, C.tx2);
+    text(ctx, t.rank, x, by + c1 + 30 + c2, fitSize(ctx, t.rank, W - M - x, 104, 56, F.title), F.title, pal[t.i]);
+    const tn = t.name + ' · ' + t.est, ts = fitSize(ctx, tn, W - M - x, SZ.body, 28, F.strong); font(ctx, ts, F.strong);
+    text(ctx, ellipsis(ctx, tn, W - M - x), x, by + c1 + 30 + c2 + 30 + c3, ts, F.strong, C.tx);
+    const y0 = top + S + 80, n = L.length, cf = cap(ctx, SZ.label, F.body), bottom = H - M - cf - 50, rh = Math.min(190, (bottom - y0) / n);
+    L.forEach((r, k) => {
+      const y = y0 + k * rh, cb = cap(ctx, SZ.body, F.strong), h = cb + 28 + 16, b = y + (rh - h) / 2 + cb;
+      ctx.fillStyle = C.line; ctx.fillRect(M, y, CW, 2);
+      const rw = tw(ctx, r.est, SZ.body, F.strong), kw = tw(ctx, r.rank, SZ.label, F.strong);
+      font(ctx, SZ.body, F.strong); text(ctx, ellipsis(ctx, r.name, CW - rw - kw - 70), M, b, SZ.body, F.strong, C.tx);
+      text(ctx, r.est, W - M, b, SZ.body, F.strong, C.tx, 'right');
+      text(ctx, r.rank, W - M - rw - 28, b, SZ.label, F.strong, pal[r.i], 'right');
+      const g = 10, sw = (CW - g * (pal.length - 1)) / pal.length;
+      pal.forEach((c, i) => {                                        // five steps, filled up to where the lift is
+        const f = Math.max(0, Math.min(1, r.pos - i)), sx = M + i * (sw + g);
+        rr(ctx, sx, b + 28, sw, 16, 8); ctx.fillStyle = 'rgba(255,255,255,0.11)'; ctx.fill();
+        if (f > 0) { rr(ctx, sx, b + 28, Math.max(16, sw * f), 16, 8); ctx.fillStyle = c; ctx.fill(); }
+      });
+    });
+    text(ctx, 'Estimated 1-rep max, ranked against lifters the same size', M, H - M, fitSize(ctx, 'Estimated 1-rep max, ranked against lifters the same size', CW, SZ.label, 24, F.body), F.body, C.tx3);
+  }
+
   // ---------- render to PNG ----------
   function toBlob(cv) {
     return new Promise((res, rej) => {
@@ -437,7 +473,7 @@
     draw(cv.getContext('2d'), data && typeof data === 'object' ? data : {});
     return toBlob(cv);
   };
-  window.ShareCards = { pb: card(drawPB), week: card(drawWeek), year: card(drawYear), month: card(drawMonth) };
+  window.ShareCards = { pb: card(drawPB), week: card(drawWeek), year: card(drawYear), month: card(drawMonth), rank: card(drawRank) };
 })();
 
 /* mod-wrapped.js: full-screen "year in training" story, one stat per screen.

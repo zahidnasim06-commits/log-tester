@@ -35,15 +35,17 @@ function deckShort(id){DECK_SHORT[id]=!DECK_SHORT[id];refresh();}
 /* the chosen day's exercises under the full deck: tap one to swap it or change its sets */
 function deckList(pd){if(!pd)return '';
   return `<div class="st">${esc(pd.name)}<em>${plural(pd.ex.reduce((a,e)=>a+(+e.sets||0),0),'set')}</em></div><div class="dkl">${pd.ex.map((e,j)=>{const h=exHistory(e.name,cur,1)[0],top=h?Math.max(...doneSets(h.e).map(s=>+s.weight||0)):0;
-    return `<button class="dkx" onclick="openDeckEx('${pd.id}',${j})"><span class="dkn">${j+1}</span><span class="dkt"><b>${esc(e.name)}</b><span>${plural(+e.sets||1,'set')}${top?` · last ${kg(top)} ${U()}`:''}</span></span>${ic('right','chev')}</button>`;}).join('')||`<p class="muted small">No exercises on this day yet. Tap Edit plan to add some.</p>`}</div>`;}
+    return `<button class="dkx" onclick="openDeckEx('${pd.id}',${j})"><span class="dkn">${j+1}</span><span class="dkt"><b>${esc(e.name)}</b><span>${setsTxt(e)}${top?` · last ${kg(top)} ${U()}`:''}</span></span>${ic('right','chev')}</button>`;}).join('')||`<p class="muted small">No exercises on this day yet. Tap Edit plan to add some.</p>`}</div>`;}
 let DEX=null;
 function openDeckEx(id,j){DEX={id,j};openSheet(sheetDeckEx,{noFocus:true,onClose:()=>{DEX=null;}});}
 function sheetDeckEx(){if(!DEX)return null;const pd=planDay(DEX.id),e=pd&&pd.ex[DEX.j];if(!e)return null;const o=swapOptions(e.name);
   return {title:esc(e.name),body:`<div class="lab">Sets on ${esc(pd.name)} day</div>
     <div class="dex-sets"><button class="iconbtn" onclick="deckExSets(-1)" aria-label="One set fewer">${ic('minus')}</button><b>${e.sets}</b><button class="iconbtn" onclick="deckExSets(1)" aria-label="One set more">${ic('plus')}</button></div>
+    <div class="lab" style="margin-top:18px">Reps</div>${repChips(e,'deckExReps(')}
     <div class="lab" style="margin-top:18px">Swap for</div><div class="list">${o.options.length?o.options.map(x=>`<button class="li" onclick="deckExSwap(${JSON.stringify(x.name).replace(/"/g,'&quot;')})"><span class="lt"><b>${esc(x.name)}</b><span>${x.mine?plural(x.count,'session')+' logged':'Works '+muscleName(o.muscle).toLowerCase()+' too'}</span></span>${ic('swap','chev')}</button>`).join(''):'<p class="muted small">No swaps known for this one yet.</p>'}</div>
     <button class="btn ghost block hold" style="margin-top:14px;color:var(--red)" data-hold="deckExRemove()" aria-label="Hold to remove from ${esc(pd.name)}">${ic('trash')} Hold to remove from ${esc(pd.name)}</button>`,foot:`<button class="btn pri" onclick="closeSheet()">Done</button>`};}
 function deckExSets(n){const e=planDay(DEX.id).ex[DEX.j];e.sets=Math.max(1,Math.min(8,(+e.sets||1)+n));save();refresh();}
+function deckExReps(lo,hi){setReps(planDay(DEX.id).ex[DEX.j],lo,hi);save();refresh();}
 function deckExSwap(name){const pd=planDay(DEX.id),e=pd.ex[DEX.j],old=e.name;if(pd.ex.some(x=>x.name===name))return;e.name=name;save();closeSheet();toast('Swapped',`${old} → ${name} on ${pd.name}`);}
 function deckExRemove(){const pd=planDay(DEX.id);if(!pd)return;snapUndo('Exercise');pd.ex.splice(DEX.j,1);save();closeSheet();}
 /* the old "What are you training?" sheet is gone: the deck on Train does that job */

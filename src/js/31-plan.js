@@ -22,6 +22,11 @@ function plMake(){PL.days=Array.from({length:PL.n},(_,i)=>({id:'p'+uid(),name:St
 function plAddDay(){if(PL.days.length>=7)return;PL.days.push({id:'p'+uid(),name:'Day '+(PL.days.length+1),ex:[]});PL.dirty=true;renderSheet();}
 function plDelDay(i){PL.days.splice(i,1);PL.dirty=true;if(!PL.days.length&&!planDays().length){plGo('start');return;}renderSheet();}
 function plSets(d,i,n){const e=PL.days[d]&&PL.days[d].ex[i];if(!e)return;e.sets=Math.max(1,Math.min(8,(+e.sets||1)+n));PL.dirty=true;renderSheet();}
+/* tap Reps to open the choices under that exercise */
+function repChips(e,fn){const r=repsTxt(e);return `<div class="chiprow repset" role="radiogroup" aria-label="Rep range for ${esc(e.name)}">${[null].concat(REP_RANGES).map(x=>{const t=x?x[0]+'–'+x[1]:'Auto',on=x?r===t:!r;return `<button class="chip sm${on?' on':''}" role="radio" aria-checked="${on}" onclick="${fn}${x?`${x[0]},${x[1]}`:'0,0'})">${t}</button>`;}).join('')}${r&&!REP_RANGES.some(x=>x[0]+'–'+x[1]===r)?`<button class="chip sm on" role="radio" aria-checked="true">${r}</button>`:''}</div>`;}
+function setReps(e,lo,hi){if(lo){e.lo=lo;e.hi=hi;}else{delete e.lo;delete e.hi;}}
+function plReps(d,i,lo,hi){const e=PL.days[d]&&PL.days[d].ex[i];if(!e)return;setReps(e,lo,hi);PL.rp=null;PL.dirty=true;renderSheet();}
+function plRepOpen(k){PL.rp=PL.rp===k?null:k;renderSheet();}
 function plDelEx(d,i){PL.days[d].ex.splice(i,1);PL.dirty=true;renderSheet();}
 function plMoveEx(d,i,n){const ex=PL.days[d].ex,j=i+n;if(j<0||j>=ex.length)return;[ex[i],ex[j]]=[ex[j],ex[i]];PL.dirty=true;renderSheet();}
 function plWu(name){setWuPref(name,{auto:'on',on:'off',off:'auto'}[wuPref(name)]);save();renderSheet();}
@@ -30,7 +35,7 @@ function plAddEx(name){name=String(name||'').trim().slice(0,60);const d=PL.days[
   d.ex.push({name,sets:3});PL.dirty=true;PL.q='';const el=document.getElementById('pl-q');if(el)el.value='';renderSheet();}
 function plRange(k,n){if(k==='lo')PL.lo=Math.max(1,Math.min(PL.hi-1,PL.lo+n));else PL.hi=Math.max(PL.lo+1,Math.min(40,PL.hi+n));PL.dirty=true;renderSheet();}
 function plSave(){if(!PL.days.length){toast('Add a day first','A plan needs at least one training day.','bad');return;}
-  D.plan={days:PL.days.map((d,i)=>({id:d.id,...(d.col?{col:d.col}:{}),name:String(d.name||'').trim().slice(0,24)||'Day '+(i+1),ex:d.ex.filter(e=>e&&e.name).map(e=>({name:e.name,sets:Math.max(1,Math.min(8,+e.sets||1))}))})),lo:PL.lo,hi:PL.hi};
+  D.plan={days:PL.days.map((d,i)=>({id:d.id,...(d.col?{col:d.col}:{}),name:String(d.name||'').trim().slice(0,24)||'Day '+(i+1),ex:d.ex.filter(e=>e&&e.name).map(e=>Object.assign({name:e.name,sets:Math.max(1,Math.min(8,+e.sets||1))},repsOf(e)?{lo:+e.lo,hi:+e.hi}:{}))})),lo:PL.lo,hi:PL.hi};
   PL=null;save();closeSheet();toast('Plan saved','Start your next session from Train.','good');}
 function plDiscard(){PL=null;closeSheet();}
 /* weekly sets per muscle: the main muscle counts a full set, a helper muscle half a set */
@@ -50,8 +55,9 @@ function plExRow(e,di,ei,n){const pm=primaryMuscle(e.name),wp=wuPref(e.name),nm=
   return `<div class="pex" data-k="pex-${di}-${ei}"><div class="row"><b class="grow pexn">${esc(e.name)}</b>
       ${ei>0?`<button class="iconbtn pib" onclick="plMoveEx(${di},${ei},-1)" aria-label="Move ${esc(e.name)} up">${ic('left','rot90')}</button>`:''}<button class="iconbtn pib" onclick="plDelEx(${di},${ei})" aria-label="Remove ${esc(e.name)}">${ic('x')}</button></div>
     <div class="pexc"><span class="stepper"><button onclick="plSets(${di},${ei},-1)" aria-label="One set fewer">${ic('minus')}</button><b>${e.sets} <small>${+e.sets===1?'set':'sets'}</small></b><button onclick="plSets(${di},${ei},1)" aria-label="One set more">${ic('plus')}</button></span>
+      <button class="chip sm" onclick="plRepOpen('${di}-${ei}')" aria-expanded="${PL.rp===di+'-'+ei}" aria-label="Reps: ${repsTxt(e)||'automatic'}. Change">Reps: ${repsTxt(e)||'Auto'}</button>
       <button class="chip sm${pm?'':' warn'}" onclick="openMuscleTag(${nm},'plan')" aria-label="${pm?'Muscle: '+esc(muscleName(pm))+'. Change':'Tag a muscle'}">${pm?esc(muscleName(pm)):ic('alert')+' Tag muscle'}</button>
-      <button class="chip sm" onclick="plWu(${nm})" aria-label="Warm-up set: ${({auto:'automatic',on:'always',off:'never'})[wp]}. Tap to change">Warm-up: ${({auto:'Auto',on:'On',off:'Off'})[wp]}</button></div></div>`;}
+      <button class="chip sm" onclick="plWu(${nm})" aria-label="Warm-up set: ${({auto:'automatic',on:'always',off:'never'})[wp]}. Tap to change">Warm-up: ${({auto:'Auto',on:'On',off:'Off'})[wp]}</button></div>${PL.rp===di+'-'+ei?repChips(e,`plReps(${di},${ei},`)+'<p class="muted small repnote">Auto follows what you usually do. A range sets your targets: hit the top number on every set and the weight goes up.</p>':''}</div>`;}
 function plLibrary(){const c=exerciseCounts(),seen=new Set(),out=[];
   const push=n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(n);}};
   Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(push);PL.days.forEach(d=>d.ex.forEach(e=>push(e.name)));

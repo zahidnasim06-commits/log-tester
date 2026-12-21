@@ -1923,3 +1923,11 @@ body[data-bg=black],body[data-bg=black] .tabs{background-color:#000;}
   .tgl::after,.tgl.on::after,.dk-sw i::after,.dk-sw.on i::after,.hasind::before,.hasind.ind-r::before,.hasind.ind-l::before{transition:none!important;}
   .tgl:active::after{left:3px;right:25px;}.tgl.on:active::after{left:25px;right:3px;}
 }
+
+/* ---------- build 50 ---------- */
+.repset{margin-top:10px;}
+.repset .chip{min-height:44px;min-width:58px;justify-content:center;}
+.repnote{margin:8px 2px 0;}
+.rtile.more{margin:0;}
+
+.sheet.jfull .sh-b{flex:1 1 auto;}

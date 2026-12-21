@@ -135,7 +135,9 @@ function backfillSession(type,routine){const old=D.workouts[cur]||{};
 let HDAY=null,KEEP_CUR=false,DP_W=false;
 function openDay(d,quiet){if(!d||d>todayStr())return;const was=HDAY;HDAY=d;cur=d;HTAB='cal';calY=+d.slice(0,4);calM=+d.slice(5,7)-1;HSEL=d;DP_W=false;
   if(SH&&!quiet)closeSheet(true);
-  if(tab!=='history'){KEEP_CUR=true;T('history');KEEP_CUR=false;}else{window.scrollTo(0,0);renderView(!was);}}
+  const from=quiet||was?null:tapRect();
+  if(tab!=='history'){KEEP_CUR=true;T('history');KEEP_CUR=false;}else{window.scrollTo(0,0);renderView(!was);}
+  growFrom(from);}
 function closeDay(){HDAY=null;cur=todayStr();window.scrollTo(0,0);renderView(true);}
 function dayStep(n){if(!HDAY)return;const d=shift(HDAY,n);if(d>todayStr())return;openDay(d,true);}
 function dayTrain(){KEEP_CUR=true;T('train');KEEP_CUR=false;}
@@ -149,7 +151,8 @@ function dayStatus(d){const w=D.workouts[d],o=dayOff(d),h=D.habits[d];
 function daySummary(d){const b=[];if(sessionHasWork(d)){const s=sessionStats(d);b.push(plural(s.sets,'set'),kgn(s.vol)+' '+U()+'');}
   const sl=allSleep()[d];if(sl!=null)b.push(fmtH(sl)+' sleep');const n=allNutrition()[d];if(n&&n[1])b.push(Math.round(n[1])+' g protein');else if(n&&n[0])b.push(Math.round(n[0])+' kcal');
   const sm=studyDayMin(d);if(sm)b.push(hm(sm)+' study');
-  return b.join(' · ')||'Nothing logged yet.';}
+  if(D.journal[d]&&String(D.journal[d]).trim())b.push('journal page');const st=allSteps()[d];if(st&&!b.length)b.push((+st).toLocaleString('en-GB')+' steps');
+  const x=b.join(' · ')||'Nothing logged yet.';return x[0].toUpperCase()+x.slice(1);}
 function milestones(){return memo('milestones',()=>{const out=[];let n=0;
   trainedDays().forEach(d=>{n++;if(n===1||n%50===0)out.push({d,t:n===1?'First training day':n+'th training day'});});
   milestoneData().forEach(m=>m.hits.forEach(h=>out.push({d:h.d,t:`First ${h.p} ${U()} ${m.label.split(' ')[0].toLowerCase()}`})));

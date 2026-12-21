@@ -33,22 +33,24 @@ function genPick(slot,a,used,seen){const [p,m,flag]=slot,gym=GYMS.find(g=>g[0]==
     if(flag&&flag!==1&&(e.tg.includes(flag)||e.n.toLowerCase().includes(flag)))s+=4;if(a.avoid.length&&(e.tg.includes('joint')||e.tg.includes('back')))s+=2;
     if(c[preferName(e)])s+=3;if(e.tg.includes('stretch'))s+=1;if(seen&&seen.get(e.n))s-=4*seen.get(e.n);return s;};
   return L.sort((x,y)=>sc(y)-sc(x))[0];}
+const GEN_BIG=new Set(['hpress','ipress','vpress','hrow','vpull','squat','hinge','lunge','dip']);
+function genReps(a,x){const k=x.main?0:GEN_BIG.has(x.p)?1:2;return {strength:[[3,6],[5,8],[8,12]],size:[[6,10],[8,12],[10,15]],both:[[4,8],[8,12],[10,15]]}[a.goal][k];}
 function genBuild(a){const split=GEN_SPLIT[a.days]||GEN_SPLIT[4],cap=Math.round(a.mins/3.6),focusM=new Set(a.focus.flatMap(f=>(GEN_FOCUS.find(x=>x[0]===f)||[,,[]])[2])),seen=new Map();
   const FITS={PU:['chest','shoulders','triceps'],PU2:['chest','shoulders','triceps'],PL:['back','lats','biceps','shoulders'],PL2:['back','lats','biceps','shoulders'],LG:['quads','hamstrings','glutes'],LB:['quads','hamstrings','glutes'],LA:['quads','hamstrings','glutes'],UA:['chest','back','lats','shoulders','biceps','triceps'],UB:['chest','back','lats','shoulders','biceps','triceps'],FA:null,FB:null};
   const days=split.map(([name,code])=>{const used=new Set(),ex=[];
-    (GEN_SLOTS[code]||[]).forEach(slot=>{const e=genPick(slot,a,used,seen);if(!e)return;used.add(e.n);ex.push({name:preferName(e),n:e.n,core:ex.length<4,main:slot[2]===1,sets:slot[2]===1?(a.goal==='strength'?4:3):2,m:catPrimary(e)});});
-    focusM.forEach(m=>{const f=FITS[code];if(f&&!f.includes(m))return;if(ex.some(x=>x.m===m)||!GEN_ISO[m])return;const e=genPick([GEN_ISO[m],m],a,used,seen);if(e){used.add(e.n);ex.push({name:preferName(e),n:e.n,sets:2,m,fx:true});}});
+    (GEN_SLOTS[code]||[]).forEach(slot=>{const e=genPick(slot,a,used,seen);if(!e)return;used.add(e.n);ex.push({name:preferName(e),n:e.n,core:ex.length<4,main:slot[2]===1,sets:slot[2]===1?(a.goal==='strength'?4:3):2,m:catPrimary(e),p:e.p});});
+    focusM.forEach(m=>{const f=FITS[code];if(f&&!f.includes(m))return;if(ex.some(x=>x.m===m)||!GEN_ISO[m])return;const e=genPick([GEN_ISO[m],m],a,used,seen);if(e){used.add(e.n);ex.push({name:preferName(e),n:e.n,sets:2,m,p:e.p,fx:true});}});
     /* fit the time: drop the last extras first, then top sets up to 3 (4 on focus muscles) */
     const tot=()=>ex.reduce((t,x)=>t+x.sets,0);
     while(tot()>cap&&ex.length>3){const k=ex.map((x,i)=>i).reverse().find(i=>!ex[i].main&&!ex[i].core&&!ex[i].fx);if(k==null)break;ex.splice(k,1);}
     for(const x of ex)if(!x.main&&!focusM.has(x.m)&&x.sets>2)x.sets=2;let grew=true;while(grew&&tot()<cap){grew=false;for(const x of ex.slice().sort((p,q)=>(focusM.has(q.m)-focusM.has(p.m))||(q.main?1:0)-(p.main?1:0))){if(tot()>=cap)break;const lim=focusM.has(x.m)?4:3;if(x.sets<lim){x.sets++;grew=true;}}}
     ex.forEach(x=>seen.set(x.n,(seen.get(x.n)||0)+1));
-    return {id:'p'+uid(),name,ex:ex.map(({name,sets})=>({name,sets}))};});
+    return {id:'p'+uid(),name,ex:ex.map(x=>{const [lo,hi]=genReps(a,x);return {name:x.name,sets:x.sets,lo,hi};})};});
   return {days,why:genWhy(a,days)};}
 function genWeekly(days){const o={};MUSCLES.forEach(m=>o[m.k]=0);days.forEach(d=>d.ex.forEach(e=>{const m=muscleOf(e.name)||{};Object.entries(m).forEach(([k,v])=>{if(v>=.5)o[k]+=e.sets*(v>=.75?1:.5);});}));return o;}
 function genWhy(a,days){const s={2:'2 days → full body, so every muscle still gets trained twice a week.',3:a.level==='new'?'3 days → push, pull, legs. Simple to follow and each session has a clear job.':'3 days → push, pull, legs, each muscle once a week with enough sets to grow.',4:'4 days → upper and lower twice, so each muscle is hit twice a week. The best fit for most people.',5:'5 days → upper and lower, then push, pull, legs. Every muscle twice a week with variety.',6:'6 days → push, pull, legs twice. High volume for people who recover well.'}[a.days];
   const lines=[s,`About ${Math.round(a.mins/3.6)} sets a session to fit ${a.mins} minutes.`];
-  if(a.goal==='strength')lines.push('Strength goal: main lifts get 4 sets. Keep them heavy, 3–6 reps.');else if(a.goal==='size')lines.push('Size goal: most work in the 6–12 rep range, with long-stretch picks.');else lines.push('Both: heavy main lift first (4–8 reps), then 8–15 reps for the rest.');
+  if(a.goal==='strength')lines.push('Strength goal: main lifts get 4 heavy sets of 3–6.');else if(a.goal==='size')lines.push('Size goal: mostly 8–15 reps, with long-stretch picks.');else lines.push('Both: a heavy main lift first (4–8 reps), then 8–15 for the rest.');
   if(a.focus.length)lines.push(`Extra sets for ${a.focus.map(f=>(GEN_FOCUS.find(x=>x[0]===f)||[,f])[1].toLowerCase()).join(' and ')}.`);
   if(a.avoid.length)lines.push(`Left out moves that load your ${a.avoid.map(x=>x==='back'?'lower back':x).join(' and ')} heavily.`);return lines;}
 function genUse(edit){const r=GEN&&GEN.res;if(!r)return;PL.days=JSON.parse(JSON.stringify(r.days));PL.lo=GEN.a.level==='new'?8:GEN.a.level==='adv'?12:10;PL.hi=GEN.a.level==='new'?14:GEN.a.level==='adv'?20:18;PL.dirty=true;
@@ -58,7 +60,7 @@ function sheetGen(){const a=GEN.a,k=GEN.k,dots=`<div class="gen-dots" aria-hidde
   const ch=(key,opts,two)=>`<div class="gen-ch${two?' two':''}">${opts.map(([v,l,s])=>{const on=Array.isArray(a[key])?a[key].includes(v):a[key]===v;return `<button class="${on?'on':''}" aria-pressed="${on}" onclick='genSet("${key}",${JSON.stringify(v)})'><b>${l}</b>${s?`<span>${s}</span>`:''}</button>`;}).join('')}</div>`;
   if(k>=GEN_Q.length&&GEN.res){const r=GEN.res,wk=genWeekly(r.days),lo=a.level==='new'?8:a.level==='adv'?12:10;
     return {title:'Suggested plan',noFocus:true,back:'GEN.k=GEN_Q.length-1;GEN.res=null;renderSheet()',body:`<p class="gen-why">${r.why.map((l,i)=>i===0?`<b>${esc(l)}</b>`:esc(l)).join(' ')}</p>
-      ${r.days.map((d,i)=>`<div class="gen-day" style="--c:${PLAN_COLS[i%PLAN_COLS.length]}"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div><b>${esc(e.name)}</b><span>${e.sets} sets</span></div>`).join('')}</div>`).join('')}
+      ${r.days.map((d,i)=>`<div class="gen-day" style="--c:${PLAN_COLS[i%PLAN_COLS.length]}"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div><b>${esc(e.name)}</b><span>${setsTxt(e)}</span></div>`).join('')}</div>`).join('')}
       <div class="lab" style="margin:4px 0 2px">Sets per muscle each week</div><div class="gen-bars">${MUSCLES.filter(m=>wk[m.k]>0).map(m=>`<div><span>${m.n}</span><i><b class="${wk[m.k]>=lo?'ok':''}" style="width:${Math.min(100,wk[m.k]/20*100)}%"></b></i><span>${Math.round(wk[m.k])}</span></div>`).join('')}</div>
       <p class="muted small">Green means at or above ${lo} sets, a good weekly dose for growth. You can change anything.</p><button class="btn ghost block" style="margin-top:10px" onclick="GEN=null;plGo('start')">Build my own instead</button>`,
       foot:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%"><button class="btn" onclick="genUse(true)">${ic('edit')} Edit it</button><button class="btn pri" onclick="genUse(false)">${ic('check')} Use it</button></div>`};}

@@ -63,6 +63,7 @@ function ranksHTML(hideClose){const lifts=rankedLifts(),bw=currentBodyweight(),r
   focusLifts().forEach(n=>{const k=rankKey(n);if(k)shown.add(k);});const rest=ranks.filter(r=>!shown.has(r.key));
   return `${hideClose?'':close.map(r=>rankRow(r,true)).join('')||'<p class="mquiet">Top rank reached on every lift.</p>'}
     ${rest.length?`<button class="tip-more" onclick="RANK_ALL=!RANK_ALL;refresh()">${RANK_ALL?'Hide other lifts':(hideClose?'All lifts':'Other lifts')+' ('+rest.length+')'}</button>${RANK_ALL?`<div class="rk-all">${rest.map(r=>rankRow(r,false)).join('')}</div>`:''}`:''}
+    ${ranks.some(r=>r.started)?`<button class="btn block" style="margin:12px 0" onclick="shareRanks()">${ic('share')} Share my ranks</button>`:''}
     <p class="mquiet">Barbell and dumbbell lifts only. Machines and cables vary too much between gyms to rank fairly.</p>`;}
 function focusRow(n,compact){const r=strengthRank(n),h=liftSeries(n,0),best=h.length?Math.max(...h.map(x=>x.v)):0;
   if(r)return rankRow(r,!compact,true);

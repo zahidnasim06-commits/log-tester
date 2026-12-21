@@ -100,4 +100,4 @@ function monthPicker(){const m=trMonth,lab=m?MON[+m.slice(5,7)-1]+' '+m.slice(0,
 let SLEEP_N=7,STEP_N=7;
 /* ---------- year ---------- */
 function playWrapped(){const s=wrappedStats(YIR_YEAR);if(!s)return;
-  if(window.Wrapped&&Wrapped.open)Wrapped.open(s,{onShare:()=>shareYear()});else toast('Year story unavailable','Try again after reloading.');}
+  if(window.Wrapped&&Wrapped.open){const from=tapRect();Wrapped.open(s,{onShare:()=>shareYear()});growFrom(from,[...document.body.children].pop());}else toast('Year story unavailable','Try again after reloading.');}

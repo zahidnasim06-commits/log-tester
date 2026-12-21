@@ -10,6 +10,11 @@
     if(T.id){const x=document.getElementById(T.id);if(x)return x;}
     const all=[...document.querySelectorAll('button,[onclick],.tile,[role=button]')];
     return all.find(x=>T.k&&x.getAttribute('data-k')===T.k)||all.find(x=>T.oc&&x.getAttribute('onclick')===T.oc&&(x.textContent||'').trim().slice(0,40)===T.txt)||all.find(x=>T.lab&&x.getAttribute('aria-label')===T.lab)||all.find(x=>T.oc&&x.getAttribute('onclick')===T.oc)||null;}
+  window.tapRect=()=>TAP&&performance.now()-TAP.at<600?TAP.r:null;
+  /* a whole screen opening: it unfolds from what you tapped */
+  window.growFrom=(r,el)=>{el=el||document.getElementById('v');if(RM||!r||!r.width||!el||!el.animate)return;const b=el.getBoundingClientRect(),H=innerHeight,t=Math.max(0,r.top-b.top),bot=Math.max(0,b.bottom-r.bottom);
+    el.classList.remove('enter');
+    try{el.animate([{clipPath:`inset(${t}px ${Math.max(0,b.right-r.right)}px ${bot}px ${Math.max(0,r.left-b.left)}px round 18px)`,opacity:.5},{clipPath:`inset(0px 0px ${Math.max(0,b.bottom-H)}px 0px round 0px)`,opacity:1}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'});}catch(e){}};
   /* ---------- 1. pulse when a tap saved something ---------- */
   const NO_PULSE='.tin button,.seg button,.seg2 button,.seg3 button,.hold,.danger,.iconbtn[aria-label="Close"],.iconbtn[aria-label="Back"],.lnk';
   let pending=0;

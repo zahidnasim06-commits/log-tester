@@ -98,7 +98,7 @@ function bkCard(b){const f=bkFrac(b),fin=b.status==='finished';
     <b>${esc(b.title)}</b>${b.author?`<span class="au">${esc(b.author)}</span>`:''}
     ${b.status!=='unread'||f>0?`<span class="bar"><i style="width:${Math.round(f*100)}%"></i></span>`:''}
     <span class="mt"><span>${esc(bkMeta(b))}</span>${fin?'':b.status==='reading'||f>0?`<span>${Math.round(f*100)}%</span>`:''}</span></button>`;}
-function openBooks(){const keep=cur!==todayStr()?cur:null;if(SH)closeSheet(true);PTAB='books';BK_DAY=keep;T('progress');}
+function openBooks(){const keep=cur!==todayStr()?cur:null;if(SH)closeSheet(true);PTAB='books';BK_DAY=keep;const from=tapRect();T('progress');growFrom(from);}
 function vBooks(){const S=D.shelf||[],q=bkNorm(BK_Q),hit=b=>!q||bkNorm(b.title+' '+(b.author||'')).includes(q);
   const rd=S.filter(b=>b.status==='reading'&&hit(b)),un=S.filter(b=>b.status==='unread'&&hit(b)),
     fi=S.filter(b=>b.status==='finished'&&hit(b)).sort((a,b)=>String(b.finish||'').localeCompare(String(a.finish||'')));

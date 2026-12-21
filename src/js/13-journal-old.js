@@ -26,14 +26,14 @@ function jHead(d){const p=(D.jprompts||{})[d];return p?`<div class="jh">${esc(p)
 function jSetPrompt(d,p){D.jprompts=D.jprompts||{};if(p)D.jprompts[d]=p;else delete D.jprompts[d];save();}
 /* morning: one quiet row instead of the full card */
 function journalRow(){const t=D.journal[cur],has=!!(t&&String(t).trim()),n=jStreak();
-  return `<button class="jrow" onclick="openJournal('${cur}'${has?'':',true'})"><span class="qi">${ic('journal')}</span><span class="lt"><b>${has?"Today's page · "+plural(jWords(t),'word'):"Tonight's page"}</b><span>${has?esc(String(t).slice(0,60)):esc(jPrompt(cur))}</span></span>${n>1?`<span class="tag">${n} days</span>`:''}${ic('right','chev')}</button>`;}
+  return `<button class="jrow" onclick="openJournal('${cur}'${has?'':',true'})"><span class="qi">${ic('journal')}</span><span class="lt"><b>${has?"Today's page · "+plural(jWords(t),'word'):jPageName()}</b><span>${has?esc(String(t).slice(0,60)):esc(jPrompt(cur))}</span></span>${n>1?`<span class="tag">${n} days</span>`:''}${ic('right','chev')}</button>`;}
 /* ---------- Today card ---------- */
 function journalCard(){const t=D.journal[cur],has=!!(t&&String(t).trim()),n=jStreak(),isT=cur===todayStr();
   if(has)return `<div class="st">Journal<em>${plural(jWords(t),'word')}</em></div>
     <button class="jcard has" style="--c:${jAccent(cur)}" onclick="openJournal('${cur}')" aria-label="Edit ${isT?"today's":'this'} journal page">
       <div class="jk">${ic('journal')} ${isT?"Today's page":'This page'}${n>1?` · ${n} days running`:''}</div>${jHead(cur)}<div class="jt jclamp">${esc(t)}</div><div class="jgo">${ic('edit')} Keep writing</div></button>`;
   return `<div class="st">Journal${n?`<em>${n}-day streak</em>`:''}</div>
-    <section class="jcard" style="--c:var(--violet)"><div class="jk">${ic('journal')} ${isT?"Tonight's page":'This page'} is empty</div>
+    <section class="jcard" style="--c:var(--violet)"><div class="jk">${ic('journal')} ${isT?jPageName():'This page'} is empty</div>
       <div class="jq">${esc(jPrompt(cur))}</div>
       <div class="row" style="margin-top:16px;gap:10px"><button class="btn pri grow" onclick="openJournal('${cur}',true)">${ic('edit')} Write about it</button>
         <button class="btn" onclick="J_OFF++;refresh()" aria-label="Show a different prompt">${ic('history')}</button><button class="btn" onclick="openJournal('${cur}')">Blank</button></div></section>`;}

@@ -15,6 +15,9 @@ function shareWeek(ws){const r=weekReview(ws);
     topMuscle:r.top?{name:r.top.n,sets:Math.round(r.top.s)}:null,streakWeeks:r.streak,pbs:r.pbs.map(p=>({exercise:p.exercise,weight:p.weight,reps:p.reps}))},`week-${ws}.png`,'Weekly review');}
 function shareYear(){const y=YIR_YEAR||todayStr().slice(0,4),s=wrappedStats(y);if(!s){toast('Nothing to share yet',`No sessions logged in ${y}.`);return;}
   makeCard('year',{year:s.year,sessions:s.sessions,volumeKg:s.volumeKg,prCount:s.prCount,longestStreak:s.longestStreak,topLift:s.topLift,mostTrainedMuscle:s.mostTrainedMuscle},`year-${y}.png`,`${y} in review`);}
+function shareRanks(){const rs=rankedLifts().map(strengthRank).filter(r=>r&&r.started);if(!rs.length)return;
+  const L=rs.map(r=>{const i=rankIdx(r.level);return {name:r.name,rank:RANKS[i].l,i,pos:Math.max(.06,Math.min(5,i+(r.next?r.prog:1))),est:`${kg(r.e1rm)} ${U()}${r.perDumbbell?' each':''}`};}).sort((a,b)=>b.pos-a.pos).slice(0,5);
+  makeCard('rank',{date:todayStr(),lifts:L,colors:RANKS.map(x=>x.c)},`ranks-${todayStr()}.png`,'Strength ranks');}
 function slug(s){return String(s||'card').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'card';}
 async function makeCard(kind,data,filename,title){
   if(!window.ShareCards||!ShareCards[kind]){toast('Sharing unavailable','Reload the page and try again.');return;}

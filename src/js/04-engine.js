@@ -116,7 +116,14 @@ function exHistory(name,beforeDate,n){
     if(e){out.push({d,e});if(out.length>=n)break;}}
   return out;
 }
-function personalRange(name){
+/* the rep range you chose in your plan: today's day first, then any other day that has the lift */
+const REP_RANGES=[[3,5],[4,6],[6,8],[8,12],[10,15],[15,20]];
+function repsOf(e){return e&&+e.lo>0&&+e.hi>=+e.lo?[+e.lo,+e.hi]:null;}
+function repsTxt(e){const r=repsOf(e);return r?(r[0]===r[1]?String(r[0]):r[0]+'–'+r[1]):'';}
+function setsTxt(e){const r=repsTxt(e);return r?`${+e.sets||1} × ${r}`:plural(+e.sets||1,'set');}
+function planRange(name){const w=D.workouts[cur],own=w&&planDay(w.type),L=(own?[own]:[]).concat(planDays().filter(p=>p!==own));
+  for(const p of L){const r=repsOf((p.ex||[]).find(e=>e&&e.name===name));if(r)return r;}return null;}
+function personalRange(name){const pr=planRange(name);if(pr)return pr;
   const reps=[];exHistory(name,cur,6).forEach(h=>doneSets(h.e).forEach(s=>reps.push(+s.reps)));
   if(!reps.length)return exKind(name)==='compound'?[5,8]:[6,10];
   reps.sort((a,b)=>a-b);const med=reps[Math.floor(reps.length/2)];
@@ -140,7 +147,7 @@ function targetsFor(name,nSets,mode,onDate){
   const date=onDate||cur,hist=exHistory(name,date,3);if(!hist.length)return null;
   const last=hist[0],gap=daysBetween(last.d,date),ws=doneSets(last.e);
   const withW=ws.filter(s=>s.weight!==''&&!isNaN(+s.weight));
-  const [lo,hi]=personalRange(name);
+  const [lo,hi]=personalRange(name),chosen=!!planRange(name);
   const anyFail=ws.some(s=>s.failed),allTop=ws.length>0&&ws.every(s=>+s.reps>=hi&&!s.failed);
   let m=mode;if(gap>21)m='ret';
   let why='';
@@ -151,6 +158,7 @@ function targetsFor(name,nSets,mode,onDate){
     if(m==='ret'){if(w!=='')w=Math.max(inc,roundTo(w*0.9,inc));r=Math.max(lo,Math.min(r,hi));why=`Back after ${Math.round(gap/7)} weeks off: 90% to ease in`;}
     else if(m==='deload'){if(w!=='')w=Math.max(inc,roundTo(w*0.9,inc));r=Math.max(lo,Math.min(r,hi)-1);why='Deload week: about 90%, stop with reps in the tank';}
     else if(m==='maintain'||m==='easy'){r=Math.min(r,hi);why=m==='maintain'?'Exam mode: same weights, keep it crisp':'Steady day: same weights as last time';}
+    else if(chosen&&w!==''&&(r>hi+2||r<lo-2)){const t=Math.max(inc,roundTo(w*(1+r/30)/(1+lo/30),inc));w=t;r=lo;why=`New rep range, ${lo}–${hi}: weight set to suit`;}
     else if(anyFail){why='Missed a rep last time: same target again';}
     else if(allTop&&w!==''){w=w+inc;r=lo;why=`Hit ${hi} reps last time: +${kg(inc)}${U()}`;}
     else{r=Math.min(hi,r+1);why=withW.length?'Aim for one more rep than last time':'One more rep than last time';}
@@ -221,7 +229,7 @@ function buildExercises(type,opts){
   if(opts.short)list=shortPick(list).map(x=>({name:x.name,n:2}));
   return list.map(({name,n})=>{
     const nS=opts.mode==='maintain'?Math.min(2,n):n,tg=targetsFor(name,nS,opts.mode);
-    const sets=Array.from({length:nS},(_,j)=>{const s={reps:'',weight:''};if(tg){s.tw=tg.sets[j].weight;s.tr=tg.sets[j].reps;}return s;});
+    const sets=Array.from({length:nS},(_,j)=>{const s={reps:'',weight:''};if(tg){s.tw=tg.sets[j].weight;s.tr=tg.sets[j].reps;}else{const pr=planRange(name);if(pr)s.tr=pr[0];}return s;});
     return {name,warmup:warmupRow(name,tg&&tg.sets[0]?tg.sets[0].weight:null),sets,skipped:false,reason:''};
   });
 }

@@ -89,6 +89,18 @@ await test('every screen opens',{seed:oldData()},async p=>{
     for(const x of ['today','train','progress','history'])await t(x,()=>T(x));for(const [k] of PTABS)await t(k,()=>{T('progress');setPTab(k);});for(const g of DR_GROUPS)await t(g.k,()=>drOpen(1,g.k));drClose();
     await t('plan',()=>openPlan());closeSheet(true);await t('gen',()=>{openPlan();genOpen();});closeSheet(true);await t('wall',()=>openPRWall());closeSheet(true);await t('add',()=>{startSession(planDays()[0].id);openAddExercise();});closeSheet(true);return bad;});ok(!bad.length,bad.join(', '));});
 
+await test('rep ranges drive the targets',{seed:oldData()},async p=>{
+  const r=await p.evaluate(async()=>{const T=(lo,hi)=>{setReps(D.plan.days[0].ex[0],lo,hi);delete D.workouts[cur];startSession('d1');const s=D.workouts[cur].exercises[0].sets[0],o=[s.tw,s.tr];delete D.workouts[cur];return o;},auto=T(0),a=T(6,8),b=T(3,5),c=T(12,15);
+    openPlan();plReps(0,0,6,8);plSave();const kept=planDays()[0].ex[0];PL=plFresh();GEN=null;genOpen();const g=genBuild(Object.assign({},GEN.a,{goal:'strength'}));closeSheet(true);
+    D.plan.days.push({id:'n',name:'New',ex:[{name:'Never done curl',sets:3,lo:10,hi:15}]});startSession('n');return {auto,a,b,c,kept,g:g.days[0].ex[0],all:g.days.every(d=>d.ex.every(e=>e.lo&&e.hi)),first:D.workouts[cur].exercises[0].sets[0].tr,last:Math.max(...D.workouts[Object.keys(D.workouts).sort().slice(-2)[0]].exercises[0].sets.map(s=>s.weight))};});
+  ok(r.a[0]>r.last&&r.a[1]===6,'8 reps at the top of 6-8 adds weight: '+JSON.stringify(r));ok(r.b[1]===3&&r.b[0]>r.a[0],'3-5 is heavier');ok(r.c[1]===12&&r.c[0]<r.last,'12-15 is lighter');ok(r.kept.lo===6&&r.kept.hi===8,'saved in the plan');ok(r.g.lo===3&&r.all,'made plans have ranges');ok(r.first===10,'a new lift starts at the low end');});
+
+await test('rank card draws, day page unfolds, journal and first-open are right',{seed:oldData()},async p=>{
+  await p.evaluate(()=>shareRanks());await p.waitForFunction(()=>SHARE&&!SHARE.busy);ok(await p.evaluate(()=>!SHARE.err&&SHARE.blob.size>20000),'card drawn');await p.evaluate(()=>{closeSheet(true);D.journal[todayStr()]='one';D.journal[shift(todayStr(),-1)]='two';save();T('history');HTAB='journal';refresh();});
+  ok(await p.evaluate(()=>document.querySelectorAll('.jt-i').length)===1,'today is not listed twice');await p.evaluate(()=>{HTAB='cal';refresh();});await p.waitForTimeout(500);
+  await p.locator('#v [onclick*="openDay("],#v [onclick*="hTap("]').first().tap();await p.waitForTimeout(80);ok(await p.evaluate(()=>!HDAY||document.getElementById('v').getAnimations().length>0),'grows');
+  await p.evaluate(()=>{D.plan.days=[];tourStart(true);for(let i=0;i<8;i++)tourGo(1);});ok((await p.locator('#tourRoot h2').textContent()).startsWith('Where do you'),'ends on a choice');await p.locator('#tourRoot .li').first().tap();await p.waitForTimeout(200);ok(await p.evaluate(()=>GEN&&!!SH),'opens the plan maker');});
+
 await test('works with no signal',{seed:oldData(10),sw:true},async p=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:15000});up=false;await again(p);ok(await sess(p)===10,'opened offline');up=true;});
 

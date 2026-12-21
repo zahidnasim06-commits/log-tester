@@ -53,7 +53,7 @@ function exCard(e,i,next){
   const vs=prev.length?sessionVs(e,prev):null;
   const ml=musclesLine(e.name);
   return `<div class="ex${ssc}" id="ex-${i}">${e.ss?`<div class="ssl">${ic('link')} Superset ${e.ss}</div>`:''}
-    <div class="exh"><button class="exn" onclick="openExercise(${i})"><b>${esc(e.name)}</b><span>${ml?esc(ml)+' · ':''}${hist?'last '+nice(hist.d).a:'new exercise'}${e.swappedFrom?' · swapped in':''}</span></button>
+    <div class="exh"><button class="exn" onclick="openExercise(${i})"><b>${esc(e.name)}</b><span>${ml?esc(ml)+' · ':''}${planRange(e.name)?repsTxt({lo:planRange(e.name)[0],hi:planRange(e.name)[1]})+' reps · ':''}${hist?'last '+nice(hist.d).a:'new exercise'}${e.swappedFrom?' · swapped in':''}</span></button>
       ${vs?`<span class="vs ${vs.cls}" aria-label="${vs.label}">${vs.glyph} ${vs.txt}</span>`:''}
       <button class="iconbtn" onclick="openExMenu(${i})" aria-label="Options for ${esc(e.name)}">${ic('more')}</button></div>${esHTML(e,i)}
     ${pain&&!e.painAck?`<div class="warnb">${ic('alert')}<span class="grow">Pain noted ${nice(pain.d).a}${pain.note&&pain.note!=='Pain flagged'?': '+esc(pain.note):''}</span><button class="btn" onclick="openSwap(${i})">Swap</button></div>`:''}
