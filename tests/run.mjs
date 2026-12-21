@@ -99,7 +99,7 @@ await test('rank card draws, day page unfolds, journal and first-open are right'
   await p.evaluate(()=>shareRanks());await p.waitForFunction(()=>SHARE&&!SHARE.busy);ok(await p.evaluate(()=>!SHARE.err&&SHARE.blob.size>20000),'card drawn');await p.evaluate(()=>{closeSheet(true);D.journal[todayStr()]='one';D.journal[shift(todayStr(),-1)]='two';save();T('history');HTAB='journal';refresh();});
   ok(await p.evaluate(()=>document.querySelectorAll('.jt-i').length)===1,'today is not listed twice');await p.evaluate(()=>{HTAB='cal';refresh();});await p.waitForTimeout(500);
   await p.locator('#v [onclick*="openDay("],#v [onclick*="hTap("]').first().tap();await p.waitForTimeout(80);ok(await p.evaluate(()=>!HDAY||document.getElementById('v').getAnimations().length>0),'grows');
-  await p.evaluate(()=>{D.plan.days=[];tourStart(true);for(let i=0;i<8;i++)tourGo(1);});ok((await p.locator('#tourRoot h2').textContent()).startsWith('Where do you'),'ends on a choice');await p.locator('#tourRoot .li').first().tap();await p.waitForTimeout(200);ok(await p.evaluate(()=>GEN&&!!SH),'opens the plan maker');});
+  await p.evaluate(()=>{D.plan.days=[];obStart('first');for(let i=0;i<4;i++)obGo(1);});ok((await p.locator('#tourRoot h2').textContent()).startsWith('Where do you'),'ends on a choice');await p.locator('#tourRoot .li').first().tap();await p.waitForTimeout(200);ok(await p.evaluate(()=>GEN&&!!SH),'opens the plan maker');});
 
 await test('several plans: make, switch, undo, delete, and nothing is lost',{seed:oldData()},async p=>{
   const r=await p.evaluate(async()=>{const o={};openPlans();o.cards=document.querySelectorAll('.mp').length;planNew();plTemplate(1);PL.wk=4;plSave();o.asks=/Switch to/.test(document.querySelector('.sheet h2').textContent);o.still=D.plan.days[0].id==='d1';const id=D.plans[0].pid;
@@ -121,6 +121,20 @@ await test('plan maker: every kind of answer gives a sane plan',{seed:FRESH},asy
     GEN.a={days:4,mins:60,goal:'size',freq:0,per:0,equip:'full',level:'mid',focus:[],avoid:[]};const v=planVol(genBuild(GEN.a).days,4),f=planFreq(genBuild(GEN.a).days,4);
     GEN.k=GEN_Q.length;GEN.res=genBuild(GEN.a);genTap('0-1');const alt=genAlts(GEN.res.days[0].ex[1].name,GEN.res.days[0].ex.map(x=>x.name))[0];genSwap(0,1,alt);const sw=GEN.res.days[0].ex[1].name===alt;genUse(true);plSwapTo(0,0,'Machine chest press');return {n,bad:bad.length,b:bad.slice(0,3),chest:v.chest,quads:v.quads,f:f.chest,sw,pl:PL.days[0].ex[0].name,name:PL.name};});
   ok(!r.bad&&r.chest>=10&&r.quads>=9&&r.f===2&&r.sw&&r.pl==='Machine chest press'&&r.name==='Upper / Lower',JSON.stringify(r));});
+
+await test('a brand new person: five screens, then tips that go away',{},async p=>{
+  const n=await p.evaluate(()=>obSteps().length);ok(n===5,'five screens');await p.locator('#ob-name').fill('Alex');for(let i=0;i<4;i++)await p.locator('#tourRoot .tfoot .pri').tap();await p.locator('#tourRoot .tfoot .pri').tap();await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>!document.querySelector('#tourRoot').innerHTML&&P().name==='Alex'&&!!document.querySelector('.tip1')),'lands on Today with a tip');await p.locator('.tip1 button').tap();await p.waitForTimeout(400);await again(p);ok(await p.evaluate(()=>!document.querySelector('.tip1')&&!document.querySelector('#tourRoot').innerHTML),'tip stays gone, intro stays gone');});
+
+await test('Customise Today: live copy follows switches and dragging',{seed:oldData()},async p=>{
+  await p.evaluate(()=>drOpen(1,'home'));await p.waitForTimeout(500);const has=k=>p.evaluate(k=>!!document.querySelector(`#pvw [data-sec="${k}"]`),k);ok(await has('journal'),'journal in the copy');
+  await p.locator('.hrow[data-hk="journal"] .tgl').tap();await p.waitForTimeout(300);ok(!await has('journal'),'gone when off');ok(await p.evaluate(()=>!document.querySelector('#pvw [id],#pvw [onclick]')),'the copy is inert');
+  await p.evaluate(()=>{document.querySelector('.dr-sub').scrollTop=0;});await p.waitForTimeout(200);const g=await p.locator('.hrow[data-hk="train"] .hgrip').boundingBox();await p.mouse.move(g.x+20,g.y+20);await p.mouse.down();await p.mouse.move(g.x+20,g.y+90,{steps:5});await p.mouse.move(g.x+20,g.y+160,{steps:5});await p.mouse.up();await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>homeCfg().c.indexOf('train'))===2,'dragged down two');await p.waitForTimeout(400);await again(p);ok(await p.evaluate(()=>homeCfg().c.indexOf('train')===2&&!homeOn('journal')),'kept');});
+
+await test('Daily targets: calories and the three parts agree',{seed:oldData(5)},async p=>{
+  const r=await p.evaluate(()=>{const o={};D.macroGoals={cal:2500,protein:180,carb:null,fat:null,steps:9000};drOpen(1,'goals');o.left=tgNote(D.macroGoals);tgSplit();const g=D.macroGoals;o.sum=Math.abs(g.protein*4+g.carb*4+g.fat*9-g.cal)<=10;o.p=g.protein;tgSet('cal','2000');o.p2=D.macroGoals.protein;o.sum2=Math.abs(tgKcal(D.macroGoals)-2000)<12;tgSet('carb','300');o.cal3=Math.abs(D.macroGoals.cal-tgKcal(D.macroGoals))<=5;tgLive('fat','90');o.live=document.getElementById('g-cal').value!==String(D.macroGoals.cal);tgSet('fat','');o.unset=D.macroGoals.fat===null&&D.macroGoals.cal>0;o.steps=D.macroGoals.steps;tgClear();o.clear=D.macroGoals.cal===null&&D.macroGoals.steps===9000;return o;});
+  ok(/1,780/.test(r.left)&&r.sum&&r.p===180&&r.p2===180&&r.sum2&&r.cal3&&r.live&&r.unset&&r.steps===9000&&r.clear,JSON.stringify(r));});
 
 await test('works with no signal',{seed:oldData(10),sw:true},async p=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:15000});up=false;await again(p);ok(await sess(p)===10,'opened offline');up=true;});

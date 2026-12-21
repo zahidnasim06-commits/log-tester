@@ -27,7 +27,7 @@ function vHistory(){
   return `<header class="hdr"><div><h1>History</h1><div class="sub">${HTAB==='journal'?'Your pages, newest first':"Every day you've logged"}</div></div>
     <div class="acts"><button class="iconbtn" onclick="openChanges()" aria-label="Recent changes, restore">${ic('history')}</button><button class="iconbtn" onclick="openSearch()" aria-label="Search workouts and journal">${ic('search')}</button></div></header>
   <nav class="seg sticky" aria-label="History sections"><button class="${HTAB==='cal'?'on':''}" onclick="HTAB='cal';window.scrollTo(0,0);renderView(true)" aria-pressed="${HTAB==='cal'}">Calendar</button><button class="${HTAB==='journal'?'on':''}" onclick="HTAB='journal';window.scrollTo(0,0);renderView(true)" aria-pressed="${HTAB==='journal'}">Journal</button></nav>
-  ${HTAB==='journal'?vJournal():calCard()+monthExtras()}`;
+  ${tipHTML('history')}${HTAB==='journal'?vJournal():calCard()+monthExtras()}`;
 }
 function setsLine(e){const ds=doneSets(e);if(!ds.length)return 'No sets logged';const g=[];
   ds.forEach(s=>{const w=s.weight===''||s.weight==null||isNaN(+s.weight)?null:kg(+s.weight);const last=g[g.length-1];if(last&&last.w===w)last.r.push(s.reps);else g.push({w,r:[s.reps]});});

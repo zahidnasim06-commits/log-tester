@@ -34,31 +34,24 @@ const TOUR=[
 ];
 let TS=null;
 function tourSeen(){try{return localStorage.getItem(KEY+':tour')==='1';}catch(e){return false;}}
-function tourMaybe(){if(!tourSeen())tourStart(true);}
 function tourStart(first){if(SH)closeSheet(true);TS={i:0,first:!!first};tourPaint();}
 function tourEnd(){try{localStorage.setItem(KEY+':tour','1');}catch(e){}TS=null;document.getElementById('tourRoot').innerHTML='';if(tab!=='today')T('today');}
-function tourGo(n){if(!TS)return;TS.i=Math.max(0,TS.i+n);if(TS.i>TOUR.length+(TS.first&&!planDays().length?1:0)){tourEnd();return;}tourPaint();}
+function tourGo(n){if(!TS)return;TS.i=Math.max(0,TS.i+n);if(TS.i>TOUR.length){tourEnd();return;}tourPaint();}
 
 function tourRing(hi){const r=document.getElementById('tourRing');if(!r)return;let el=null;
   if(hi&&hi.startsWith('tab'))el=document.querySelectorAll('nav.tabs button')[+hi.slice(3)];else if(hi==='gear')el=document.querySelector('[aria-label="Settings"]');
   if(!el){r.className='off';return;}const b=el.getBoundingClientRect(),p=5;r.className='';
   r.style.cssText=`left:${b.left-p}px;top:${b.top-p}px;width:${b.width+2*p}px;height:${b.height+2*p}px`;}
 function tourPaint(){const root=document.getElementById('tourRoot');if(!root||!TS)return;const n=TOUR.length,i=TS.i;let body,foot,hi=null;
-  const dots=`<div class="tdots" aria-hidden="true">${Array.from({length:n+1+(TS.first&&!planDays().length?1:0)},(x,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
+  const dots=`<div class="tdots" aria-hidden="true">${Array.from({length:n+1},(x,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
   if(i<n){const s=TOUR[i];hi=s.hi;if(tab!==s.tab)T(s.tab);window.scrollTo(0,0);
     body=`<h2>${s.t}</h2><p class="tlead">${s.p}</p><div class="trows">${s.rows.map(r=>`<div class="trow"><span class="qi">${ic(r[0])}</span><span><b>${r[1]}</b><em>${r[2]}</em></span></div>`).join('')}</div>`;
     foot=`${i?`<button class="btn" onclick="tourGo(-1)">Back</button>`:`<button class="btn" onclick="tourEnd()">Skip tour</button>`}<button class="btn pri" onclick="tourGo(1)">Next</button>`;}
-  else if(i>n){const li=(c,icn,t,s,fn)=>`<button class="li" style="--c:${c}" onclick="${fn}"><span class="qi">${ic(icn)}</span><span class="lt"><b>${t}</b><span>${s}</span></span>${ic('right','chev')}</button>`;
-    body=`<h2>Where do you want to start?</h2><p class="tlead">All of these are in the app later too.</p><div class="list" style="margin-top:8px">
-      ${li('var(--papaya)','spark','Make a plan for me','A few quick questions','tourEnd();genOpen()')}
-      ${li('var(--blue)','edit','Build my own plan','Pick a template or start blank','tourEnd();openPlan()')}
-      ${li('var(--green)','download','Bring my history over','From Strong, Hevy or a spreadsheet','tourEnd();openImport()')}</div>`;
-    foot=`<button class="btn" onclick="tourGo(-1)">Back</button><button class="btn pri" onclick="tourEnd()">Look around</button>`;}
   else{if(tab!=='today')T('today');body=`<h2>Put it on your home screen</h2><p class="tlead">It then opens full screen, like an app.</p>
       <div class="trows"><div class="trow"><span class="qi">${ic('share')}</span><span><b>iPhone (Safari)</b><em>Tap Share, then Add to Home Screen.</em></span></div>
       <div class="trow"><span class="qi">${ic('grid')}</span><span><b>Android (Chrome)</b><em>Tap the ⋮ menu, then Add to Home screen.</em></span></div></div>
       <p class="tlead" style="margin-top:12px">Always open it the same way. Safari, Chrome and the home screen icon each keep their own separate data.</p>`;
-    foot=`<button class="btn" onclick="tourGo(-1)">Back</button><button class="btn pri" onclick="${TS.first&&!planDays().length?'tourGo(1)':'tourEnd()'}">${TS.first&&!planDays().length?'Next':'Start logging'}</button>`;}
+    foot=`<button class="btn" onclick="tourGo(-1)">Back</button><button class="btn pri" onclick="tourEnd()">Done</button>`;}
   root.innerHTML=`<div class="tour${hi?'':' dim'}" role="dialog" aria-modal="true" aria-label="How to use Log."><div id="tourRing" class="off"></div>
     <div class="tcard${hi==='gear'?' low':''}"><div class="thead">${dots}${i<n&&i?`<button class="btn tskip" onclick="tourEnd()">Skip</button>`:''}</div><div class="tbody">${body}</div><div class="tfoot">${foot}</div></div></div>`;
   tourRing(hi);}

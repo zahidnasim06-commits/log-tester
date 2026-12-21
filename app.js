@@ -1139,7 +1139,7 @@ async function _storeOpen(ok){
   return old;}
 
 /* ==== 02b-core.js ==== */
-const KEY='log-tester-v1',APP_V='T2.25 (build 52)';
+const KEY='log-tester-v1',APP_V='T2.26 (build 53)';
 /* training days come from the user's own plan (D.plan). A session stores the id of its day and the name it had. */
 /* T2.5 Plates: plan days take Olympic plate colours in order; a day can pick its own */
 const PLATE_COLS=[['red','Red','#E0384B'],['blue','Blue','#3C82E8'],['yellow','Yellow','#F2C230'],['green','Green','#2FB457'],['white','White','#F4F4F2']];
@@ -2462,6 +2462,7 @@ function wrappedStats(year){
    rest bar, wake lock, sound, privacy for body weight.
    ===================================================================== */
 Object.assign(IC,{
+  grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   flag:'<path d="M5 21V4"/><path d="M5 4.5h13l-2.5 4 2.5 4H5"/><path d="M9.300 4.500v8M13.600 4.500v8M5 8.500h10.500" stroke-width="1.2"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/>',
   bowl:'<path d="M3.500 11.500h17a8.500 8.500 0 0 1-17 0z"/><path d="M8 20.500h8M9 8c0-1.500 1.500-1.500 1.500-3M13.500 8c0-1.500 1.500-1.500 1.500-3"/>',
@@ -2686,13 +2687,13 @@ function vToday(){
   const term=termStatus(),eve=isEvening(),done=sessionHasWork(cur)&&!sessionLive(cur);
   const top=`<header class="hdr greet"><button class="iconbtn gearbtn" onclick="openSettings()" aria-label="Settings">${ic('gear')}</button><div class="grow"><h1>${cur===todayStr()?greeting():longDate(cur)}${cur===todayStr()&&P().name?', '+esc(P().name):''}</h1>
       <div class="sub">${cur===todayStr()?longDate(cur):cur.slice(0,4)}${term?' · '+esc(term):''}</div></div></header>
-  ${pastPill()}@@STUDY@@`;
+  ${pastPill()}${PV?'':tipHTML('today')}@@STUDY@@`;
   const study=homeOn('study');
   const parts={left:()=>leftToday(),ready:()=>heroCard(),
     train:()=>(eve&&done?dayDoneCard():todayTrain())+weightHomeCard()+todayNudges(),
     tiles:()=>quickList().length?`<div class="st">Log ${cur===todayStr()?'today':'this day'}</div>${quickGrid()}`:'',
     journal:()=>eve?journalCard():journalRow(),year:()=>yearDotsToday(),focus:()=>focusCard()};
-  const order=homeCfg().c.filter(homeOn),body=order.map(k=>parts[k]?parts[k]():'').join('');
+  const order=homeCfg().c.filter(homeOn),body=order.map(k=>{const h=parts[k]?parts[k]():'';return PV?`<div data-sec="${k}">${h}</div>`:h;}).join('');
   return `${top.replace('@@STUDY@@',study?focusBar()+deadlineStrip()+examBanner():'')}${body}${order.includes('train')?'':weightHomeCard()+todayNudges()}${homeEmpty(order)}${recapPrompt()}${reviewPrompt()}`;
 }
 function loggedCount(){return quickList().filter(q=>q.val()).length;}
@@ -2819,7 +2820,7 @@ function vTrain(){
   return `<header class="sess-h"><div><div class="tt">${esc(tLabel(w.type,w))}${w.short?' <span class="tag" style="vertical-align:middle">Short</span>':''}</div>
       <div class="ss"><span id="elapsed">${w.end?'Finished · ':''}${mins?mins+' min · ':''}</span>${st.sets} of ${st.total} sets</div>${etaHTML()}</div>
     <button class="iconbtn" onclick="openSessionMenu()" aria-label="Session options">${ic('more')}</button></header>
-  ${pastPill()}
+  ${pastPill()}${tipHTML('session')}
   <div class="prog" style="margin:-4px 0 14px;--xc:${exColour()}"><i style="width:${st.total?Math.round(st.sets/st.total*100):0}%"></i></div>${sgHTML()||lateHTML()}
   ${w.mode&&!['normal','easy','push'].includes(w.mode)?`<button class="modebar" style="width:100%;text-align:left" onclick="openModeInfo()">${ic(w.mode==='maintain'?'cap':w.mode==='easy'?'moon':w.mode==='ret'?'history':w.mode==='deload'?'pause':'bolt')}<span class="grow"><b>${MODE_COPY[w.mode]||'Normal day'}</b>${w.mode==='push'?' · targets go up where you earned it':''}</span>${ic('info')}</button>`:''}
   ${restHead()}
@@ -3148,7 +3149,7 @@ function vProgress(){
   if(PTAB==='books')return `<header class="hdr"><div><button class="bk-back" onclick="PTAB='overview';BK_DAY=null;T('today')">${ic('left')} Today</button><h1>Books</h1><div class="sub">Your shelf</div></div></header>${vBooks()}`;
   return `<header class="hdr"><div><h1>Progress</h1><div class="sub">${PTAB==='body'?'Food, steps, sleep and body':PTAB==='lifts'?'Your strength, levels and forecast':PTAB==='year'||PTAB==='life'?'Your year, and everything since day one':PTAB==='books'?'Your shelf':'How your training is going'}</div></div></header>
   <nav class="seg sticky six" aria-label="Progress sections">${PTABS.map(([k,l])=>`<button class="${PTAB===k?'on':''}" onclick="setPTab('${k}')" aria-pressed="${PTAB===k}">${l}</button>`).join('')}</nav>
-  ${PTAB==='lifts'?vLifts():PTAB==='body'?vBody():PTAB==='year'?vYear():PTAB==='life'?vYear():PTAB==='books'?vBooks():vOverview()}`;
+  ${tipHTML('progress')}${PTAB==='lifts'?vLifts():PTAB==='body'?vBody():PTAB==='year'?vYear():PTAB==='life'?vYear():PTAB==='books'?vBooks():vOverview()}`;
 }
 function progressPost(){
   {const sg=document.querySelector('.seg.six'),on=sg&&sg.querySelector('button.on');if(on&&sg.scrollWidth>sg.clientWidth)sg.scrollLeft=on.offsetLeft-(sg.clientWidth-on.offsetWidth)/2;}
@@ -3270,7 +3271,7 @@ function vHistory(){
   return `<header class="hdr"><div><h1>History</h1><div class="sub">${HTAB==='journal'?'Your pages, newest first':"Every day you've logged"}</div></div>
     <div class="acts"><button class="iconbtn" onclick="openChanges()" aria-label="Recent changes, restore">${ic('history')}</button><button class="iconbtn" onclick="openSearch()" aria-label="Search workouts and journal">${ic('search')}</button></div></header>
   <nav class="seg sticky" aria-label="History sections"><button class="${HTAB==='cal'?'on':''}" onclick="HTAB='cal';window.scrollTo(0,0);renderView(true)" aria-pressed="${HTAB==='cal'}">Calendar</button><button class="${HTAB==='journal'?'on':''}" onclick="HTAB='journal';window.scrollTo(0,0);renderView(true)" aria-pressed="${HTAB==='journal'}">Journal</button></nav>
-  ${HTAB==='journal'?vJournal():calCard()+monthExtras()}`;
+  ${tipHTML('history')}${HTAB==='journal'?vJournal():calCard()+monthExtras()}`;
 }
 function setsLine(e){const ds=doneSets(e);if(!ds.length)return 'No sets logged';const g=[];
   ds.forEach(s=>{const w=s.weight===''||s.weight==null||isNaN(+s.weight)?null:kg(+s.weight);const last=g[g.length-1];if(last&&last.w===w)last.r.push(s.reps);else g.push({w,r:[s.reps]});});
@@ -3313,8 +3314,6 @@ function dayCard(d){
    ===================================================================== */
 function optRow(title,sub,ctl){return `<div class="li" style="min-height:64px"><span class="lt"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</span>${ctl}</div>`;}
 function tglBtn(on,fn,label){return `<button class="tgl${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" onclick="${fn}"></button>`;}
-function goalInp(k,label,unit,step){const v=(D.macroGoals||{})[k],mx={protein:300,cal:5000,carb:600,fat:200,steps:25000}[k]||100,c={protein:'var(--pink)',cal:'var(--papaya)',carb:'var(--blue)',fat:'var(--yellow)',steps:'var(--blue)'}[k];
-  return numSlide('g-'+k,label,v,0,mx,step,`setMacroGoal('${k}',$v)`,unit,c,'Not set');}
 /* =====================================================================
    Settings drawer: slides in from the left like iPhone Settings.
    Opens at half width (icon + short name per group); drag further or tap a
@@ -3348,8 +3347,7 @@ function drLink(title,sub,fn,icn){return `<button class="dr-cell lnkc" onclick="
 function drGroup(head,body,foot){return `${head?`<div class="dr-gh">${head}</div>`:''}<div class="dr-grp">${body}</div>${foot?`<p class="dr-gf">${foot}</p>`:''}`;}
 function drBody(k){const p=P();
   if(k==='look')return lookPage();
-  if(k==='goals')return drGroup('',drLink('Edit your goals','Phase, weekly rate, calories, protein',"drClose();obStart('settings')",'right'))+
-    drGroup('Daily targets',`<div class="dr-pad">${goalInp('protein','Protein','g',5)}${goalInp('cal','Calories','kcal',50)}${goalInp('carb','Carbs','g',5)}${goalInp('fat','Fat','g',5)}${goalInp('steps','Steps','steps',500)}</div>`,'Used by the food and steps tiles. Leave any of them unset.');
+  if(k==='goals')return targetsPage();
   if(k==='plan'){const rts=Object.keys(D.templates||{});
     return drGroup('',(planDays().length?drLink('My plans',`${esc(planName(D.plan))} in use${savedPlans().length?' · '+savedPlans().length+' more':''}`,"openPlans()"):'')+drLink(planDays().length?'Edit this plan':'Build a plan',planDays().length?esc(planDays().map(x=>x.name).join(' · ')):'Not built yet',"drClose();openPlan()"))+
     drGroup('Training days a week',`<div class="dr-pad"><div class="chiprow">${[2,3,4,5,6].map(n=>`<button class="chip${p.weeklyTarget===n?' on':''}" style="min-width:48px;justify-content:center" onclick="setPref('weeklyTarget',${n})" aria-pressed="${p.weeklyTarget===n}">${n}</button>`).join('')}</div></div>`+
@@ -3360,9 +3358,10 @@ function drBody(k){const p=P();
       drCell('My gym has 25 kg plates','Off: loads use 20 kg plates first, the way most gyms are set up.',tglBtn(!!p.plates25,`setPref('plates25',${!p.plates25})`,'My gym has 25 kg plates')),'Used for the barbell pictures and plate counts.')+
     `<p class="dr-gf">Food is in grams and kcal, height in cm.</p>`;
   if(k==='home'){const h=homeCfg(),min=!!p.homeMin,cards=h.c.map(x=>HOME_CARDS.find(y=>y[0]===x)).filter(Boolean),tiles=h.t.map(x=>HOME_TILES.find(y=>y[0]===x)).filter(Boolean);
-    return drGroup('Greeting',`<div class="dr-pad"><label class="sr-only" for="s-name">Your name, for the greeting</label><input id="s-name" class="inp" placeholder="Your name (optional)" value="${esc(p.name||'')}" maxlength="24" autocomplete="given-name" enterkeyhint="done" onchange="setPref('name',this.value.trim())"></div>`)+
+    return homePv()+
     drGroup('',drCell('Minimal','Only training, sleep and food.',tglBtn(min,`homeMinSet(${!min})`,'Minimal')))+
-    `<div class="${min?'hdim':''}">${drGroup('Sections',cards.map((d,i)=>homeRow('c',d,i,cards.length)).join(''))}${drGroup('Tiles',tiles.map((d,i)=>homeRow('t',d,i,tiles.length)).join(''))}</div>`+
+    `<div class="${min?'hdim':''}">${drGroup('Sections',cards.map(d=>homeRow('c',d)).join(''),'Drag the dots to change the order.')}${drGroup('Tiles',tiles.map(d=>homeRow('t',d)).join(''))}</div>`+
+    drGroup('Greeting',`<div class="dr-pad"><label class="sr-only" for="s-name">Your name, for the greeting</label><input id="s-name" class="inp" placeholder="Your name (optional)" value="${esc(p.name||'')}" maxlength="24" autocomplete="given-name" enterkeyhint="done" onchange="setPref('name',this.value.trim())"></div>`)+
     drGroup('Body weight',drCell('Hide body weight','Hidden until you tap it. Never on share cards or exports unless you tick the box.',tglBtn(p.hideWeight,`setPref('hideWeight',${!p.hideWeight});REVEAL=false`,'Hide body weight'))+
       drCell('Weight chart on Today','Shows how far you have moved, not the number.',tglBtn(p.weightHome,`homeWeight(${!p.weightHome})`,'Weight chart on Today')));}
   if(k==='rest'){const m=p.restMode||'auto';
@@ -3396,10 +3395,10 @@ function drHTML(){const g=DR.page?DR_GROUPS.find(x=>x.k===DR.page):null;
 function renderDrawer(){const root=document.getElementById('drawerRoot');if(!root)return;if(!DR){root.innerHTML='';return;}
   const old=root.querySelector('.dr-wrap');
   if(!old){root.innerHTML=drHTML();wireDrawer();drApply(false);return;}
-  const t=document.createElement('div');t.innerHTML=drHTML();morphChildren(old,t.firstElementChild);drApply(false);}
+  const t=document.createElement('div');t.innerHTML=drHTML();morphChildren(old,t.firstElementChild);drApply(false);if(DR&&DR.page==='home')homePvShow();}
 function wireDrawer(){const root=document.getElementById('drawerRoot'),dr=root.querySelector('.dr'),dim=root.querySelector('.dr-dim');
   let x0=null,y0=0,w0=0,lock=null,lx=0,lt=0,vx=0;const VW=()=>window.innerWidth||390;
-  const down=e=>{if(e.target.closest('input,textarea,select,.ns-box,.tgl'))return;x0=e.clientX;y0=e.clientY;w0=DR.w;lock=null;lx=x0;lt=performance.now();vx=0;};
+  const down=e=>{if(e.target.closest('input,textarea,select,.ns-box,.tgl,.hgrip'))return;x0=e.clientX;y0=e.clientY;w0=DR.w;lock=null;lx=x0;lt=performance.now();vx=0;};
   const move=e=>{if(x0==null||!DR)return;const dx=e.clientX-x0,dy=e.clientY-y0;
     if(!lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;lock=Math.abs(dx)>Math.abs(dy)?'x':'y';}
     if(lock!=='x')return;e.preventDefault();const now=performance.now();vx=(e.clientX-lx)/Math.max(1,now-lt);lx=e.clientX;lt=now;
@@ -3414,6 +3413,44 @@ let lockedClick=false;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DR&&!SH){e.preventDefault();if(DR.page)drBack();else drClose();}});
 
 function delRoutine(n){if(!D.templates||!D.templates[n])return;snapUndo('Routine');delete D.templates[n];save();refresh();}
+
+/* ==== 10b-targets.js ==== */
+/* =====================================================================
+   Daily targets: one ring for the day's calories, split by protein, carbs
+   and fat. Set all three and they decide the calories; change the calories
+   and carbs and fat move to fit. Any of them can stay unset.
+   ===================================================================== */
+const TG=[['protein','Protein','var(--pink)',300,4],['carb','Carbs','var(--blue)',600,4],['fat','Fat','var(--yellow)',200,9]];
+function tgFull(g){return TG.every(t=>+g[t[0]]>0);}
+function tgKcal(g){return TG.reduce((a,t)=>a+(+g[t[0]]||0)*t[4],0);}
+/* the targets after changing one of them */
+function tgNext(g,k,v){const o=Object.assign({},g);v=v===''||v==null||isNaN(+v)?null:Math.max(0,Math.round(+v));
+  if(k==='steps'){o.steps=v||null;return o;}
+  if(k==='cal'){v=v?Math.max(800,Math.min(8000,v)):null;if(v&&tgFull(g)){const rest=Math.max(0,v-g.protein*4),was=g.carb*4+g.fat*9||1;o.fat=Math.max(1,Math.round(rest*(g.fat*9/was)/9));o.carb=Math.max(1,Math.round((rest-o.fat*9)/4));}o.cal=v;return o;}
+  o[k]=v||null;if(tgFull(o))o.cal=Math.round(tgKcal(o)/10)*10;return o;}
+function tgSet(k,v){D.macroGoals=tgNext(D.macroGoals||{},k,v);save();refresh();}
+function tgSplit(){const g=D.macroGoals||{},cal=+g.cal||0,p=+g.protein||Math.round(cal*.25/4/5)*5;if(!cal)return;const fat=Math.max(1,Math.round(cal*.28/9)),carb=Math.max(1,Math.round((cal-p*4-fat*9)/4));D.macroGoals=Object.assign({},g,{protein:p,fat,carb});D.macroGoals.cal=Math.round(tgKcal(D.macroGoals)/10)*10;save();refresh();}
+function tgClear(){histCommit();HIST_LABEL='Food targets cleared';const s=(D.macroGoals||{}).steps;D.macroGoals={cal:null,protein:null,carb:null,fat:null,steps:s==null?null:s};save();histCommit();refresh();toast('Food targets cleared','','');}
+function tgRing(g){const R=92,C=2*Math.PI*R,tot=Math.max(+g.cal||0,tgKcal(g)),gap=tot&&TG.filter(t=>+g[t[0]]>0).length>1?7:0;let at=0;
+  const arcs=TG.map(t=>{const f=tot?(+g[t[0]]||0)*t[4]/tot:0,len=Math.max(0,C*f-gap),h=`<circle data-tg="${t[0]}" cx="110" cy="110" r="${R}" fill="none" stroke="${t[2]}" stroke-width="18" stroke-linecap="butt" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-C*at-gap/2).toFixed(1)}"/>`;at+=f;return h;}).join('');
+  return `<svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="18"/><g transform="rotate(-90 110 110)">${arcs}</g></svg>`;}
+function tgSub(g,t){const v=+g[t[0]]||0,tot=Math.max(+g.cal||0,tgKcal(g));return v?`${Math.round(v*t[4]).toLocaleString('en-GB')} kcal${tot?` · ${Math.round(v*t[4]/tot*100)}%`:''}`:'Not set';}
+function tgNote(g){const cal=+g.cal||0,rest=cal-tgKcal(g);if(cal&&cal<1200)return 'That is very low. Check with a doctor or dietitian before eating this little.';
+  if(!cal)return 'Set your calories, or just the parts you care about.';if(tgFull(g))return rest<-15?'Protein alone goes over these calories.':rest>15?`${Math.round(rest).toLocaleString('en-GB')} kcal not covered by these three yet.`:'All three add up to your calories.';
+  return rest<0?'These add up to more than your calories.':`${Math.round(rest).toLocaleString('en-GB')} kcal left for whatever you like.`;}
+/* while a slider moves: redraw the ring and numbers only, save when you let go */
+function tgLive(k,v){const g=tgNext(D.macroGoals||{},k,v),el=document.getElementById('tgring');if(!el)return;
+  const t=document.createElement('div');t.innerHTML=tgRing(g);morphChildren(el,t);
+  TG.concat([['cal'],['steps']]).forEach(x=>{const i=document.getElementById('g-'+x[0]),s=document.getElementById('gs-'+x[0]),b=document.getElementById('gt-'+x[0]),val=g[x[0]];if(i&&document.activeElement!==i)i.value=val==null?'':val;if(s&&(x[0]!==k)){s.value=val||s.min;}if(s)s.style.setProperty('--p',((s.value-s.min)/(s.max-s.min)*100)+'%');if(b&&x[4])b.textContent=tgSub(g,x);});
+  const n=document.getElementById('tgnote');if(n)n.textContent=tgNote(g);}
+function tgSlide(id,val,min,max,step,k,l){const v=Math.max(min,Math.min(max,+val||min));return `<input id="gs-${id}" class="slider plain" type="range" min="${min}" max="${max}" step="${step}" value="${v}" style="--p:${((v-min)/(max-min)*100).toFixed(1)}%" aria-label="${l}, drag to set" oninput="tgLive('${k}',this.value)" onchange="tgSet('${k}',this.value)">`;}
+function targetsPage(){const g=D.macroGoals||{},gl=D.goals||{},any=TG.some(t=>+g[t[0]]>0)||+g.cal>0,ph={cut:'Cutting',bulk:'Bulking',maintenance:'Maintaining'}[gl.mode];
+  return `<section class="tg"><div class="tg-r"><div id="tgring">${tgRing(g)}</div><div class="tg-c"><label class="sr-only" for="g-cal">Calories a day</label><input id="g-cal" class="tg-n" type="number" inputmode="numeric" min="0" step="any" value="${g.cal||''}" placeholder="–" onfocus="this.select()" onchange="tgSet('cal',this.value)"><span>kcal a day</span></div></div>
+      <div style="--c:var(--papaya)">${tgSlide('cal',g.cal||2200,1200,5000,50,'cal','Calories')}</div><p class="tg-note" id="tgnote" role="status">${tgNote(g)}</p>
+      ${+g.cal>0&&!tgFull(g)?`<button class="btn block" onclick="tgSplit()">${ic('spark')} Split the rest for me</button>`:''}</section>
+    <section class="tg-l">${TG.map(t=>`<div class="tg-i" style="--c:${t[2]}"><div class="tg-h"><i></i><span class="grow"><label for="g-${t[0]}">${t[1]}</label><em id="gt-${t[0]}">${tgSub(g,t)}</em></span><input id="g-${t[0]}" class="tg-v" type="number" inputmode="numeric" min="0" step="any" value="${g[t[0]]||''}" placeholder="–" onfocus="this.select()" onchange="tgSet('${t[0]}',this.value)"><span class="tg-u">g</span></div>${tgSlide(t[0],g[t[0]],0,t[3],t[0]==='fat'?1:5,t[0],t[1])}</div>`).join('')}</section>
+    <section class="tg-l tg-s"><div class="tg-i" style="--c:var(--green)"><div class="tg-h"><i></i><span class="grow"><label for="g-steps">Steps</label><em>${g.steps?'A day':'Not set'}</em></span><input id="g-steps" class="tg-v" type="number" inputmode="numeric" min="0" step="any" value="${g.steps||''}" placeholder="–" onfocus="this.select()" onchange="tgSet('steps',this.value)"></div>${tgSlide('steps',g.steps,0,25000,500,'steps','Steps')}</div></section>
+    ${drGroup('',drLink('Your goal',`${ph?ph+(gl.rate&&gl.mode!=='maintenance'?`, ${kg(gl.rate)} ${U()} a week`:''):'Cutting, bulking or maintaining'}. Get a calorie estimate.`,"drClose();obStart('settings')",'right')+(any?drLink('Clear food targets','Track without a target','tgClear()','x'):''))}`;}
 
 /* ==== 11-share-ui.js ==== */
 /* =====================================================================
@@ -4803,7 +4840,7 @@ function trainWeek(){const ws=weekStart(cur),t=todayStr();
 function recentSessions(){const ds=Object.keys(D.workouts).filter(d=>d<=todayStr()&&sessionHasWork(d)).sort().reverse().slice(0,5);if(!ds.length)return '';
   return `<div class="st">Recent sessions<button class="lnk" onclick="T('history')">All</button></div><div class="rs">${ds.map(d=>{const w=D.workouts[d],st=sessionStats(d),pb=sessionPBs(d).length;
     return `<button class="rsr" style="--c:${planDay(w.type)?typeCol(w.type):'#8E8E88'}" onclick="openDay('${d}')"><i></i><span class="rst"><b>${esc(tLabel(w.type,w)||'Session')}</b><span>${nice(d).a} · ${plural(st.sets,'set')} · ${kgn(st.vol)} ${U()}${pb?` · ${plural(pb,'PR')}`:''}</span></span>${ic('right','chev')}</button>`;}).join('')}</div>`;}
-function trainPicker(){return `<header class="hdr"><div><h1>Train</h1><div class="sub">${longDate(cur)}</div></div></header>${pastPill()}${planLine()}${deckHTML('train')}
+function trainPicker(){return `<header class="hdr"><div><h1>Train</h1><div class="sub">${longDate(cur)}</div></div></header>${pastPill()}${planDays().length?tipHTML('train'):''}${planLine()}${deckHTML('train')}
   ${trainWeek()}
   <div class="st">Your plan</div><div class="ptools"><button onclick="openPlan()">${ic('edit')} Edit plan</button><button onclick="openSettings('week')">${ic('target')} Weekly target</button>${Object.keys(D.templates||{}).length?`<button onclick="openSettings('week')">${ic('list')} Routines</button>`:''}</div>
   ${recentSessions()}${moEntry()}`;}
@@ -5250,31 +5287,24 @@ const TOUR=[
 ];
 let TS=null;
 function tourSeen(){try{return localStorage.getItem(KEY+':tour')==='1';}catch(e){return false;}}
-function tourMaybe(){if(!tourSeen())tourStart(true);}
 function tourStart(first){if(SH)closeSheet(true);TS={i:0,first:!!first};tourPaint();}
 function tourEnd(){try{localStorage.setItem(KEY+':tour','1');}catch(e){}TS=null;document.getElementById('tourRoot').innerHTML='';if(tab!=='today')T('today');}
-function tourGo(n){if(!TS)return;TS.i=Math.max(0,TS.i+n);if(TS.i>TOUR.length+(TS.first&&!planDays().length?1:0)){tourEnd();return;}tourPaint();}
+function tourGo(n){if(!TS)return;TS.i=Math.max(0,TS.i+n);if(TS.i>TOUR.length){tourEnd();return;}tourPaint();}
 
 function tourRing(hi){const r=document.getElementById('tourRing');if(!r)return;let el=null;
   if(hi&&hi.startsWith('tab'))el=document.querySelectorAll('nav.tabs button')[+hi.slice(3)];else if(hi==='gear')el=document.querySelector('[aria-label="Settings"]');
   if(!el){r.className='off';return;}const b=el.getBoundingClientRect(),p=5;r.className='';
   r.style.cssText=`left:${b.left-p}px;top:${b.top-p}px;width:${b.width+2*p}px;height:${b.height+2*p}px`;}
 function tourPaint(){const root=document.getElementById('tourRoot');if(!root||!TS)return;const n=TOUR.length,i=TS.i;let body,foot,hi=null;
-  const dots=`<div class="tdots" aria-hidden="true">${Array.from({length:n+1+(TS.first&&!planDays().length?1:0)},(x,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
+  const dots=`<div class="tdots" aria-hidden="true">${Array.from({length:n+1},(x,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
   if(i<n){const s=TOUR[i];hi=s.hi;if(tab!==s.tab)T(s.tab);window.scrollTo(0,0);
     body=`<h2>${s.t}</h2><p class="tlead">${s.p}</p><div class="trows">${s.rows.map(r=>`<div class="trow"><span class="qi">${ic(r[0])}</span><span><b>${r[1]}</b><em>${r[2]}</em></span></div>`).join('')}</div>`;
     foot=`${i?`<button class="btn" onclick="tourGo(-1)">Back</button>`:`<button class="btn" onclick="tourEnd()">Skip tour</button>`}<button class="btn pri" onclick="tourGo(1)">Next</button>`;}
-  else if(i>n){const li=(c,icn,t,s,fn)=>`<button class="li" style="--c:${c}" onclick="${fn}"><span class="qi">${ic(icn)}</span><span class="lt"><b>${t}</b><span>${s}</span></span>${ic('right','chev')}</button>`;
-    body=`<h2>Where do you want to start?</h2><p class="tlead">All of these are in the app later too.</p><div class="list" style="margin-top:8px">
-      ${li('var(--papaya)','spark','Make a plan for me','A few quick questions','tourEnd();genOpen()')}
-      ${li('var(--blue)','edit','Build my own plan','Pick a template or start blank','tourEnd();openPlan()')}
-      ${li('var(--green)','download','Bring my history over','From Strong, Hevy or a spreadsheet','tourEnd();openImport()')}</div>`;
-    foot=`<button class="btn" onclick="tourGo(-1)">Back</button><button class="btn pri" onclick="tourEnd()">Look around</button>`;}
   else{if(tab!=='today')T('today');body=`<h2>Put it on your home screen</h2><p class="tlead">It then opens full screen, like an app.</p>
       <div class="trows"><div class="trow"><span class="qi">${ic('share')}</span><span><b>iPhone (Safari)</b><em>Tap Share, then Add to Home Screen.</em></span></div>
       <div class="trow"><span class="qi">${ic('grid')}</span><span><b>Android (Chrome)</b><em>Tap the ⋮ menu, then Add to Home screen.</em></span></div></div>
       <p class="tlead" style="margin-top:12px">Always open it the same way. Safari, Chrome and the home screen icon each keep their own separate data.</p>`;
-    foot=`<button class="btn" onclick="tourGo(-1)">Back</button><button class="btn pri" onclick="${TS.first&&!planDays().length?'tourGo(1)':'tourEnd()'}">${TS.first&&!planDays().length?'Next':'Start logging'}</button>`;}
+    foot=`<button class="btn" onclick="tourGo(-1)">Back</button><button class="btn pri" onclick="tourEnd()">Done</button>`;}
   root.innerHTML=`<div class="tour${hi?'':' dim'}" role="dialog" aria-modal="true" aria-label="How to use Log."><div id="tourRing" class="off"></div>
     <div class="tcard${hi==='gear'?' low':''}"><div class="thead">${dots}${i<n&&i?`<button class="btn tskip" onclick="tourEnd()">Skip</button>`:''}</div><div class="tbody">${body}</div><div class="tfoot">${foot}</div></div></div>`;
   tourRing(hi);}
@@ -5562,7 +5592,7 @@ function planLine(){if(!planDays().length)return '';const w=planWeek(D.plan),n=s
 let OB=null;
 function obSeen(){try{return localStorage.getItem(KEY+':ob')==='1';}catch(e){return true;}}
 function obMark(){try{localStorage.setItem(KEY+':ob','1');}catch(e){}}
-function obMaybe(){if(!tourSeen()&&!obSeen())obStart('first');else tourMaybe();}
+function obMaybe(){if(!tourSeen()&&!obSeen())obStart('first');}
 function obKg(v){const n=obNum(v,0,2000);if(n==null)return null;const k=fromU(n);return k<25||k>350?null:k;}
 function obCm(v){const n=obNum(v,0,400);if(n==null)return null;const c=isLb()?n*2.54:n;return c<100||c>250?null:Math.round(c*10)/10;}
 function obNum(v,lo,hi){const n=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(n)||n<lo||n>hi?null:n;}
@@ -5572,7 +5602,8 @@ function obStart(from){if(SH)closeSheet(true);const ks=Object.keys(D.weight).sor
     phase:g.mode==='cut'?'cut':g.mode==='bulk'?'bulk':g.mode==='maintenance'?'maintain':'',rate:g.rate||null,cal:mg.cal?String(mg.cal):'',protein:mg.protein?String(mg.protein):'',
     macros:(mg.cal||mg.protein)?'yes':null,touched:!!(mg.cal||mg.protein),chart:from==='settings'?!!p.weightHome:null,tgt:p.weeklyTarget,err:''};
   obPaint();}
-function obSteps(){const s=['you','phase'];if(OB.phase==='cut'||OB.phase==='bulk')s.push('rate');s.push('macros','chart','sessions','home','summary');return s;}
+/* first open is five short screens; the rest waits for the place it belongs to */
+function obSteps(){if(OB.from==='first')return ['you','phase','sessions','safe','start'];const s=['you','phase'];if(OB.phase==='cut'||OB.phase==='bulk')s.push('rate');s.push('macros','chart','sessions','home','summary');return s;}
 /* Mifflin-St Jeor resting energy, a modest activity factor, about 7,700 kcal per kg of body weight, then a clamp */
 function macroEstimate(o){const w=+o.w,h=+o.h;if(!(w>0&&h>0))return null;const age=o.age>0?+o.age:30;
   const bmr=10*w+6.25*h-5*age+(o.sex==='m'?5:o.sex==='f'?-161:-78),tdee=bmr*1.4;
@@ -5590,8 +5621,10 @@ function obGo(n){if(!OB)return;const st=obSteps(),k=st[OB.i];
   if(n>0&&k==='macros'){const c=obNum(OB.cal,800,7000),p=obNum(OB.protein,20,400);OB.macros=(c||p)?'yes':'no';}
   OB.err='';OB.i=Math.max(0,Math.min(obSteps().length-1,OB.i+n));obPaint();const b=document.querySelector('#tourRoot .tbody');if(b)b.scrollTop=0;}
 function obSkipMacros(){OB.macros='no';OB.err='';OB.i++;obPaint();}
-function obEnd(doSave){if(!OB)return;const from=OB.from;if(doSave)obSave();obMark();OB=null;document.getElementById('tourRoot').innerHTML='';
-  refresh();if(from==='first')tourStart(true);else if(doSave)toast('Goals updated','','good');}
+function obEnd(doSave,then){if(!OB)return;const from=OB.from;if(doSave)obSave();if(from==='first'){D.prefs=Object.assign({},D.prefs||{},{tipsOn:true});quietSave();try{localStorage.setItem(KEY+':tour','1');}catch(e){}}
+  obMark();OB=null;document.getElementById('tourRoot').innerHTML='';refresh();
+  if(from!=='first'){if(doSave)toast('Goals updated','','good');return;}
+  if(then==='gen')genOpen();else if(then==='own')openPlan();else if(then==='import')openImport();}
 function obSave(){const w=obKg(OB.w),h=obCm(OB.h),gw=obKg(OB.gw),age=obNum(OB.age,13,100),ks=Object.keys(D.weight).sort(),g=D.goals||{};
   D.prefs=Object.assign({},D.prefs||{},{name:String(OB.name||'').trim().slice(0,24),weeklyTarget:OB.tgt,weightHome:OB.chart===true,unit:OB.unit==='lb'?'lb':'kg'},OB.home?{homeMin:OB.home==='min',home:OB.home==='all'?homeAll():OB.home==='mid'?homeDefault():(D.prefs||{}).home}:{});
   if(w!=null&&(!ks.length||Math.abs(D.weight[ks[ks.length-1]]-w)>0.05))D.weight[todayStr()]=Math.round(w*100)/100;
@@ -5602,22 +5635,33 @@ function obSave(){const w=obKg(OB.w),h=obCm(OB.h),gw=obKg(OB.gw),age=obNum(OB.ag
   quietSave();}
 function obField(k,label,unit,ph,mode){return `<div class="field"><label for="ob-${k}">${label}</label><div class="obin"><input id="ob-${k}" class="inp num" type="text" inputmode="${mode||'decimal'}" autocomplete="off" maxlength="6" placeholder="${ph||''}" value="${esc(OB[k]||'')}" oninput="OB.${k}=this.value">${unit?`<span>${unit}</span>`:''}</div></div>`;}
 function obPick(on,c,icn,t,s,fn){return `<button class="li obsel${on?' on':''}" style="--c:${c}" aria-pressed="${!!on}" onclick="${fn}"><span class="qi">${ic(icn)}</span><span class="lt"><b>${t}</b><span>${s}</span></span>${on?ic('check','chev'):''}</button>`;}
+function obRate(){const cut=OB.phase==='cut',lbm=isLb(),opts=(lbm?(cut?[0.5,1,1.5,2]:[0.25,0.5,1]):(cut?[0.25,0.5,0.75,1]:[0.1,0.25,0.5])).map(v=>({v,k:lbm?Math.round(v/LB_PER_KG*10000)/10000:v}));
+  return `<div class="tlab">How much to ${cut?'lose':'gain'} each week</div>
+    <div class="chiprow">${opts.map(r=>`<button class="chip${OB.rate===r.k?' on':''}" aria-pressed="${OB.rate===r.k}" onclick="OB.rate=${r.k};obPaint()">${r.v} ${U()}</button>`).join('')}</div>
+    <p class="muted small" style="margin-top:10px">${cut?`Around ${isLb()?'1 lb':'0.5 kg'} a week is a steady pace most people can keep up.`:`Around ${isLb()?'0.5 lb':'0.25 kg'} a week keeps most of the gain as muscle.`}</p>`;}
 function obPaint(){const root=document.getElementById('tourRoot');if(!root||!OB)return;const st=obSteps(),k=st[OB.i],last=OB.i===st.length-1;let body='';
-  if(k==='you')body=`<h2>${OB.from==='first'?'Set up Log. for you':'Your goals'}</h2><p class="tlead">Every step is optional. Leave anything blank, or tap Skip all.</p>
+  const first=OB.from==='first',nums=`<div class="obgrid">${obField('w','Current weight',U(),'')}${obField('gw','Goal weight',U(),'')}${obField('h','Height',isLb()?'in':'cm','')}${obField('age','Age','','','numeric')}</div>`,priv=`<p class="muted small" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start">${ic('eyeoff')}<span>Weight and height stay on this device and stay hidden. They are only used to suggest calories, rank your lifts and track your goal.</span></p>`;
+  if(k==='you')body=`<h2>${first?'Welcome to Log.':'Your goals'}</h2><p class="tlead">${first?'Training, sleep and food in one place. Every question is optional.':'Every step is optional. Leave anything blank.'}</p>
     <div class="field" style="margin-top:14px"><label for="ob-name">Your first name</label><input id="ob-name" class="inp" maxlength="24" autocomplete="given-name" value="${esc(OB.name)}" oninput="OB.name=this.value"></div>
     <div class="tlab">Weight unit</div><div class="chiprow">${[['kg','Kilograms'],['lb','Pounds']].map(([u,l])=>`<button class="chip${OB.unit===u?' on':''}" aria-pressed="${OB.unit===u}" onclick="OB.unit='${u}';OB.rate=null;obPaint()">${l}</button>`).join('')}</div>
-    <div class="obgrid">${obField('w','Current weight',U(),'')}${obField('gw','Goal weight',U(),'')}${obField('h','Height',isLb()?'in':'cm','')}${obField('age','Age','','','numeric')}</div>
-    <div class="tlab">Sex <span class="muted" style="font-weight:500">(for the calorie estimate, body map and strength levels)</span></div>
+    ${first?'':nums}
+    <div class="tlab">Sex <span class="muted" style="font-weight:500">(for strength levels, the body map and calories)</span></div>
     <div class="chiprow">${[['m','Male'],['f','Female'],['x','Rather not say']].map(([v,l])=>`<button class="chip${OB.sex===v?' on':''}" aria-pressed="${OB.sex===v}" onclick="OB.sex='${v}';obPaint()">${l}</button>`).join('')}</div>
-    <p class="muted small" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start">${ic('eyeoff')}<span>Weight and height stay on this device and stay hidden. They are only used to suggest calories and to track your goal.</span></p>`;
+    ${first?(OB.more?`<div class="tlab">Your numbers</div>${nums}${priv}`:`<button class="btn ghost block" style="margin-top:14px" onclick="OB.more=true;obPaint()">${ic('plus')} Add weight and height</button><p class="muted small" style="margin:6px 2px 0">Unlocks strength ranks and a calorie estimate. You can do it later.</p>`):priv}`;
   else if(k==='phase')body=`<h2>What are you aiming for?</h2><p class="tlead">Pick the one that fits right now. You can change it later.</p><div class="list" style="margin-top:10px">
     ${obPick(OB.phase==='cut','var(--blue)','down','Cutting','Losing weight',"OB.phase='cut';OB.rate=null;obPaint()")}
     ${obPick(OB.phase==='bulk','var(--papaya)','up','Bulking','Gaining weight',"OB.phase='bulk';OB.rate=null;obPaint()")}
-    ${obPick(OB.phase==='maintain','var(--green)','target','Maintaining','Staying about the same',"OB.phase='maintain';OB.rate=null;obPaint()")}</div>`;
-  else if(k==='rate'){const cut=OB.phase==='cut',lbm=isLb(),opts=(lbm?(cut?[0.5,1,1.5,2]:[0.25,0.5,1]):(cut?[0.25,0.5,0.75,1]:[0.1,0.25,0.5])).map(v=>({v,k:lbm?Math.round(v/LB_PER_KG*10000)/10000:v}));
-    body=`<h2>How fast?</h2><p class="tlead">How much you want to ${cut?'lose':'gain'} each week.</p>
-    <div class="chiprow" style="margin-top:14px">${opts.map(r=>`<button class="chip${OB.rate===r.k?' on':''}" aria-pressed="${OB.rate===r.k}" onclick="OB.rate=${r.k};obPaint()">${r.v} ${U()}</button>`).join('')}</div>
-    <p class="muted small" style="margin-top:12px">${cut?`Around ${isLb()?'1 lb':'0.5 kg'} a week is a steady pace most people can keep up.`:`Around ${isLb()?'0.5 lb':'0.25 kg'} a week keeps most of the gain as muscle.`}</p>`;}
+    ${obPick(OB.phase==='maintain','var(--green)','target','Maintaining','Staying about the same',"OB.phase='maintain';OB.rate=null;obPaint()")}</div>${first&&(OB.phase==='cut'||OB.phase==='bulk')?obRate():''}`;
+  else if(k==='safe'){const app=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone,ios=/iPhone|iPad/.test(navigator.userAgent||''),and=/Android/.test(navigator.userAgent||''),row=(i,t,s)=>`<div class="trow"><span class="qi">${ic(i)}</span><span><b>${t}</b><em>${s}</em></span></div>`;
+    body=`<h2>${app?'Your data is yours':'Keep it on your phone'}</h2><p class="tlead">No account, nothing uploaded.</p><div class="trows" style="margin-top:8px">
+      ${app?'':(and?'':row('share','Add it to your home screen','iPhone: open it in Safari, tap Share, then Add to Home Screen.'))+(ios?'':row('grid','Add it to your home screen','Android: tap the ⋮ menu in Chrome, then Add to Home screen.'))}
+      ${app?'':row('info','Then always open it from there','The icon and the browser keep separate data, so do this before you log anything.')}
+      ${row('eyeoff','Body weight stays hidden','Off Today, share cards and exports unless you turn it on.')}
+      ${row('download','Back it up now and then','Save my data in Settings makes a file. Clearing the browser deletes what is here.')}</div>`;}
+  else if(k==='start'){const li=(c,icn,t,s,w)=>`<button class="li" style="--c:${c}" onclick="obEnd(true,'${w}')"><span class="qi">${ic(icn)}</span><span class="lt"><b>${t}</b><span>${s}</span></span>${ic('right','chev')}</button>`;
+    body=`<h2>Where do you want to start?</h2><p class="tlead">All of these are in the app later too.</p><div class="list" style="margin-top:8px">
+      ${li('var(--papaya)','spark','Make a plan for me','A few quick questions','gen')}${li('var(--blue)','edit','Build my own plan','Pick a template or start blank','own')}${li('var(--green)','download','Bring my history over','From Strong, Hevy or a spreadsheet','import')}</div>`;}
+  else if(k==='rate')body=`<h2>How fast?</h2>${obRate()}`;
   else if(k==='macros'){const e=obEst();if(e&&!OB.touched){OB.cal=String(e.cal);OB.protein=String(e.protein);}
     body=`<h2>Daily food targets</h2><p class="tlead">Optional. ${e?'A starting estimate from your answers. Change either number.':'Type your own, or skip this.'}</p>
     <div class="obgrid" style="margin-top:14px"><div class="field"><label for="ob-cal">Calories</label><div class="obin"><input id="ob-cal" class="inp num" type="text" inputmode="numeric" maxlength="5" value="${esc(OB.cal)}" oninput="OB.cal=this.value;OB.touched=true"><span>kcal</span></div></div>
@@ -5648,7 +5692,7 @@ function obPaint(){const root=document.getElementById('tourRoot');if(!root||!OB)
   root.innerHTML=`<div class="tour dim" role="dialog" aria-modal="true" aria-label="${OB.from==='first'?'Set up Log.':'Your goals'}"><div class="tcard ob">
     <div class="thead">${dots}<button class="btn tskip" onclick="obEnd(false)">${OB.from==='first'?'Skip all':'Close'}</button></div>
     <div class="tbody">${body}${OB.err?`<p class="small" role="alert" style="color:var(--red);margin-top:10px">${esc(OB.err)}</p>`:''}</div>
-    <div class="tfoot">${OB.i?`<button class="btn" onclick="obGo(-1)">Back</button>`:''}${last?`<button class="btn pri" onclick="obEnd(true)">Confirm</button>`:`<button class="btn pri" onclick="obGo(1)">Next</button>`}</div></div></div>`;}
+    <div class="tfoot">${OB.i?`<button class="btn" onclick="obGo(-1)">Back</button>`:''}${last?`<button class="btn pri" onclick="obEnd(true)">${OB.from==='first'?'Look around':'Confirm'}</button>`:`<button class="btn pri" onclick="obGo(1)">Next</button>`}</div></div></div>`;}
 
 /* ---------- food goals: asked once, on the first tap of Food, if they were skipped ---------- */
 let MA=null;
@@ -5679,6 +5723,22 @@ function weightHomeCard(){if(!P().weightHome||cur!==todayStr())return '';const k
 /* save without an Undo toast or a history entry: for setup and settings that are not day edits */
 function quietSave(){histCommit();HIST_MUTE=true;save();HIST_MUTE=false;HIST_BASE=_snapshot();}
 
+/* ==== 32b-tips.js ==== */
+/* =====================================================================
+   One-time tips: what the long tour used to say, told in the place it is
+   about, the first time someone gets there. Only for people who joined
+   after the short intro; everything is also in Settings > About.
+   ===================================================================== */
+const TIPS={
+  today:['today','This is today','Tap a circle to log it, or hold it to log your usual. The gear, top left, changes what shows here.'],
+  train:['dumbbell','Your next session is first','Tap Start when you are ready. Swipe the cards to pick another day, and tap an exercise below to change its sets.'],
+  session:['check','Log as you lift','Tap the tick to log a set, or tap a number to change it. Swipe a row left for more. Green beat last time, yellow matched it, red is below.'],
+  progress:['trends','This fills in as you train','Give it a few sessions. Tap a muscle on the body to see what has trained it.'],
+  history:['calendar','Every day stays open','Tap any day to see or fix it, however old. Rest and sick days never break a streak.']};
+function tipHTML(k){const p=P(),t=TIPS[k];if(!p.tipsOn||!t||(p.tips||{})[k]||cur!==todayStr())return '';
+  return `<aside class="tip1" data-k="tip-${k}"><span class="ti">${ic(t[0])}</span><span class="grow"><b>${t[1]}</b><span>${t[2]}</span></span><button class="iconbtn flat" onclick="tipOff('${k}')" aria-label="Got it, hide this tip">${ic('x')}</button></aside>`;}
+function tipOff(k){D.prefs=Object.assign({},D.prefs||{},{tips:Object.assign({},(D.prefs||{}).tips||{},{[k]:1})});quietSave();refresh();}
+
 /* ==== 33-home.js ==== */
 /* =====================================================================
    Today, the way the user wants it: which sections and tiles show, in
@@ -5689,30 +5749,45 @@ const HOME_TILES=[['sleep','Sleep',''],['food','Food',''],['steps','Steps',''],[
 const HOME_KEYS=new Set([...HOME_CARDS,...HOME_TILES].map(x=>x[0])),HOME_MIN=new Set(['train','tiles','sleep','food']);
 function homeDefault(){const off={study:1,creatine:1,year:1,focus:1};if(!((D&&D.shelf)||[]).length)off.reading=1;return {c:HOME_CARDS.map(x=>x[0]),t:HOME_TILES.map(x=>x[0]),off};}
 function homeAll(){return {c:HOME_CARDS.map(x=>x[0]),t:HOME_TILES.map(x=>x[0]),off:{year:1}};}
-function homeCfg(){return memo('homeCfg',()=>{const h=(D.prefs||{}).home,d=homeDefault();if(!h||typeof h!=='object')return d;
+function homeCfg(){return HOME_TMP||memo('homeCfg',()=>{const h=(D.prefs||{}).home,d=homeDefault();if(!h||typeof h!=='object')return d;
   const fix=(arr,all)=>{const a=(Array.isArray(arr)?arr:[]).filter(k=>all.includes(k));all.forEach(k=>{if(!a.includes(k))a.push(k);});return a;};
   const off=Object.assign({},h.off||{});if(!(Array.isArray(h.c)&&h.c.includes('year')))off.year=1;if(!(Array.isArray(h.c)&&h.c.includes('focus')))off.focus=1;return {c:fix(h.c,d.c),t:fix(h.t,d.t),off};});}
 function homeOn(k){if(!k||!HOME_KEYS.has(k))return true;if(P().homeMin)return HOME_MIN.has(k);return !homeCfg().off[k];}
 function homeSet(h){D.prefs=Object.assign({},D.prefs||{},{home:h});quietSave();refresh();}
-function homeToggle(k){const h=homeCfg(),off=Object.assign({},h.off);if(off[k])delete off[k];else off[k]=1;homeSet({c:h.c,t:h.t,off});}
+function homeToggle(k){const h=homeCfg();homeSay(k,h.off[k]?`${homeName(k)} is on Today`:`${homeName(k)} is hidden`);homeToggle2(k);}
+function homeToggle2(k){const h=homeCfg(),off=Object.assign({},h.off);if(off[k])delete off[k];else off[k]=1;homeSet({c:h.c,t:h.t,off});}
 function homeMove(list,k,n){const h=homeCfg(),a=h[list].slice(),i=a.indexOf(k),j=i+n;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];homeSet({c:list==='c'?a:h.c,t:list==='t'?a:h.t,off:h.off});}
-function homeMinSet(on){D.prefs=Object.assign({},D.prefs||{},{homeMin:!!on});quietSave();refresh();}
-function homeWeight(on){D.prefs=Object.assign({},D.prefs||{},{weightHome:!!on});quietSave();refresh();}
+function homeMinSet(on){homeSay('tiles',on?'Minimal: just training, sleep and food':'Back to your own layout');D.prefs=Object.assign({},D.prefs||{},{homeMin:!!on});quietSave();refresh();}
+function homeWeight(on){homeSay('train',on?'Weight chart is on Today':'Weight chart is hidden');D.prefs=Object.assign({},D.prefs||{},{weightHome:!!on});quietSave();refresh();}
 function homeEmpty(order){return order.length?'':`<section class="card">${emptyState('page','Today is empty','Every section is switched off. Turn on the ones you want.','Customise Today','openHome()')}</section>`;}
-function openHome(){if(SH)swapSheet(sheetHome,{noFocus:true});else openSheet(sheetHome,{noFocus:true});}
-function homeRow(list,def,i,n){const [k,l,sub]=def,on=!homeCfg().off[k];
-  return `<div class="li hrow" data-k="h-${k}"><span class="lt"><b>${l}</b>${sub?`<span>${sub}</span>`:''}</span>
-    <button class="iconbtn pib" ${i===0?'disabled':''} onclick="homeMove('${list}','${k}',-1)" aria-label="Move ${l} up">${ic('left','rot90')}</button>
-    <button class="iconbtn pib" ${i===n-1?'disabled':''} onclick="homeMove('${list}','${k}',1)" aria-label="Move ${l} down">${ic('right','rot90')}</button>
+function openHome(){drOpen(1,'home');}
+function homeRow(list,def){const [k,l,sub]=def,on=!homeCfg().off[k];
+  return `<div class="li hrow${on?'':' offr'}" data-k="h-${k}" data-hk="${k}"><button class="hgrip" data-list="${list}" aria-label="Move ${l}. Drag, or use the arrow keys">${ic('grip')}</button><span class="lt"><b>${l}</b>${sub?`<span>${sub}</span>`:''}</span>
     ${tglBtn(on,`homeToggle('${k}')`,'Show '+l)}</div>`;}
-function sheetHome(){const h=homeCfg(),min=!!P().homeMin,cards=h.c.map(k=>HOME_CARDS.find(x=>x[0]===k)),tiles=h.t.map(k=>HOME_TILES.find(x=>x[0]===k));
-  return {title:'Customise Today',noFocus:true,body:`<p class="muted" style="margin-top:0">Pick what shows on your main screen and in what order. Anything switched off stays off Today completely.</p>
-    <div class="card tight"><div class="list">${optRow('Minimal','Only training, sleep and food. One tap, and your choices below are kept.',tglBtn(min,`homeMinSet(${!min})`,'Minimal'))}</div></div>
-    <div class="${min?'hdim':''}"><div class="lab" style="margin-top:18px">Sections</div><div class="card tight" style="margin-top:8px"><div class="list">${cards.map((d,i)=>homeRow('c',d,i,cards.length)).join('')}</div></div>
-    <div class="lab" style="margin-top:18px">Tiles</div><div class="card tight" style="margin-top:8px"><div class="list">${tiles.map((d,i)=>homeRow('t',d,i,tiles.length)).join('')}</div></div></div>
-    ${min?'<p class="muted small">Minimal is on, so these are paused. Switch it off to use them.</p>':''}
-    <div class="lab" style="margin-top:18px">Weight</div><div class="card tight" style="margin-top:8px"><div class="list">${optRow('Weight chart','Shows how far you have moved, not the number. Off keeps weight completely out of sight.',tglBtn(P().weightHome,`homeWeight(${!P().weightHome})`,'Weight chart on Today'))}</div></div>`,
-    foot:`<button class="btn pri" onclick="closeSheet()">Done</button>`};}
+/* ---------- a small live copy of Today that follows every change ---------- */
+let PV=false,HOME_TMP=null,HP=null;
+function homePvInner(){PV=true;let h='';const t=tab;try{h=vToday();}catch(e){}PV=false;return h.replace(/ id="[^"]*"/g,'').replace(/ data-k="/g,' data-pk="').replace(/ on[a-z]+="[^"]*"/g,'').replace(/ for="[^"]*"/g,'');}
+function homePv(){return `<div class="pv"><div class="pv-f" aria-hidden="true"><div class="pv-w" id="pvw" inert><div class="pv-in">${homePvInner()}</div></div></div><p class="pv-c" role="status">${HP&&HP.msg?esc(HP.msg):'Your Today, live. Try a switch.'}</p></div>`;}
+function homeSay(k,msg){HP={k:HOME_TILES.some(t=>t[0]===k)?'tiles':k,msg,at:Date.now()};}
+function homeName(k){const x=[...HOME_CARDS,...HOME_TILES].find(y=>y[0]===k);return x?x[1]:'';}
+/* bring the part that changed into view and let it glow */
+function homePvShow(){const w=document.getElementById('pvw');if(!w||!HP||HP.done)return;HP.done=true;const el=w.querySelector(`[data-sec="${HP.k}"]`);
+  if(el&&!el.offsetHeight){const c=document.querySelector('.pv-c');HP.msg=`${homeName(HP.k)} is on, and shows once it has something in it`;if(c)c.textContent=HP.msg;}
+  if(!el||!el.offsetHeight){w.animate&&!REDUCED&&w.animate([{opacity:.55},{opacity:1}],{duration:260});return;}
+  w.scrollTo({top:Math.max(0,w.scrollTop+el.getBoundingClientRect().top-w.getBoundingClientRect().top-w.clientHeight/3),behavior:REDUCED?'auto':'smooth'});
+  if(!REDUCED&&el.animate)el.animate([{opacity:.2,transform:'scale(.94)',outline:'6px solid var(--papaya)'},{opacity:1,transform:'none',outline:'6px solid transparent'}],{duration:700,easing:'cubic-bezier(.32,.72,0,1)'});}
+/* drag to reorder */
+(function(){let G=null;const rows=()=>[...G.row.parentNode.querySelectorAll('.hrow')];
+  const paint=y=>{const d=y-G.y;G.row.style.transform=`translateY(${d}px) scale(1.02)`;const h=G.h,to=Math.max(0,Math.min(G.n-1,G.i+Math.round(d/h)));if(to===G.to)return;G.to=to;
+    G.rs.forEach((r,j)=>{if(r===G.row)return;r.style.transform=j>G.i&&j<=to?`translateY(${-h}px)`:j<G.i&&j>=to?`translateY(${h}px)`:'';});
+    const c=homeCfg(),o=G.keys.slice();o.splice(to,0,o.splice(G.i,1)[0]);HOME_TMP={c:G.list==='c'?o:c.c,t:G.list==='t'?o:c.t,off:c.off};G.o=o;const pin=document.querySelector('#pvw .pv-in');if(pin){const t=document.createElement('div');t.innerHTML=homePvInner();morphChildren(pin,t);}try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
+  document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.hgrip');if(!g||G)return;e.preventDefault();const row=g.closest('.hrow');G={row,list:g.dataset.list,y:e.clientY,id:e.pointerId};G.rs=rows();G.i=G.to=G.rs.indexOf(row);G.n=G.rs.length;G.h=row.getBoundingClientRect().height;G.keys=G.rs.map(r=>r.dataset.hk);row.classList.add('drag');G.rs.forEach(r=>{if(r!==row)r.classList.add('slide');});try{g.setPointerCapture(e.pointerId);}catch(x){}});
+  document.addEventListener('pointermove',e=>{if(G&&e.pointerId===G.id){e.preventDefault();paint(e.clientY);}},{passive:false});
+  const end=e=>{if(!G||e.pointerId!==G.id)return;const g=G;G=null;HOME_TMP=null;g.rs.forEach(r=>{r.style.transform='';r.classList.remove('drag','slide');});
+    if(g.o&&g.to!==g.i){const c=homeCfg(),k=g.keys[g.i];homeSay(k,`${homeName(k)} moved ${g.to<g.i?'up':'down'}`);homeSet({c:g.list==='c'?g.o:c.c,t:g.list==='t'?g.o:c.t,off:c.off});}else if(g.o)renderDrawer();};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.hgrip');if(!g||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const k=g.closest('.hrow').dataset.hk;homeSay(k,`${homeName(k)} moved ${e.key==='ArrowUp'?'up':'down'}`);homeMove(g.dataset.list,k,e.key==='ArrowUp'?-1:1);});
+})();
 
 /* ---------- sleep: a short explainer the first few times the sleep sheet is opened ---------- */
 let SLT=false;

@@ -33,13 +33,13 @@ function vToday(){
   const term=termStatus(),eve=isEvening(),done=sessionHasWork(cur)&&!sessionLive(cur);
   const top=`<header class="hdr greet"><button class="iconbtn gearbtn" onclick="openSettings()" aria-label="Settings">${ic('gear')}</button><div class="grow"><h1>${cur===todayStr()?greeting():longDate(cur)}${cur===todayStr()&&P().name?', '+esc(P().name):''}</h1>
       <div class="sub">${cur===todayStr()?longDate(cur):cur.slice(0,4)}${term?' · '+esc(term):''}</div></div></header>
-  ${pastPill()}@@STUDY@@`;
+  ${pastPill()}${PV?'':tipHTML('today')}@@STUDY@@`;
   const study=homeOn('study');
   const parts={left:()=>leftToday(),ready:()=>heroCard(),
     train:()=>(eve&&done?dayDoneCard():todayTrain())+weightHomeCard()+todayNudges(),
     tiles:()=>quickList().length?`<div class="st">Log ${cur===todayStr()?'today':'this day'}</div>${quickGrid()}`:'',
     journal:()=>eve?journalCard():journalRow(),year:()=>yearDotsToday(),focus:()=>focusCard()};
-  const order=homeCfg().c.filter(homeOn),body=order.map(k=>parts[k]?parts[k]():'').join('');
+  const order=homeCfg().c.filter(homeOn),body=order.map(k=>{const h=parts[k]?parts[k]():'';return PV?`<div data-sec="${k}">${h}</div>`:h;}).join('');
   return `${top.replace('@@STUDY@@',study?focusBar()+deadlineStrip()+examBanner():'')}${body}${order.includes('train')?'':weightHomeCard()+todayNudges()}${homeEmpty(order)}${recapPrompt()}${reviewPrompt()}`;
 }
 function loggedCount(){return quickList().filter(q=>q.val()).length;}

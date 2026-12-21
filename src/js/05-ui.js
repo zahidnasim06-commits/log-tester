@@ -3,6 +3,7 @@
    rest bar, wake lock, sound, privacy for body weight.
    ===================================================================== */
 Object.assign(IC,{
+  grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   flag:'<path d="M5 21V4"/><path d="M5 4.5h13l-2.5 4 2.5 4H5"/><path d="M9.300 4.500v8M13.600 4.500v8M5 8.500h10.500" stroke-width="1.2"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/>',
   bowl:'<path d="M3.500 11.500h17a8.500 8.500 0 0 1-17 0z"/><path d="M8 20.500h8M9 8c0-1.500 1.500-1.500 1.500-3M13.500 8c0-1.500 1.500-1.500 1.500-3"/>',

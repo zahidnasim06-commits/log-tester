@@ -10,7 +10,7 @@ function vProgress(){
   if(PTAB==='books')return `<header class="hdr"><div><button class="bk-back" onclick="PTAB='overview';BK_DAY=null;T('today')">${ic('left')} Today</button><h1>Books</h1><div class="sub">Your shelf</div></div></header>${vBooks()}`;
   return `<header class="hdr"><div><h1>Progress</h1><div class="sub">${PTAB==='body'?'Food, steps, sleep and body':PTAB==='lifts'?'Your strength, levels and forecast':PTAB==='year'||PTAB==='life'?'Your year, and everything since day one':PTAB==='books'?'Your shelf':'How your training is going'}</div></div></header>
   <nav class="seg sticky six" aria-label="Progress sections">${PTABS.map(([k,l])=>`<button class="${PTAB===k?'on':''}" onclick="setPTab('${k}')" aria-pressed="${PTAB===k}">${l}</button>`).join('')}</nav>
-  ${PTAB==='lifts'?vLifts():PTAB==='body'?vBody():PTAB==='year'?vYear():PTAB==='life'?vYear():PTAB==='books'?vBooks():vOverview()}`;
+  ${tipHTML('progress')}${PTAB==='lifts'?vLifts():PTAB==='body'?vBody():PTAB==='year'?vYear():PTAB==='life'?vYear():PTAB==='books'?vBooks():vOverview()}`;
 }
 function progressPost(){
   {const sg=document.querySelector('.seg.six'),on=sg&&sg.querySelector('button.on');if(on&&sg.scrollWidth>sg.clientWidth)sg.scrollLeft=on.offsetLeft-(sg.clientWidth-on.offsetWidth)/2;}

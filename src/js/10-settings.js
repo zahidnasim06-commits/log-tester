@@ -3,8 +3,6 @@
    ===================================================================== */
 function optRow(title,sub,ctl){return `<div class="li" style="min-height:64px"><span class="lt"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</span>${ctl}</div>`;}
 function tglBtn(on,fn,label){return `<button class="tgl${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" onclick="${fn}"></button>`;}
-function goalInp(k,label,unit,step){const v=(D.macroGoals||{})[k],mx={protein:300,cal:5000,carb:600,fat:200,steps:25000}[k]||100,c={protein:'var(--pink)',cal:'var(--papaya)',carb:'var(--blue)',fat:'var(--yellow)',steps:'var(--blue)'}[k];
-  return numSlide('g-'+k,label,v,0,mx,step,`setMacroGoal('${k}',$v)`,unit,c,'Not set');}
 /* =====================================================================
    Settings drawer: slides in from the left like iPhone Settings.
    Opens at half width (icon + short name per group); drag further or tap a
@@ -38,8 +36,7 @@ function drLink(title,sub,fn,icn){return `<button class="dr-cell lnkc" onclick="
 function drGroup(head,body,foot){return `${head?`<div class="dr-gh">${head}</div>`:''}<div class="dr-grp">${body}</div>${foot?`<p class="dr-gf">${foot}</p>`:''}`;}
 function drBody(k){const p=P();
   if(k==='look')return lookPage();
-  if(k==='goals')return drGroup('',drLink('Edit your goals','Phase, weekly rate, calories, protein',"drClose();obStart('settings')",'right'))+
-    drGroup('Daily targets',`<div class="dr-pad">${goalInp('protein','Protein','g',5)}${goalInp('cal','Calories','kcal',50)}${goalInp('carb','Carbs','g',5)}${goalInp('fat','Fat','g',5)}${goalInp('steps','Steps','steps',500)}</div>`,'Used by the food and steps tiles. Leave any of them unset.');
+  if(k==='goals')return targetsPage();
   if(k==='plan'){const rts=Object.keys(D.templates||{});
     return drGroup('',(planDays().length?drLink('My plans',`${esc(planName(D.plan))} in use${savedPlans().length?' · '+savedPlans().length+' more':''}`,"openPlans()"):'')+drLink(planDays().length?'Edit this plan':'Build a plan',planDays().length?esc(planDays().map(x=>x.name).join(' · ')):'Not built yet',"drClose();openPlan()"))+
     drGroup('Training days a week',`<div class="dr-pad"><div class="chiprow">${[2,3,4,5,6].map(n=>`<button class="chip${p.weeklyTarget===n?' on':''}" style="min-width:48px;justify-content:center" onclick="setPref('weeklyTarget',${n})" aria-pressed="${p.weeklyTarget===n}">${n}</button>`).join('')}</div></div>`+
@@ -50,9 +47,10 @@ function drBody(k){const p=P();
       drCell('My gym has 25 kg plates','Off: loads use 20 kg plates first, the way most gyms are set up.',tglBtn(!!p.plates25,`setPref('plates25',${!p.plates25})`,'My gym has 25 kg plates')),'Used for the barbell pictures and plate counts.')+
     `<p class="dr-gf">Food is in grams and kcal, height in cm.</p>`;
   if(k==='home'){const h=homeCfg(),min=!!p.homeMin,cards=h.c.map(x=>HOME_CARDS.find(y=>y[0]===x)).filter(Boolean),tiles=h.t.map(x=>HOME_TILES.find(y=>y[0]===x)).filter(Boolean);
-    return drGroup('Greeting',`<div class="dr-pad"><label class="sr-only" for="s-name">Your name, for the greeting</label><input id="s-name" class="inp" placeholder="Your name (optional)" value="${esc(p.name||'')}" maxlength="24" autocomplete="given-name" enterkeyhint="done" onchange="setPref('name',this.value.trim())"></div>`)+
+    return homePv()+
     drGroup('',drCell('Minimal','Only training, sleep and food.',tglBtn(min,`homeMinSet(${!min})`,'Minimal')))+
-    `<div class="${min?'hdim':''}">${drGroup('Sections',cards.map((d,i)=>homeRow('c',d,i,cards.length)).join(''))}${drGroup('Tiles',tiles.map((d,i)=>homeRow('t',d,i,tiles.length)).join(''))}</div>`+
+    `<div class="${min?'hdim':''}">${drGroup('Sections',cards.map(d=>homeRow('c',d)).join(''),'Drag the dots to change the order.')}${drGroup('Tiles',tiles.map(d=>homeRow('t',d)).join(''))}</div>`+
+    drGroup('Greeting',`<div class="dr-pad"><label class="sr-only" for="s-name">Your name, for the greeting</label><input id="s-name" class="inp" placeholder="Your name (optional)" value="${esc(p.name||'')}" maxlength="24" autocomplete="given-name" enterkeyhint="done" onchange="setPref('name',this.value.trim())"></div>`)+
     drGroup('Body weight',drCell('Hide body weight','Hidden until you tap it. Never on share cards or exports unless you tick the box.',tglBtn(p.hideWeight,`setPref('hideWeight',${!p.hideWeight});REVEAL=false`,'Hide body weight'))+
       drCell('Weight chart on Today','Shows how far you have moved, not the number.',tglBtn(p.weightHome,`homeWeight(${!p.weightHome})`,'Weight chart on Today')));}
   if(k==='rest'){const m=p.restMode||'auto';
@@ -86,10 +84,10 @@ function drHTML(){const g=DR.page?DR_GROUPS.find(x=>x.k===DR.page):null;
 function renderDrawer(){const root=document.getElementById('drawerRoot');if(!root)return;if(!DR){root.innerHTML='';return;}
   const old=root.querySelector('.dr-wrap');
   if(!old){root.innerHTML=drHTML();wireDrawer();drApply(false);return;}
-  const t=document.createElement('div');t.innerHTML=drHTML();morphChildren(old,t.firstElementChild);drApply(false);}
+  const t=document.createElement('div');t.innerHTML=drHTML();morphChildren(old,t.firstElementChild);drApply(false);if(DR&&DR.page==='home')homePvShow();}
 function wireDrawer(){const root=document.getElementById('drawerRoot'),dr=root.querySelector('.dr'),dim=root.querySelector('.dr-dim');
   let x0=null,y0=0,w0=0,lock=null,lx=0,lt=0,vx=0;const VW=()=>window.innerWidth||390;
-  const down=e=>{if(e.target.closest('input,textarea,select,.ns-box,.tgl'))return;x0=e.clientX;y0=e.clientY;w0=DR.w;lock=null;lx=x0;lt=performance.now();vx=0;};
+  const down=e=>{if(e.target.closest('input,textarea,select,.ns-box,.tgl,.hgrip'))return;x0=e.clientX;y0=e.clientY;w0=DR.w;lock=null;lx=x0;lt=performance.now();vx=0;};
   const move=e=>{if(x0==null||!DR)return;const dx=e.clientX-x0,dy=e.clientY-y0;
     if(!lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;lock=Math.abs(dx)>Math.abs(dy)?'x':'y';}
     if(lock!=='x')return;e.preventDefault();const now=performance.now();vx=(e.clientX-lx)/Math.max(1,now-lt);lx=e.clientX;lt=now;
