@@ -1,0 +1,98 @@
+/* Opens the real app in a phone-sized Chrome and checks the things that must never break.
+   node tests/run.mjs      needs playwright-core and Chrome (CHROME=/path/to/chrome) */
+import {chromium} from 'playwright-core';
+import http from 'node:http';
+import {readFileSync,existsSync,writeFileSync,mkdtempSync,cpSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {join,extname,dirname} from 'node:path';
+import {tmpdir} from 'node:os';
+import {fileURLToPath} from 'node:url';
+const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..'),K='log-tester-v1';
+/* the files the page loads must be the ones src/ makes */
+{const t=mkdtempSync(join(tmpdir(),'log-'));cpSync(join(ROOT,'src'),join(t,'src'),{recursive:true});cpSync(join(ROOT,'build.mjs'),join(t,'build.mjs'));execFileSync('node',[join(t,'build.mjs')]);
+ for(const f of ['app.js','app.css','index.html','sw.js'])if(readFileSync(join(t,f),'utf8')!==readFileSync(join(ROOT,f),'utf8')){console.error(`${f} is out of date: run node build.mjs`);process.exit(1);}}
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
+let up=true;const srv=http.createServer((q,r)=>{if(!up){q.socket.destroy();return;}const p=decodeURIComponent(new URL(q.url,'http://x').pathname),f=join(ROOT,p==='/'?'index.html':p);
+  if(!existsSync(f)||p.includes('..')){r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':MIME[extname(f)]||'application/octet-stream'});r.end(readFileSync(f));}).listen(0);
+await new Promise(r=>srv.on('listening',r));const URL0=`http://localhost:${srv.address().port}/`;
+/* ---------- a made-up lifter, in the layout older builds used ---------- */
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d);};
+function oldData(n=60){const out={},plan=[{id:'d1',name:'Push',ex:[{name:'Bench press',sets:3},{name:'Overhead press',sets:3}]},{id:'d2',name:'Legs',ex:[{name:'Back squat',sets:3}]}];
+  for(let i=1;i<=n;i++){const d=ago(i*2),w=i%2?0:1,o={workouts:{type:plan[w].id,label:plan[w].name,note:'',exercises:plan[w].ex.map(e=>({name:e.name,skipped:false,reason:'',warmup:null,sets:[0,1,2].map(()=>({reps:8,weight:60+Math.round((n-i)/4)*2.5}))}))},weight:80,steps:8000};
+    (out[`${K}:m:${d.slice(0,7)}`]=out[`${K}:m:${d.slice(0,7)}`]||{})['d'+d.replace(/-/g,'')]=JSON.stringify(o);}
+  Object.keys(out).forEach(k=>out[k]=JSON.stringify(out[k]));
+  out[K+':meta']=JSON.stringify({k_plan:JSON.stringify({days:plan,lo:10,hi:20}),k_prefs:JSON.stringify({unit:'kg'}),k_since:JSON.stringify(ago(n*2))});
+  out[K+':schema']='3';out[K+':tour']='1';out[K+':ob']='1';return out;}
+const FRESH={[K+':tour']:'1',[K+':ob']:'1'};
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
+let fails=0,count=0;const ok=(c,m)=>{count++;if(!c){fails++;console.log('  FAIL',m);}};
+async function test(name,opt,fn){const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:opt.sw?'allow':'block'});
+  if(opt.seed)await c.addInitScript(s=>{if(!localStorage.getItem('_seeded')){for(const k in s)localStorage.setItem(k,s[k]);localStorage.setItem('_seeded','1');}},opt.seed);
+  if(opt.init)await c.addInitScript(opt.init);
+  const p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));console.log('·',name);
+  try{await p.goto(URL0);if(!opt.noload)await p.waitForFunction(()=>LOADED&&document.getElementById('v'));await fn(p,c);}catch(e){ok(false,e.message.split('\n')[0]);}
+  ok(!er.length,'page errors: '+er.join(' | '));await c.close();}
+const again=async p=>{await p.reload();await p.waitForFunction(()=>LOADED&&document.getElementById('v'));};
+const sess=p=>p.evaluate(()=>Object.keys(D.workouts).filter(sessionHasWork).length);
+
+await test('new person: log a set, close, open again',{seed:FRESH},async p=>{
+  ok(await p.evaluate(()=>BACK)==='idb','should use IndexedDB');
+  await p.evaluate(()=>{D.plan.days=[{id:'a',name:'Push',ex:[{name:'Bench press',sets:3}]}];startSession('a');const s=D.workouts[cur].exercises[0].sets[0];s.weight=60;s.reps=8;save();});await p.waitForTimeout(500);
+  await again(p);ok(await sess(p)===1,'session kept');ok(await p.evaluate(()=>!localStorage.getItem(KEY+':wal')),'nothing left waiting');});
+
+await test('upgrade: everything carried over, old copy untouched, old app locked out',{seed:oldData()},async p=>{
+  ok(await sess(p)===60,'60 sessions');const s=await p.evaluate(()=>({b:BACK,sc:localStorage.getItem(KEY+':schema'),m:_lsMonths().length,w:D.weight[Object.keys(D.weight)[0]],pl:planDays().length}));
+  ok(s.b==='idb'&&s.sc==='4'&&s.m>2&&s.w===80&&s.pl===2,'state '+JSON.stringify(s));
+  await p.evaluate(()=>{D.weight[cur]=81;save();});await p.waitForTimeout(500);await again(p);ok(await p.evaluate(()=>D.weight[cur])===81&&await sess(p)===60,'edits after the move kept');
+  await p.evaluate(async()=>{await _idbDo(s=>s.put(Date.now()-31*864e5,'moved'));});await again(p);await again(p);
+  ok(await p.evaluate(()=>_lsMonths().length)===0&&await sess(p)===60,'old copy cleared after 30 days, log intact');});
+
+await test('closed in the middle of a save',{seed:oldData(10)},async p=>{
+  await p.evaluate(()=>{IDBDatabase.prototype.transaction=()=>{throw new Error('gone');};IDBFactory.prototype.open=()=>{throw new Error('gone');};D.weight[cur]=77;delete D.steps[Object.keys(D.steps)[0]];D.prefs.unit='lb';save();_flush();});
+  await p.waitForTimeout(200);ok(await p.evaluate(()=>!!localStorage.getItem(KEY+':wal')),'note written');await again(p);
+  const r=await p.evaluate(()=>({w:D.weight[cur],n:Object.keys(D.steps).length,u:D.prefs.unit}));ok(r.w===77&&r.n===9&&r.u==='lb','recovered '+JSON.stringify(r));
+  await p.waitForTimeout(400);ok(await p.evaluate(()=>!localStorage.getItem(KEY+':wal')),'note cleared');await again(p);ok(await p.evaluate(()=>D.weight[cur])===77,'and it stays');});
+
+await test('leaving the page straight after a tap',{seed:oldData(10)},async p=>{
+  await p.evaluate(()=>{D.weight[cur]=70.5;save();});await again(p);ok(await p.evaluate(()=>D.weight[cur])===70.5,'kept');});
+
+await test('changing your mind while a save is running',{seed:oldData(10)},async p=>{
+  await p.evaluate(async()=>{D.weight[cur]=70;save();_flush();D.weight[cur]=90;save();_flush();delete D.weight[cur];save();await _flush();});await again(p);ok(await p.evaluate(()=>D.weight[cur])===undefined,'last change wins');});
+
+await test('IndexedDB blocked: works the old way, then moves later',{seed:oldData(20),init:()=>{if(localStorage.getItem('_block')!=='0')IDBFactory.prototype.open=()=>{throw new Error('no');};}},async p=>{
+  ok(await p.evaluate(()=>BACK)==='ls'&&await sess(p)===20,'old storage used');await p.evaluate(()=>{D.weight[cur]=66;save();});await p.waitForTimeout(400);await again(p);ok(await p.evaluate(()=>D.weight[cur])===66,'saved the old way');
+  await p.evaluate(()=>localStorage.setItem('_block','0'));await again(p);ok(await p.evaluate(()=>BACK==='idb'&&D.weight[cur]===66)&&await sess(p)===20,'moved once possible');
+  await p.evaluate(()=>localStorage.setItem('_block','1'));await p.reload();await p.waitForTimeout(700);
+  ok(await p.evaluate(()=>!LOADED&&document.getElementById('noapp').style.display==='block'),'never shows an out-of-date log as if it were current');
+  await p.evaluate(()=>localStorage.setItem('_block','0'));await again(p);ok(await sess(p)===20,'comes back');});
+
+await test('dropped connection (app left in the background)',{seed:oldData(10)},async p=>{
+  await p.evaluate(async()=>{IDB.close();D.weight[cur]=71;save();await _flush();});await again(p);ok(await p.evaluate(()=>D.weight[cur])===71,'reopened and saved');});
+
+await test('full phone: says so, keeps trying, keeps the change',{seed:oldData(10)},async p=>{
+  await p.evaluate(async()=>{window._t=_idbTx;_idbTx=()=>Promise.reject(new DOMException('x','QuotaExceededError'));D.weight[cur]=72;save();await _flush();});
+  ok(await p.evaluate(()=>STORE_STATE==='full'&&!document.getElementById('storeWarn').hidden),'warned');
+  await p.evaluate(async()=>{_idbTx=window._t;save();await _flush();});ok(await p.evaluate(()=>STORE_STATE===''),'warning gone');await again(p);ok(await p.evaluate(()=>D.weight[cur])===72,'saved in the end');});
+
+await test('ten years of training, past the old 5 MB limit',{seed:FRESH},async p=>{
+  const r=await p.evaluate(async()=>{for(let i=0;i<3650;i++){const d=shift(todayStr(),-i);D.workouts[d]={type:'free',label:'S',note:'x'.repeat(900),exercises:['Bench press','Back squat','Deadlift'].map(n=>({name:n,skipped:false,reason:'',warmup:null,sets:[1,2,3,4].map(()=>({reps:5,weight:100}))}))};}
+    save();const k=await _flush();return {k,mb:JSON.stringify(D).length/1e6};});ok(r.k&&r.mb>5,'stored '+r.mb.toFixed(1)+' MB');const t=Date.now();await again(p);ok(await sess(p)===3650,'all there');console.log(`    ${r.mb.toFixed(1)} MB opened in ${Date.now()-t} ms`);});
+
+await test('backup and restore',{seed:oldData(12)},async p=>{
+  await p.evaluate(()=>{const body=JSON.parse(JSON.stringify(D));D.workouts={};save();RS={d:body,sv:3,name:'x.json',saved:null};restoreGo();});await p.waitForTimeout(500);await again(p);ok(await sess(p)===12,'restored and kept');});
+
+await test('undo survives a reload',{seed:oldData(12)},async p=>{
+  await p.evaluate(()=>{const d=Object.keys(D.workouts).sort()[0];delete D.workouts[d];save();histCommit();});await p.waitForTimeout(500);await again(p);ok(await sess(p)===11,'deleted');await p.evaluate(()=>histUndo());await p.waitForTimeout(500);await again(p);ok(await sess(p)===12,'undone');});
+
+await test('every screen opens',{seed:oldData()},async p=>{
+  const bad=await p.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,30)),bad=[];const t=async(n,f)=>{try{f();await w();if(!document.getElementById('v').innerHTML)bad.push(n+' empty');}catch(e){bad.push(n+': '+e.message);}};
+    for(const x of ['today','train','progress','history'])await t(x,()=>T(x));for(const [k] of PTABS)await t(k,()=>{T('progress');setPTab(k);});for(const g of DR_GROUPS)await t(g.k,()=>drOpen(1,g.k));drClose();
+    await t('plan',()=>openPlan());closeSheet(true);await t('gen',()=>{openPlan();genOpen();});closeSheet(true);await t('wall',()=>openPRWall());closeSheet(true);await t('add',()=>{startSession(planDays()[0].id);openAddExercise();});closeSheet(true);return bad;});ok(!bad.length,bad.join(', '));});
+
+await test('works with no signal',{seed:oldData(10),sw:true},async p=>{
+  await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:15000});up=false;await again(p);ok(await sess(p)===10,'opened offline');up=true;});
+
+await test('a file that fails to load gives a message, not a blank screen',{noload:true,seed:FRESH},async(p,c)=>{
+  await c.route('**/app.js*',r=>r.abort());await p.reload();await p.waitForTimeout(300);ok(await p.evaluate(()=>document.getElementById('noapp').style.display==='block'),'message shown');});
+
+await b.close();srv.close();console.log(fails?`${fails} of ${count} checks failed`:`All ${count} checks passed`);process.exit(fails?1:0);
