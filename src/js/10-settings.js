@@ -62,7 +62,7 @@ function drBody(k){const p=P();
       <label class="btn big block" style="margin-top:10px;cursor:pointer">${ic('upload')} Restore my data<input type="file" accept=".json,application/json,text/plain" class="sr-only" onchange="restorePick(this)"></label>
       <div id="exportOut" style="display:none;margin-top:10px"></div><div id="restoreOut" style="display:none;margin-top:10px"></div></div>`,
       `Everything is saved on this device only. ${backupLine()} The home screen app and Safari keep separate data, so this file is how you move between them.`)+
-    drGroup('',drLink('Bring in your history','From Strong, Hevy or a spreadsheet',"openImport()")+drLink('Restore last change','Undo any of your last 20 edits or deletes',"openChanges()")+drLink('Export to spreadsheet','CSV files for sets, workouts and days',"openExport()"))+impList();
+    drGroup('',drLink('Bring in your history','From MacroFactor, Strong, Hevy or a spreadsheet',"openImport()")+drLink('Restore last change','Undo any of your last 20 edits or deletes',"openChanges()")+drLink('Export to spreadsheet','CSV files for sets, workouts and days',"openExport()"))+impList();
   if(k==='about'){
     return drGroup('',drCell('Version',`<span class="num">${APP_V}</span>`)+drCell('Training days saved',`${trainedDays().length} on this device`))+
     drGroup('',drLink('How to use Log.','Replay the short tour',"drClose();tourStart()")+drLink('Send feedback','Copies a short note to paste into a message',"sendFeedback()",'copy'))+

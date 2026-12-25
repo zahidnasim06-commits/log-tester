@@ -79,16 +79,18 @@ function impParse(txt,fname){const rows=impCSV(txt);if(rows.length<2)return {err
   return {src,fname,days,ds,names,sets,skipped,bad,clash,unit:C.unit,unitPick:C.unit||(isLb()?'lb':'kg'),known};}
 function openImport(){IMP=null;const r=()=>sheetImport();if(SH)swapSheet(r,{noFocus:true});else openSheet(r,{noFocus:true});}
 function sheetImport(){if(IMP&&IMP.ds)return sheetImportCheck();
-  return {title:'Bring in your history',noFocus:true,body:`<p class="muted" style="margin-top:0">Moving from another app? Bring your sets, reps and weights with you. Your history, PRs and charts fill in straight away. Nothing leaves your phone.</p>
+  return {title:'Bring in your history',noFocus:true,body:`<p class="muted" style="margin-top:0">Moving from another app? Bring your lifting or food history with you and your charts fill in straight away. Nothing leaves your phone.</p>
     <ul class="imp-how"><li><b>Strong</b><span>Settings, Export Data, CSV. Save it to Files.</span></li>
     <li><b>Hevy</b><span>Profile, Settings, Export &amp; Import Data, Export Workouts.</span></li>
+    <li><b>MacroFactor</b><span>Food, weigh-ins and targets. Export your data as a spreadsheet and pick the .xlsx file.</span></li>
     <li><b>Spreadsheet</b><span>One row per set: date, exercise, weight, reps. <button class="lnk" onclick="impTemplate()">Get the template</button></span></li></ul>
-    <label class="btn pri big block" style="margin-top:18px;cursor:pointer">${ic('upload')} Choose the file<input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr-only" onchange="impPick(this)"></label>
+    <label class="btn pri big block" style="margin-top:18px;cursor:pointer">${ic('upload')} Choose the file<input type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr-only" onchange="impPick(this)"></label>
     <div id="impOut" style="display:none;margin-top:10px"></div>
     <p class="muted small" style="margin-top:12px">Only days with nothing logged here get filled. You can undo the whole import in one tap.</p>`};}
 function impMsg(msg){const el=document.getElementById('impOut');if(!el){toast('Not imported',msg,'bad');return;}el.style.display='block';el.innerHTML=`<div class="hint" role="alert" style="text-align:left;padding:4px;color:var(--red)">${esc(msg)}</div>`;}
 function impPick(inp){const f=inp&&inp.files&&inp.files[0];if(inp)inp.value='';if(!f)return;
   if(f.size>8e6){impMsg('That file is too big to read here.');return;}
+  if(/\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)){imfPick(f);return;}
   const r=new FileReader();r.onload=()=>{let o;try{o=impParse(r.result,f.name);}catch(e){o={err:"Couldn't read that file."};}
     if(o.err){impMsg(o.err);return;}IMP=o;swapSheet(sheetImport,{noFocus:true});};
   r.onerror=()=>impMsg("Couldn't read that file.");r.readAsText(f);}
@@ -129,11 +131,11 @@ async function impGo(){const I=IMP;if(!I)return;const id='imp'+Date.now().toStri
   IMP=null;clearTimeout(HIST_T);HIST_T=null;HIST_MUTE=true;save();HIST_MUTE=false;const kept=await _flush();HIST_BASE=_snapshot();
   if(!kept&&STORE_STATE==='full'){impUndo(id,true);toast('Not imported','This browser ran out of room. Nothing was added.','bad');return;}
   closeSheet(true);draw();toast(`${plural(added.length,'session')} added`,`From ${I.src}, ${nice(added[0]).a} ${added[0].slice(0,4)} on`,'good');}
-function impUndo(id,quiet){const it=(D.imports||[]).find(x=>x.id===id);let n=0;
+function impUndo(id,quiet){const it=(D.imports||[]).find(x=>x.id===id);let n=0;if(it&&it.kind==='food')imfUndo(it);
   Object.keys(D.workouts).forEach(d=>{if(D.workouts[d]&&D.workouts[d].imp===id){delete D.workouts[d];n++;}});
   D.imports=(D.imports||[]).filter(x=>x.id!==id);clearTimeout(HIST_T);HIST_T=null;HIST_MUTE=true;save();HIST_MUTE=false;_flush();HIST_BASE=_snapshot();
-  if(!quiet){refresh();toast('Import undone',`${plural(n,'session')} removed`);}
+  if(!quiet){refresh();toast('Import undone',it&&it.kind==='food'?'What you logged yourself is still here':`${plural(n,'session')} removed`);}
   return it;}
 function impList(){const L=(D.imports||[]).slice().reverse();if(!L.length)return '';
-  return drGroup('Imports',L.map(x=>`<div class="dr-cell"><span class="dr-rt"><b>${esc(x.src)} · ${plural(x.n,'session')}</b><span>${MON[+x.from.slice(5,7)-1]} ${x.from.slice(0,4)} to ${MON[+x.to.slice(5,7)-1]} ${x.to.slice(0,4)} · added ${nice(x.at).a}</span></span>
+  return drGroup('Imports',L.map(x=>`<div class="dr-cell"><span class="dr-rt"><b>${esc(x.src)} · ${plural(x.n,x.kind==='food'?'food day':'session')}</b><span>${MON[+x.from.slice(5,7)-1]} ${x.from.slice(0,4)} to ${MON[+x.to.slice(5,7)-1]} ${x.to.slice(0,4)} · added ${nice(x.at).a}</span></span>
     <button class="btn sm hold" data-hold="impUndo('${x.id}')" aria-label="Hold to undo the ${esc(x.src)} import">Hold to undo</button></div>`).join(''));}

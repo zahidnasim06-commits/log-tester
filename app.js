@@ -1139,7 +1139,7 @@ async function _storeOpen(ok){
   return old;}
 
 /* ==== 02b-core.js ==== */
-const KEY='log-tester-v1',APP_V='T3.1 (build 55)';
+const KEY='log-tester-v1',APP_V='T3.2 (build 56)';
 /* training days come from the user's own plan (D.plan). A session stores the id of its day and the name it had. */
 /* T2.5 Plates: plan days take Olympic plate colours in order; a day can pick its own */
 const PLATE_COLS=[['red','Red','#E0384B'],['blue','Blue','#3C82E8'],['yellow','Yellow','#F2C230'],['green','Green','#2FB457'],['white','White','#F4F4F2']];
@@ -3377,7 +3377,7 @@ function drBody(k){const p=P();
       <label class="btn big block" style="margin-top:10px;cursor:pointer">${ic('upload')} Restore my data<input type="file" accept=".json,application/json,text/plain" class="sr-only" onchange="restorePick(this)"></label>
       <div id="exportOut" style="display:none;margin-top:10px"></div><div id="restoreOut" style="display:none;margin-top:10px"></div></div>`,
       `Everything is saved on this device only. ${backupLine()} The home screen app and Safari keep separate data, so this file is how you move between them.`)+
-    drGroup('',drLink('Bring in your history','From Strong, Hevy or a spreadsheet',"openImport()")+drLink('Restore last change','Undo any of your last 20 edits or deletes',"openChanges()")+drLink('Export to spreadsheet','CSV files for sets, workouts and days',"openExport()"))+impList();
+    drGroup('',drLink('Bring in your history','From MacroFactor, Strong, Hevy or a spreadsheet',"openImport()")+drLink('Restore last change','Undo any of your last 20 edits or deletes',"openChanges()")+drLink('Export to spreadsheet','CSV files for sets, workouts and days',"openExport()"))+impList();
   if(k==='about'){
     return drGroup('',drCell('Version',`<span class="num">${APP_V}</span>`)+drCell('Training days saved',`${trainedDays().length} on this device`))+
     drGroup('',drLink('How to use Log.','Replay the short tour',"drClose();tourStart()")+drLink('Send feedback','Copies a short note to paste into a message',"sendFeedback()",'copy'))+
@@ -5958,16 +5958,18 @@ function impParse(txt,fname){const rows=impCSV(txt);if(rows.length<2)return {err
   return {src,fname,days,ds,names,sets,skipped,bad,clash,unit:C.unit,unitPick:C.unit||(isLb()?'lb':'kg'),known};}
 function openImport(){IMP=null;const r=()=>sheetImport();if(SH)swapSheet(r,{noFocus:true});else openSheet(r,{noFocus:true});}
 function sheetImport(){if(IMP&&IMP.ds)return sheetImportCheck();
-  return {title:'Bring in your history',noFocus:true,body:`<p class="muted" style="margin-top:0">Moving from another app? Bring your sets, reps and weights with you. Your history, PRs and charts fill in straight away. Nothing leaves your phone.</p>
+  return {title:'Bring in your history',noFocus:true,body:`<p class="muted" style="margin-top:0">Moving from another app? Bring your lifting or food history with you and your charts fill in straight away. Nothing leaves your phone.</p>
     <ul class="imp-how"><li><b>Strong</b><span>Settings, Export Data, CSV. Save it to Files.</span></li>
     <li><b>Hevy</b><span>Profile, Settings, Export &amp; Import Data, Export Workouts.</span></li>
+    <li><b>MacroFactor</b><span>Food, weigh-ins and targets. Export your data as a spreadsheet and pick the .xlsx file.</span></li>
     <li><b>Spreadsheet</b><span>One row per set: date, exercise, weight, reps. <button class="lnk" onclick="impTemplate()">Get the template</button></span></li></ul>
-    <label class="btn pri big block" style="margin-top:18px;cursor:pointer">${ic('upload')} Choose the file<input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr-only" onchange="impPick(this)"></label>
+    <label class="btn pri big block" style="margin-top:18px;cursor:pointer">${ic('upload')} Choose the file<input type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr-only" onchange="impPick(this)"></label>
     <div id="impOut" style="display:none;margin-top:10px"></div>
     <p class="muted small" style="margin-top:12px">Only days with nothing logged here get filled. You can undo the whole import in one tap.</p>`};}
 function impMsg(msg){const el=document.getElementById('impOut');if(!el){toast('Not imported',msg,'bad');return;}el.style.display='block';el.innerHTML=`<div class="hint" role="alert" style="text-align:left;padding:4px;color:var(--red)">${esc(msg)}</div>`;}
 function impPick(inp){const f=inp&&inp.files&&inp.files[0];if(inp)inp.value='';if(!f)return;
   if(f.size>8e6){impMsg('That file is too big to read here.');return;}
+  if(/\.xlsx$/i.test(f.name)||/spreadsheetml/.test(f.type)){imfPick(f);return;}
   const r=new FileReader();r.onload=()=>{let o;try{o=impParse(r.result,f.name);}catch(e){o={err:"Couldn't read that file."};}
     if(o.err){impMsg(o.err);return;}IMP=o;swapSheet(sheetImport,{noFocus:true});};
   r.onerror=()=>impMsg("Couldn't read that file.");r.readAsText(f);}
@@ -6008,14 +6010,75 @@ async function impGo(){const I=IMP;if(!I)return;const id='imp'+Date.now().toStri
   IMP=null;clearTimeout(HIST_T);HIST_T=null;HIST_MUTE=true;save();HIST_MUTE=false;const kept=await _flush();HIST_BASE=_snapshot();
   if(!kept&&STORE_STATE==='full'){impUndo(id,true);toast('Not imported','This browser ran out of room. Nothing was added.','bad');return;}
   closeSheet(true);draw();toast(`${plural(added.length,'session')} added`,`From ${I.src}, ${nice(added[0]).a} ${added[0].slice(0,4)} on`,'good');}
-function impUndo(id,quiet){const it=(D.imports||[]).find(x=>x.id===id);let n=0;
+function impUndo(id,quiet){const it=(D.imports||[]).find(x=>x.id===id);let n=0;if(it&&it.kind==='food')imfUndo(it);
   Object.keys(D.workouts).forEach(d=>{if(D.workouts[d]&&D.workouts[d].imp===id){delete D.workouts[d];n++;}});
   D.imports=(D.imports||[]).filter(x=>x.id!==id);clearTimeout(HIST_T);HIST_T=null;HIST_MUTE=true;save();HIST_MUTE=false;_flush();HIST_BASE=_snapshot();
-  if(!quiet){refresh();toast('Import undone',`${plural(n,'session')} removed`);}
+  if(!quiet){refresh();toast('Import undone',it&&it.kind==='food'?'What you logged yourself is still here':`${plural(n,'session')} removed`);}
   return it;}
 function impList(){const L=(D.imports||[]).slice().reverse();if(!L.length)return '';
-  return drGroup('Imports',L.map(x=>`<div class="dr-cell"><span class="dr-rt"><b>${esc(x.src)} · ${plural(x.n,'session')}</b><span>${MON[+x.from.slice(5,7)-1]} ${x.from.slice(0,4)} to ${MON[+x.to.slice(5,7)-1]} ${x.to.slice(0,4)} · added ${nice(x.at).a}</span></span>
+  return drGroup('Imports',L.map(x=>`<div class="dr-cell"><span class="dr-rt"><b>${esc(x.src)} · ${plural(x.n,x.kind==='food'?'food day':'session')}</b><span>${MON[+x.from.slice(5,7)-1]} ${x.from.slice(0,4)} to ${MON[+x.to.slice(5,7)-1]} ${x.to.slice(0,4)} · added ${nice(x.at).a}</span></span>
     <button class="btn sm hold" data-hold="impUndo('${x.id}')" aria-label="Hold to undo the ${esc(x.src)} import">Hold to undo</button></div>`).join(''));}
+
+/* ==== 36b-import-food.js ==== */
+/* =====================================================================
+   Bring in food history from a MacroFactor export (.xlsx): daily totals, weigh-ins, targets and saved foods.
+   Read on the phone, nothing is sent anywhere. Like the lifting import it only fills what is empty here and can be undone.
+   The name, email and birthday in that file are never read.
+   ===================================================================== */
+let IMF=null;
+/* an .xlsx is a zip of XML files: read the list at the end, then unpack only what is asked for */
+async function xlOpen(buf){const v=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  const F={};let p=v.getUint32(e+16,true);for(let n=v.getUint16(e+10,true);n>0&&v.getUint32(p,true)===0x02014b50;n--){const nl=v.getUint16(p+28,true);F[td.decode(u8.subarray(p+46,p+46+nl))]={m:v.getUint16(p+10,true),c:v.getUint32(p+20,true),s:v.getUint32(p+24,true),at:v.getUint32(p+42,true)};p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);}
+  const get=async name=>{const f=F[name];if(!f)return null;if(f.s>6e7)throw new Error('size');const s=f.at+30+v.getUint16(f.at+26,true)+v.getUint16(f.at+28,true),raw=u8.subarray(s,s+f.c);if(f.m===0)return td.decode(raw);if(f.m!==8)throw new Error('method');
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();};
+  const xml=async n=>{const t=await get(n);return t?new DOMParser().parseFromString(t,'text/xml'):null;},els=(d,t)=>d?[...d.getElementsByTagNameNS('*',t)]:[];
+  const wb=await xml('xl/workbook.xml');if(!wb)throw new Error('workbook');const rel={};els(await xml('xl/_rels/workbook.xml.rels'),'Relationship').forEach(r=>{rel[r.getAttribute('Id')]=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/');});
+  const ss=els(await xml('xl/sharedStrings.xml'),'si').map(s=>els(s,'t').map(t=>t.textContent).join('')),S={};els(wb,'sheet').forEach(s=>{S[s.getAttribute('name')]=rel[s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')];});
+  const colN=r=>[...String(r).replace(/\d/g,'')].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1;
+  return {names:Object.keys(S),rows:async name=>{const d=S[name]&&await xml(S[name]);return els(d,'row').map(r=>{const o=[];els(r,'c').forEach((c,i)=>{const t=c.getAttribute('t'),x=els(c,t==='inlineStr'?'t':'v')[0],y=x?x.textContent:'';o[c.getAttribute('r')?colN(c.getAttribute('r')):i]=t==='s'?(ss[+y]||''):y;});return Array.from(o,z=>z==null?'':z);});}};}
+/* dates are either a day count (Excel) or text */
+function xlDate(x){x=String(x||'').trim();if(/^\d{5}(\.\d+)?$/.test(x)){const d=new Date(Math.round((Math.floor(+x)-25569)*864e5)).toISOString().slice(0,10);return d<=todayStr()&&d>'1990'?d:null;}
+  const m=x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m&&+m[1]<=12&&+m[2]<=12){const d=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return d<=todayStr()?d:null;}const i=impDate(x);return i&&i.d;}
+function imfCols(H,o){const h=H.map(x=>String(x).trim().toLowerCase()),r={};Object.keys(o).forEach(k=>{r[k]=h.findIndex(x=>o[k].test(x));});return r;}
+const IMF_C={d:/^(program update )?date/,k:/^calories/,p:/^protein/,c:/^carb/,f:/^fat \(/};
+async function imfRead(buf,fname){const x=await xlOpen(buf),sheet=async re=>{const n=x.names.find(s=>re.test(s));return n?await x.rows(n):[];},num=v=>{const n=impNum(v);return n>0?n:0;};
+  const o={fname,food:{},w:{},foods:[],meals:[],tg:null,on:{food:true,w:true,tg:false,foods:true}};
+  const F=await sheet(/^calories/i);if(F.length>1){const C=imfCols(F[0],IMF_C),kj=/kj/i.test(F[0][C.k]||'');if(C.d>-1&&C.k>-1)F.slice(1).forEach(r=>{const d=xlDate(r[C.d]),v=[num(r[C.k])/(kj?4.184:1),num(r[C.p]),num(r[C.c]),num(r[C.f])];if(d&&(v[0]||v[1])&&v[0]<20000)o.food[d]=v.map(r1);});}
+  const W=await sheet(/^scale weight/i);if(W.length>1){const C=imfCols(W[0],{d:/^date/,w:/^weight/}),lb=/lb/i.test(W[0][C.w]||'');if(C.d>-1&&C.w>-1)W.slice(1).forEach(r=>{const d=xlDate(r[C.d]),k=num(r[C.w])*(lb?.45359237:1);if(d&&k>=25&&k<=400)o.w[d]=Math.round(k*100)/100;});}
+  const T=await sheet(/^nutrition program/i);if(T.length>1){const C=imfCols(T[0],IMF_C),l=T.slice(1).map(r=>[xlDate(r[C.d]),num(r[C.k]),num(r[C.p]),num(r[C.c]),num(r[C.f])]).filter(r=>r[0]&&r[1]);const last=l.map(r=>r[0]).sort().pop(),z=l.filter(r=>r[0]===last);if(z.length){const a=i=>Math.round(z.reduce((s,r)=>s+r[i],0)/z.length);o.tg={at:last,cal:a(1),protein:a(2),carb:a(3),fat:a(4)};}}
+  const nm=r=>String(r||'').trim().slice(0,40),R=await sheet(/^recipes/i);if(R.length>1){const C=imfCols(R[0],Object.assign({n:/^recipe name/,q:/^serving qty/},IMF_C));R.slice(1).forEach(r=>{const n=nm(r[C.n]),q=num(r[C.q])||1;if(n&&num(r[C.k]))o.meals.push({name:n,v:[C.k,C.p,C.c,C.f].map(i=>r1(num(r[i])/q))});});}
+  const Q=await sheet(/^custom foods/i);if(Q.length>1){const C=imfCols(Q[0],Object.assign({n:/^food name/},IMF_C));Q.slice(1).forEach(r=>{const n=nm(r[C.n]);if(n&&num(r[C.k])&&!o.meals.some(m=>fdNorm(m.name)===fdNorm(n)))o.foods.push({n,v:[C.k,C.p,C.c,C.f].map(i=>r1(num(r[i])))});});}
+  o.fd=Object.keys(o.food).sort();o.wd=Object.keys(o.w).sort();if(!o.fd.length&&!o.wd.length)return {err:"No food days or weigh-ins found. In MacroFactor, export your data as a spreadsheet and pick that file."};
+  o.on.tg=!!o.tg&&!(+(D.macroGoals||{}).cal>0);imfNew(o);return o;}
+function imfHas(d){const n=(D.nutrition||{})[d];return !!(n&&(MEAL_KEYS.some(k=>+n[k]>0)||(n.meals||[]).length));}
+function imfNew(o){o.addF=o.fd.filter(d=>!imfHas(d));o.addW=o.wd.filter(d=>D.weight[d]===undefined||D.weight[d]===null);const mn=new Set((D.meals||[]).map(m=>fdNorm(m.name))),fn=new Set(Object.values(D.foods||{}).map(f=>fdNorm(f&&f.n)));o.addM=o.meals.filter(m=>!mn.has(fdNorm(m.name)));o.addS=o.foods.filter(f=>!fn.has(fdNorm(f.n)));}
+async function imfPick(f){impMsg('');const el=document.getElementById('impOut');if(el)el.innerHTML='<div class="hint" role="status" style="text-align:left;padding:4px">Reading your file</div>';
+  if(typeof DecompressionStream==='undefined'){impMsg('Reading this file needs iOS 16.4 or newer. Update your phone, then try again.');return;}
+  let o;try{o=await imfRead(await f.arrayBuffer(),f.name);}catch(e){o={err:"Couldn't read that file. Pick the .xlsx that MacroFactor made."};}
+  if(!SH||!document.getElementById('impOut'))return;if(o.err){impMsg(o.err);return;}IMF=o;swapSheet(sheetImportFood,{noFocus:true});}
+function imfCount(){const I=IMF;return (I.on.food?I.addF.length:0)+(I.on.w?I.addW.length:0)+(I.on.foods?I.addM.length+I.addS.length:0)+(I.on.tg&&I.tg?1:0);}
+function sheetImportFood(){const I=IMF;if(!I)return null;const span=l=>l.length?`${MON[+l[0].slice(5,7)-1]} ${l[0].slice(0,4)} to ${MON[+l[l.length-1].slice(5,7)-1]} ${l[l.length-1].slice(0,4)}`:'',keep=(all,add,w)=>all.length-add.length?`. ${plural(all.length-add.length,'day')} already ${all.length-add.length===1?'has':'have'} ${w} here and ${all.length-add.length===1?'stays':'stay'} as ${all.length-add.length===1?'it is':'they are'}`:'';
+  const row=(k,t,s,n)=>`<div class="li"><span class="lt"><b>${t}</b><span>${s}</span></span>${n?tglBtn(I.on[k],`IMF.on.${k}=!IMF.on.${k};renderSheet()`,t):''}</div>`,sv=I.addM.length+I.addS.length,g=D.macroGoals||{},bk=bkpGet().last===todayStr();
+  return {title:'From MacroFactor',noFocus:true,back:'IMF=null;openImport()',body:`<div class="list">${I.fd.length?row('food',plural(I.addF.length,'food day'),span(I.fd)+keep(I.fd,I.addF,'food'),I.addF.length):''}
+    ${I.wd.length?row('w',plural(I.addW.length,'weigh-in'),`${span(I.wd)}${keep(I.wd,I.addW,'a weigh-in')}. ${P().hideWeight?'Stays hidden':'Private'}, like any other weigh-in`,I.addW.length):''}
+    ${I.tg?row('tg','Your targets',`${kc(I.tg.cal)} kcal, ${I.tg.protein} g protein, ${I.tg.carb} g carbs, ${I.tg.fat} g fat, set ${nice(I.tg.at).a} ${I.tg.at.slice(0,4)}${+g.cal>0?`. Replaces your ${kc(g.cal)} kcal here`:''}`,1):''}
+    ${sv?row('foods',`${plural(sv,'saved food')}`,esc(I.addM.map(m=>m.name).concat(I.addS.map(f=>f.n)).join(', ')).slice(0,120),sv):''}</div>
+    <p class="muted small" style="margin-top:12px">Food comes in as each day's calories and macros, because MacroFactor's file doesn't list the foods by day. You can undo this in Your data.</p>
+    ${bk?'':`<p class="imp-warn">Want a copy of what's here first? <button class="lnk" onclick="saveData()">Save my data</button></p>`}`,
+    foot:`<button class="btn" onclick="IMF=null;closeSheet()">Cancel</button><button class="btn pri" ${imfCount()?'':'disabled'} onclick="imfGo()">${ic('check')} Add it</button>`};}
+async function imfGo(){const I=IMF;if(!I)return;IMF=null;imfNew(I);const id='imp'+Date.now().toString(36),it={id,src:'MacroFactor',kind:'food',at:todayStr(),n:0,wn:0,w:{},f:[],m:[]},ds=[];
+  if(I.on.food)I.addF.forEach(d=>{const n=Object.assign({},D.nutrition[d]||{},{imp:id});MEAL_KEYS.forEach((k,i)=>{if(I.food[d][i])n[k]=I.food[d][i];});D.nutrition[d]=n;ds.push(d);it.n++;});
+  if(I.on.w)I.addW.forEach(d=>{D.weight[d]=it.w[d]=I.w[d];it.wn++;ds.push(d);});
+  if(I.on.foods){D.meals=D.meals||[];I.addM.forEach(m=>{const x={id:uid(),name:m.name,cal:Math.round(m.v[0]),protein:m.v[1],carb:m.v[2],fat:m.v[3]};D.meals.push(x);it.m.push(x.id);});I.addS.forEach(f=>{const F={id:'me:'+uid(),n:f.n,u:'x',pn:'serving',per:f.v,s:'me',ok:1,use:1,cnt:0};fdKeep(F);it.f.push(F.id);});}
+  if(I.on.tg&&I.tg){it.tg=JSON.parse(JSON.stringify(D.macroGoals||{}));D.macroGoals=Object.assign({},D.macroGoals||{},{cal:I.tg.cal,protein:I.tg.protein||null,carb:I.tg.carb||null,fat:I.tg.fat||null});it.set=I.tg.cal;D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});}
+  ds.sort();it.from=ds[0]||todayStr();it.to=ds[ds.length-1]||todayStr();if(!Array.isArray(D.imports))D.imports=[];D.imports.push(it);if(ds[0]&&(!D.since||ds[0]<D.since)){it.since=D.since||null;D.since=ds[0];}
+  clearTimeout(HIST_T);HIST_T=null;HIST_MUTE=true;save();HIST_MUTE=false;const kept=await _flush();HIST_BASE=_snapshot();
+  if(!kept&&STORE_STATE==='full'){impUndo(id,true);toast('Not imported','This browser ran out of room. Nothing was added.','bad');return;}
+  closeSheet(true);draw();toast('MacroFactor added',[it.n?plural(it.n,'food day'):'',it.wn?plural(it.wn,'weigh-in'):''].filter(Boolean).join(' and ')||'Done','good');}
+/* takes back exactly what came in; anything logged or changed since stays */
+function imfUndo(it){Object.keys(D.nutrition).forEach(d=>{const n=D.nutrition[d];if(!n||n.imp!==it.id)return;const l=n.meals||[];delete n.imp;MEAL_KEYS.forEach(k=>{delete n[k];const s=r1(l.reduce((a,e)=>a+(+e[k]||0),0));if(s)n[k]=s;});fdClean(d);});
+  Object.keys(it.w||{}).forEach(d=>{if(D.weight[d]===it.w[d])delete D.weight[d];});(it.f||[]).forEach(id=>{const f=(D.foods||{})[id];if(f&&!f.cnt)delete D.foods[id];});if((it.m||[]).length)D.meals=(D.meals||[]).filter(m=>!it.m.includes(m.id));
+  if(it.tg&&(D.macroGoals||{}).cal===it.set)D.macroGoals=it.tg;if('since' in it&&D.since===it.from&&it.since)D.since=it.since;}
 
 /* ==== 37-challenge.js ==== */
 /* =====================================================================
@@ -9422,7 +9485,7 @@ function fdBody(){const n=(D.nutrition||{})[cur]||{},l=fdList(cur),g=D.macroGoal
     <button class="fd-eat" onclick="eatOpen()"><span class="lt"><b>What can I eat?</b><span>${eat}</span></span>${ic('right','chev')}</button>
     ${QF_ON?`<div class="fd-act">${fdActs()}</div>`:''}
     ${MEALT.map(m=>sec(m[0],m[1])).join('')}${sec('','Added earlier')}
-    ${rest[0]>5||rest[1]>1?`<div class="fd-e still"><span class="lt"><b>Typed as a total</b><span>${gr(rest[1])} g protein</span></span><em>${kc(rest[0])}</em></div>`:''}
+    ${rest[0]>5||rest[1]>1?`<div class="fd-e still"><span class="lt"><b>${n.imp?'Brought in from MacroFactor':'Typed as a total'}</b><span>${gr(rest[1])} g protein</span></span><em>${kc(rest[0])}</em></div>`:''}
     <button class="lnk fd-r" onclick="swapSheet(sheetRough,{noFocus:true})">Just type the day's totals</button>`;}
 function sheetFood(){return {title:'Food',noFocus:true,cls:'fd',body:fdBody(),foot:fdActs()};}
 /* the same thing as a page of its own, with a day to step through */

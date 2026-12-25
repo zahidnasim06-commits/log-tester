@@ -2,7 +2,7 @@
    The page is network first: online you always get the newest version. Its code and styles carry the build in their address, so a page
    only ever runs with the files it was built with. A new version is kept only once every file has arrived; until then the old one stays.
    Your logged data lives in the browser's storage and is never touched or cached by this file. */
-const BUILD = 'fdfa8776d9';
+const BUILD = 'df332bd36d';
 const CACHE = 'log-shell-' + BUILD;
 const CORE = ['./index.html', './app.js?v=' + BUILD, './app.css?v=' + BUILD];
 const EXTRA = ['./icon.png', './img/b/dumbbell.webp', './fonts/saira-normal.woff2', './fonts/saira-italic.woff2'];

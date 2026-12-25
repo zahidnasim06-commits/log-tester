@@ -20,7 +20,7 @@ function fdBody(){const n=(D.nutrition||{})[cur]||{},l=fdList(cur),g=D.macroGoal
     <button class="fd-eat" onclick="eatOpen()"><span class="lt"><b>What can I eat?</b><span>${eat}</span></span>${ic('right','chev')}</button>
     ${QF_ON?`<div class="fd-act">${fdActs()}</div>`:''}
     ${MEALT.map(m=>sec(m[0],m[1])).join('')}${sec('','Added earlier')}
-    ${rest[0]>5||rest[1]>1?`<div class="fd-e still"><span class="lt"><b>Typed as a total</b><span>${gr(rest[1])} g protein</span></span><em>${kc(rest[0])}</em></div>`:''}
+    ${rest[0]>5||rest[1]>1?`<div class="fd-e still"><span class="lt"><b>${n.imp?'Brought in from MacroFactor':'Typed as a total'}</b><span>${gr(rest[1])} g protein</span></span><em>${kc(rest[0])}</em></div>`:''}
     <button class="lnk fd-r" onclick="swapSheet(sheetRough,{noFocus:true})">Just type the day's totals</button>`;}
 function sheetFood(){return {title:'Food',noFocus:true,cls:'fd',body:fdBody(),foot:fdActs()};}
 /* the same thing as a page of its own, with a day to step through */

@@ -1,4 +1,4 @@
-const KEY='log-tester-v1',APP_V='T3.1 (build 55)';
+const KEY='log-tester-v1',APP_V='T3.2 (build 56)';
 /* training days come from the user's own plan (D.plan). A session stores the id of its day and the name it had. */
 /* T2.5 Plates: plan days take Olympic plate colours in order; a day can pick its own */
 const PLATE_COLS=[['red','Red','#E0384B'],['blue','Blue','#3C82E8'],['yellow','Yellow','#F2C230'],['green','Green','#2FB457'],['white','White','#F4F4F2']];
