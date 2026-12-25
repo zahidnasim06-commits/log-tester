@@ -30,7 +30,7 @@ const TOUR=[
   {tab:'today',hi:null,t:'Streaks and privacy',p:'Three things worth knowing.',
    rows:[['flame','Streaks are forgiving','A streak only breaks after a full extra day with nothing logged. Days you fill in later count in full.'],
      ['scale','Body weight stays hidden','Off Today unless you ask for the weight chart. Never on share cards or exports unless you tick the box.'],
-     ['x','This device only','Nothing is uploaded. Clearing the browser\'s site data deletes it. Save my data in Settings makes a backup file.']]}
+     ['x','This device only','Your log is never uploaded. Scanning a new food sends only its barcode number, to look it up. Clearing the browser\'s site data deletes it. Save my data in Settings makes a backup file.']]}
 ];
 let TS=null;
 function tourSeen(){try{return localStorage.getItem(KEY+':tour')==='1';}catch(e){return false;}}

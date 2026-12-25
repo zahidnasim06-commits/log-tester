@@ -42,30 +42,6 @@ function sheetSleep(){
 }
 
 /* ---------- food, steps, study, reading ---------- */
-function sheetFood(){const n=D.nutrition[cur]||{},auto=((D.health||{}).nutrition||{})[cur],g=D.macroGoals||{},meals=D.meals||[],eaten=n.meals||[];
-  const f=(k,l,max,step,unit,c,ai)=>numSlide('nu-'+k,l+(g[k]?` <span class="muted">· goal ${g[k]}</span>`:''),n[k],0,Math.max(max,(g[k]||0)*1.5),step,`sNutri('${k}',$v)`,unit,c,auto?Math.round(auto[ai]):'—');
-  return {title:'Food',noFocus:true,body:`
-    <div class="lab" style="display:flex;justify-content:space-between;align-items:center"><span>Your meals · one tap to add</span><button class="lnk" style="min-height:44px" onclick="openMeal()">${ic('plus')} New</button></div>
-    ${meals.length?`<div class="meals">${meals.map(m=>`<div class="meal"><button class="m-add" onclick="eatMeal('${m.id}')" aria-label="Add ${esc(m.name)}">${ic('bowl')}<span><b>${esc(m.name)}</b><em>${[m.cal?m.cal+' kcal':'',m.protein?m.protein+' g protein':''].filter(Boolean).join(' · ')||'no numbers yet'}</em></span>${ic('plus')}</button>
-        <button class="iconbtn" style="width:44px;height:auto;border-radius:0 16px 16px 0" onclick="openMeal('${m.id}')" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button></div>`).join('')}</div>`
-      :`<p class="muted small" style="margin:2px 2px 12px">Save the meals you eat most (say "chicken rice bowl, 650 kcal, 55 g protein") and log them with one tap.</p>`}
-    ${eaten.length?`<div class="lab" style="margin-top:12px">Added ${cur===todayStr()?'today':'this day'}</div><div class="chiprow" style="margin:6px 0 4px">${eaten.map((m,i)=>`<button class="chip" onclick="uneatMeal(${i})" aria-label="Remove ${esc(m.n)}">${esc(m.n)} ${ic('x')}</button>`).join('')}</div>`:''}
-    <div class="orline">totals for the day</div>
-    ${f('protein','Protein',300,5,'g','var(--pink)',1)}${f('cal','Calories',5000,25,'kcal','var(--papaya)',0)}${f('carb','Carbs',600,5,'g','var(--blue)',2)}${f('fat','Fat',200,1,'g','var(--yellow)',3)}`,foot:DONE_FOOT};}
-/* meal presets */
-const MEAL_KEYS=['cal','protein','carb','fat'];
-function eatMeal(id){const m=(D.meals||[]).find(x=>x.id===id);if(!m)return;const n=D.nutrition[cur]=D.nutrition[cur]||{};
-  MEAL_KEYS.forEach(k=>{if(+m[k])n[k]=Math.round(((+n[k]||0)+ +m[k])*10)/10;});(n.meals=n.meals||[]).push({n:m.name,cal:+m.cal||0,protein:+m.protein||0,carb:+m.carb||0,fat:+m.fat||0});save();refresh();toast(`${m.name} added`,[m.cal?m.cal+' kcal':'',m.protein?m.protein+' g protein':''].filter(Boolean).join(' · '));}
-function uneatMeal(i){const n=D.nutrition[cur];if(!n||!n.meals||!n.meals[i])return;const m=n.meals.splice(i,1)[0];MEAL_KEYS.forEach(k=>{if(+m[k])n[k]=Math.max(0,Math.round(((+n[k]||0)- +m[k])*10)/10);});save();refresh();}
-let MEAL=null;
-function openMeal(id){const m=id?(D.meals||[]).find(x=>x.id===id):null;MEAL=m?Object.assign({},m):{id:null,name:'',cal:null,protein:null,carb:null,fat:null};swapSheet(sheetMeal,{noFocus:true});}
-function sheetMeal(){const m=MEAL;return {title:m.id?'Edit meal':'New meal',back:'swapSheet(foodSheet())',noFocus:true,body:`
-  <div class="field" style="margin-bottom:14px"><label for="ml-n">Name</label><input id="ml-n" class="inp" value="${esc(m.name)}" maxlength="40" placeholder="e.g. Chicken rice bowl" oninput="MEAL.name=this.value"></div>
-  ${numSlide('ml-cal','Calories',m.cal,0,2000,10,"MEAL.cal=+$v",'kcal','var(--papaya)')}${numSlide('ml-protein','Protein',m.protein,0,150,1,"MEAL.protein=+$v",'g','var(--pink)')}${numSlide('ml-carb','Carbs',m.carb,0,250,1,"MEAL.carb=+$v",'g','var(--blue)')}${numSlide('ml-fat','Fat',m.fat,0,100,1,"MEAL.fat=+$v",'g','var(--yellow)')}
-  ${m.id?`<button class="btn ghost block hold" style="color:#FF9AA8" data-hold="delMeal('${m.id}')" aria-label="Hold to delete meal">${ic('trash')} Hold to delete meal</button>`:''}`,foot:`<button class="btn pri" onclick="saveMeal()">Save meal</button>`};}
-function saveMeal(){const m=MEAL;if(!m)return;m.name=String(m.name||'').trim();if(!m.name){toast('Give it a name','','bad');return;}D.meals=D.meals||[];
-  if(m.id){const i=D.meals.findIndex(x=>x.id===m.id);if(i>-1)D.meals[i]=m;}else{m.id=uid();D.meals.push(m);}save();swapSheet(foodSheet(),{noFocus:true});refresh();}
-function delMeal(id){snapUndo('Meal');D.meals=(D.meals||[]).filter(x=>x.id!==id);save();swapSheet(foodSheet(),{noFocus:true});refresh();}
 function sheetSteps(){const s=D.steps[cur],auto=((D.health||{}).stepsDaily||{})[cur],g=(D.macroGoals||{}).steps;
   return {title:'Steps',noFocus:true,body:`${numSlide('st-in','Steps today'+(g?` <span class="muted">· goal ${g.toLocaleString('en-GB')}</span>`:''),s,0,25000,100,'sSteps($v)','steps','var(--blue)',auto!=null?auto:'—')}
     <div class="chiprow" style="margin-top:4px">${[5000,8000,10000,12000,15000].map(v=>`<button class="chip${s===v?' on':''}" onclick="sSteps(${v})">${v.toLocaleString('en-GB')}</button>`).join('')}</div>`,foot:DONE_FOOT};}

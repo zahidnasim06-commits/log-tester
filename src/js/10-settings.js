@@ -65,7 +65,7 @@ function drBody(k){const p=P();
   if(k==='about'){
     return drGroup('',drCell('Version',`<span class="num">${APP_V}</span>`)+drCell('Training days saved',`${trainedDays().length} on this device`))+
     drGroup('',drLink('How to use Log.','Replay the short tour',"drClose();tourStart()")+drLink('Send feedback','Copies a short note to paste into a message',"sendFeedback()",'copy'))+
-    drGroup('Credits',`<p class="dr-pad dr-credit">Body diagram: react-native-body-highlighter (MIT)</p>`);}
+    drGroup('Credits',`<p class="dr-pad dr-credit">Body diagram: react-native-body-highlighter (MIT). Barcode reader: zxing-wasm (MIT).</p><p class="dr-pad dr-credit">Scanned foods: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, available under the Open Database Licence.</p><p class="dr-pad dr-credit">Plain foods: McCance and Widdowson's Composition of Foods 2021, Public Health England. Contains public sector information licensed under the Open Government Licence v3.0.</p><p class="dr-pad dr-credit">Restaurant numbers come from each chain's published UK figures or a copy of them. Log. isn't linked to any of them.</p>`);}
   return '';}
 function drHTML(){const g=DR.page?DR_GROUPS.find(x=>x.k===DR.page):null;
   return `<div class="dr-wrap" style="--w:${DR.w}"><div class="dr-dim" onclick="drClose()"></div>

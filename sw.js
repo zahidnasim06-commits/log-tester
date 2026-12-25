@@ -2,7 +2,7 @@
    The page is network first: online you always get the newest version. Its code and styles carry the build in their address, so a page
    only ever runs with the files it was built with. A new version is kept only once every file has arrived; until then the old one stays.
    Your logged data lives in the browser's storage and is never touched or cached by this file. */
-const BUILD = 'd31a6b6e8e';
+const BUILD = 'c86cf163f9';
 const CACHE = 'log-shell-' + BUILD;
 const CORE = ['./index.html', './app.js?v=' + BUILD, './app.css?v=' + BUILD];
 const EXTRA = ['./icon.png', './img/b/dumbbell.webp', './fonts/saira-normal.woff2', './fonts/saira-italic.woff2'];
@@ -35,6 +35,11 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req, { cache: 'no-store' }).then(res => res && res.ok ? res : caches.match('./index.html').then(m => m || res))
       .catch(() => caches.match('./index.html')));
+    return;
+  }
+  /* the barcode reader is big and rarely changes: kept apart so updates don't fetch it again */
+  if (url.pathname.includes('/vendor/')) {
+    e.respondWith(caches.open('log-vendor-1').then(async c => { const m = await c.match(req); if (m) return m; const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }));
     return;
   }
   /* code, styles, pictures and fonts never change at one address: kept copy first */

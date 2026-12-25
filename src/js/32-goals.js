@@ -66,7 +66,7 @@ function obPaint(){const root=document.getElementById('tourRoot');if(!root||!OB)
     ${obPick(OB.phase==='bulk','var(--papaya)','up','Bulking','Gaining weight',"OB.phase='bulk';OB.rate=null;obPaint()")}
     ${obPick(OB.phase==='maintain','var(--green)','target','Maintaining','Staying about the same',"OB.phase='maintain';OB.rate=null;obPaint()")}</div>${first&&(OB.phase==='cut'||OB.phase==='bulk')?obRate():''}`;
   else if(k==='safe'){const app=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone,ios=/iPhone|iPad/.test(navigator.userAgent||''),and=/Android/.test(navigator.userAgent||''),row=(i,t,s)=>`<div class="trow"><span class="qi">${ic(i)}</span><span><b>${t}</b><em>${s}</em></span></div>`;
-    body=`<h2>${app?'Your data is yours':'Keep it on your phone'}</h2><p class="tlead">No account, nothing uploaded.</p><div class="trows" style="margin-top:8px">
+    body=`<h2>${app?'Your data is yours':'Keep it on your phone'}</h2><p class="tlead">No account. Your log never leaves this phone.</p><div class="trows" style="margin-top:8px">
       ${app?'':(and?'':row('share','Add it to your home screen','iPhone: open it in Safari, tap Share, then Add to Home Screen.'))+(ios?'':row('grid','Add it to your home screen','Android: tap the ⋮ menu in Chrome, then Add to Home screen.'))}
       ${app?'':row('info','Then always open it from there','The icon and the browser keep separate data, so do this before you log anything.')}
       ${row('eyeoff','Body weight stays hidden','Off Today, share cards and exports unless you turn it on.')}
@@ -114,7 +114,7 @@ function openMacroAsk(){const ks=Object.keys(D.weight).sort(),g=D.goals||{},b=D.
   const e=macroEstimate({w:ks.length?D.weight[ks[ks.length-1]]:null,h:b.h,age:b.age,sex:b.sex,phase:g.mode==='maintenance'?'maintain':g.mode,rate:g.rate,gw:g.target});
   MA={cal:e?String(e.cal):'',protein:e?String(e.protein):'',est:e};openSheet(sheetMacroAsk,{noFocus:true});}
 function maDone(doSave){if(doSave&&MA){const c=obNum(MA.cal,800,7000),p=obNum(MA.protein,20,400);D.macroGoals=Object.assign({},D.macroGoals||{});if(c)D.macroGoals.cal=Math.round(c);if(p)D.macroGoals.protein=Math.round(p);}
-  D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});MA=null;save();swapSheet(sheetFood,{noFocus:true});}
+  D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});MA=null;save();swapSheet(foodSheet(),{noFocus:true});}
 function sheetMacroAsk(){if(!MA)return null;return {title:'Set daily food targets?',noFocus:true,body:`<p class="muted" style="margin-top:0">Optional. With a target, the food tile shows how far through the day you are.</p>
   <div class="obgrid"><div class="field"><label for="ma-cal">Calories</label><div class="obin"><input id="ma-cal" class="inp num" type="text" inputmode="numeric" maxlength="5" value="${esc(MA.cal)}" oninput="MA.cal=this.value"><span>kcal</span></div></div>
     <div class="field"><label for="ma-pro">Protein</label><div class="obin"><input id="ma-pro" class="inp num" type="text" inputmode="numeric" maxlength="4" value="${esc(MA.protein)}" oninput="MA.protein=this.value"><span>g</span></div></div></div>

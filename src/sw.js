@@ -37,6 +37,11 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('./index.html')));
     return;
   }
+  /* the barcode reader is big and rarely changes: kept apart so updates don't fetch it again */
+  if (url.pathname.includes('/vendor/')) {
+    e.respondWith(caches.open('log-vendor-1').then(async c => { const m = await c.match(req); if (m) return m; const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }));
+    return;
+  }
   /* code, styles, pictures and fonts never change at one address: kept copy first */
   if (/\/app\.(js|css)$|\/icon\.png$|\/img\/b\/[^/]+\.webp$|\/fonts\/[^/]+\.woff2$/.test(url.pathname))
     e.respondWith(caches.match(req).then(m => m || fetch(req)));

@@ -184,7 +184,7 @@ function dpWorkout(d){const w=D.workouts[d];
   return `<div class="st">Workout</div>${miss?`<div class="dpcard"><b>Skipped session</b>${w.reason?`<div class="muted small">${esc(w.reason)}</div>`:''}</div>`:''}
     <button class="addrow" style="--c:var(--papaya)" onclick="dayAddWorkout()">${ic('dumbbell')}<span><b>Add a workout for this day</b><em>${d===todayStr()?'Start a session':'Pick the session, enter the sets after the fact'}</em></span>${ic('plus')}</button>`;}
 function dpFood(d){const n=allNutrition()[d],g=D.macroGoals||{},own=D.nutrition[d]||{},meals=own.meals||[];
-  if(!n||!(n[0]||n[1]))return `<button class="addrow" style="--c:var(--pink)" onclick="openLog('food')">${ic('food')}<span><b>Add food</b><em>Calories, protein, or a saved meal</em></span>${ic('plus')}</button>`;
+  if(!n||!(n[0]||n[1]))return `<button class="addrow" style="--c:var(--pink)" onclick="openLog('food')">${ic('food')}<span><b>Add food</b><em>Search, scan or repeat a meal</em></span>${ic('plus')}</button>`;
   const cell=(v,goal,unit,c)=>`<div style="--c:${c}"><div class="big">${Math.round(v||0).toLocaleString('en-GB')} <small>${unit}${goal?' of '+goal.toLocaleString('en-GB'):''}</small></div>${goal?`<div class="gbar"><i style="width:${Math.min(100,Math.round((v||0)/goal*100))}%"></i></div>`:''}</div>`;
   return `<button class="dpcard" onclick="openLog('food')" aria-label="Food, edit"><span class="ed">${ic('edit')}</span><div class="two">${cell(n[0],g.cal,'kcal','var(--papaya)')}${cell(n[1],g.protein,'g protein','var(--pink)')}</div>
     ${n[2]||n[3]?`<div class="muted small" style="margin-top:10px">${[n[2]?Math.round(n[2])+' g carbs':'',n[3]?Math.round(n[3])+' g fat':''].filter(Boolean).join(' · ')}</div>`:''}
