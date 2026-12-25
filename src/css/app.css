@@ -2102,3 +2102,9 @@ body[data-bg=black],body[data-bg=black] .tabs{background-color:#000;}
 .ea-in{margin-top:16px;}.ea-in div{display:flex;gap:12px;min-height:44px;align-items:center;border-top:1px solid var(--line);font-size:15.5px;}.ea-in span:first-child{flex:1;}.ea-in span+span{color:var(--tx2);}.ea-in b{min-width:44px;text-align:right;}
 .ea-how{font-size:16px;line-height:1.5;margin:14px 0 10px;}
 .fd-ml{display:grid;grid-template-columns:repeat(4,auto);gap:6px;}.fd-ml .chip{padding:0 8px;justify-content:center;font-size:14.5px;}.fd-ml+.ea-r,.fd-ml+.list{margin-top:10px;}.fd-ml+.ea-r{border-top:0;}
+/* the Food tab */
+body[data-tab=food] #undoToast{bottom:calc(150px + env(safe-area-inset-bottom,0px));}
+body[data-tab=food]{--tabc:#F4F4F2;--tabsoft:rgba(224,56,75,.16);}
+body[data-tab=food] .app{padding-bottom:230px;}body[data-tab=food] #restbar{bottom:calc(150px + env(safe-area-inset-bottom,0px));}
+.fdbar{display:flex;gap:10px;max-width:560px;margin:0 auto 8px;}.tabs .fdbar button{min-height:54px;flex:1;flex-direction:row;font-size:16.5px;gap:8px;color:var(--tx);}.tabs .fdbar .btn.pri{color:var(--ink);}.tabs .fdbar .fd-sc{flex:0 0 72px;}
+.fd-day{align-items:center;gap:0;}.fd-day .lnk{min-width:84px;min-height:48px;color:var(--tx);white-space:nowrap;}.fd-day .iconbtn{border:0;background:transparent;}.fd-day .iconbtn[disabled]{opacity:.25;}

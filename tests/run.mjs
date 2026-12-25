@@ -86,7 +86,7 @@ await test('undo survives a reload',{seed:oldData(12)},async p=>{
 
 await test('every screen opens',{seed:oldData()},async p=>{
   const bad=await p.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,30)),bad=[];const t=async(n,f)=>{try{f();await w();if(!document.getElementById('v').innerHTML)bad.push(n+' empty');}catch(e){bad.push(n+': '+e.message);}};
-    for(const x of ['today','train','progress','history'])await t(x,()=>T(x));for(const [k] of PTABS)await t(k,()=>{T('progress');setPTab(k);});for(const g of DR_GROUPS)await t(g.k,()=>drOpen(1,g.k));drClose();
+    for(const x of ['today','train','food','progress','history'])await t(x,()=>T(x));for(const [k] of PTABS)await t(k,()=>{T('progress');setPTab(k);});for(const g of DR_GROUPS)await t(g.k,()=>drOpen(1,g.k));drClose();
     await t('plan',()=>openPlan());closeSheet(true);await t('gen',()=>{openPlan();genOpen();});closeSheet(true);await t('wall',()=>openPRWall());closeSheet(true);await t('add',()=>{startSession(planDays()[0].id);openAddExercise();});closeSheet(true);return bad;});ok(!bad.length,bad.join(', '));});
 
 await test('rep ranges drive the targets',{seed:oldData()},async p=>{
@@ -138,7 +138,7 @@ await test('Daily targets: calories and the three parts agree',{seed:oldData(5)}
 
 await test('food: old days keep their numbers, new entries add, change and come off',{seed:FRESH},async p=>{
   const r=await p.evaluate(()=>{const o={},pf=c=>plainFood(PLAIN_BY.get(c));D.prefs.macroAsked=true;D.macroGoals={cal:2400,protein:160,carb:260,fat:80};D.nutrition[cur]={cal:900,protein:60,carb:80,fat:30,meals:[{n:'Old bowl',cal:650,protein:55,carb:75,fat:14}]};D.meals=[{id:'m1',name:'Old bowl',cal:650,protein:55,carb:75,fat:14}];save();
-    openLog('food');o.old=/Added earlier/.test(document.querySelector('.sheet').textContent)&&/Typed as a total/.test(document.querySelector('.sheet').textContent);o.tot0=D.nutrition[cur].cal;
+    openLog('food');o.old=/Added earlier/.test(document.getElementById('v').textContent)&&/Typed as a total/.test(document.getElementById('v').textContent);o.tot0=D.nutrition[cur].cal;
     fdLog(pf('18-323'),150,'l');o.add=D.nutrition[cur].cal;fdOpenEntry(1);amSet(300);amSave();o.dbl=D.nutrition[cur].cal;fdDel(1);o.back=D.nutrition[cur].cal;fdOpenEntry(0);amSet(2);amSave();o.oldx=D.nutrition[cur].cal;
     const y=shift(cur,-1);D.nutrition[y]={cal:100,meals:[{n:'x',cal:100,protein:1,carb:1,fat:1,m:'d'}]};fdAdd('d');fdSame();o.same=fdList(cur).filter(e=>e.m==='d').length;fdAdd('l');fdType('old bowl');fdQuick(0);o.meal=fdList(cur).some(e=>e.f==='ml:m1');o.food=!!D.foods['uk:18-323'].cnt;closeSheet(true);return o;});
   ok(r.old&&r.tot0===900&&r.add===1122&&r.dbl===1344&&r.back===900&&r.oldx===1550&&r.same===1&&r.meal&&r.food,JSON.stringify(r));await p.waitForTimeout(400);await again(p);ok(await p.evaluate(()=>!!D.foods['uk:18-323']&&fdList(cur).length===3),'kept');});
@@ -170,6 +170,15 @@ await test('calories that adjust: only when there is enough to go on, and never 
     const slow=go({days:24,eat:2400,slope:0,tg:2400,mode:'cut',age:25}),teen=go({days:24,eat:2400,slope:0,tg:2400,mode:'cut',age:16}),few=go({days:9,eat:2400,slope:0,tg:2400,mode:'cut',age:25}),low=go({days:24,eat:1500,slope:0,tg:1500,mode:'cut',age:25}),bulk=go({days:24,eat:2500,slope:0,tg:2500,mode:'bulk',age:16});
     go({days:24,eat:2400,slope:0,tg:2400,mode:'cut',age:25});D.prefs.macroAsked=true;openLog('food');const t=(document.querySelector('.fd-ad')||{}).textContent||'';adviceUse(slow.to);return {slow:slow&&slow.to,teen:teen===null,few:few===null,low:low===null,bulk:bulk&&bulk.to>2500,noweight:!!t&&!/kg|lb|80/.test(t),set:D.macroGoals.cal===slow.to,gone:!document.querySelector('.fd-ad')};});
   ok(r.slow===2250&&r.teen&&r.few&&r.low&&r.bulk&&r.noweight&&r.set&&r.gone,JSON.stringify(r));});
+
+await test('Food tab: opens as a page, comes back to it, steps through days, can be hidden',{seed:FRESH},async p=>{
+  await p.locator('#tin button',{hasText:'Food'}).tap();await p.waitForTimeout(150);ok(await p.evaluate(()=>tab==='food'&&!SH&&/Set daily targets/.test(document.getElementById('v').textContent)),'page, with a gentle ask');await p.evaluate(()=>maSkip());
+  await p.locator('#fdbar .pri').tap();await p.waitForTimeout(300);await p.evaluate(()=>{fdType('banana');fdPick(0);amSet(100);amSave();});await p.waitForTimeout(300);ok(await p.evaluate(()=>!SH&&tab==='food'&&/Banana/.test(document.getElementById('v').textContent)),'back on the page with it listed');
+  const r=await p.evaluate(async()=>{const o={},w=()=>new Promise(r=>setTimeout(r,260));fdDay(-1);o.yes=/Yesterday/.test(document.querySelector('.fd-day').textContent);fdAdd('l');fdType('banana');fdQuick(0);closeSheet(true);o.on=fdList(shift(todayStr(),-1)).length===1&&fdList(todayStr()).length===1;T('today');o.reset=cur===todayStr();
+    openLog('food');o.open=tab==='food'&&!SH;fdDay(1);o.future=cur===todayStr();fdOpenEntry(0);amDel();await w();o.del=fdList(cur).length===0&&!SH;eatOpen();EA.sec='quick';renderSheet();pkOpen(0);pkAdd();await w();o.eat=!SH&&fdList(cur).length===1;
+    openDay(shift(todayStr(),-1));openLog('food');o.day=!!SH&&tab==='history'&&cur===shift(todayStr(),-1);closeSheet(true);T('today');openQuickFill();qfGo(1);fdAdd('b');closeAdd();o.qf=!!SH&&SH.render===sheetQF;closeSheet(true);
+    T('food');setPref('foodTab',false);T('today');o.gone=document.querySelectorAll('#tin button').length===4;openLog('food');o.sheet=!!SH;closeSheet(true);T('food');o.no=tab==='today';setPref('foodTab',true);o.five=document.querySelectorAll('#tin button').length===5;
+    tourStart();for(let i=0;i<TOUR.length;i++)tourGo(1);o.tour=true;tourEnd();return o;});ok(Object.values(r).every(x=>x===true),JSON.stringify(r));});
 
 await test('works with no signal',{seed:oldData(10),sw:true},async p=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:15000});up=false;await again(p);ok(await sess(p)===10,'opened offline');up=true;});

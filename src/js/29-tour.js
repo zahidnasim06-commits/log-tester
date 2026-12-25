@@ -15,13 +15,15 @@ const TOUR=[
   {tab:'today',hi:'tab0',t:'Today: log the day',p:'Everything for today, on one screen.',
    rows:[['today','Tiles','Sleep, food and steps to start with. Tap a tile to add it.'],
      ['body','Top of the page','Which muscles are fresh, and your sessions this week'],['calendar','Missed a day?','One card offers to fill in the last empty day. Dismiss it if you don\'t care.']]},
-  {tab:'train',hi:'tab1',t:'Train: log a workout',p:'Set your plan once, tap Start, then log sets as you go.',
+  {tab:'train',hi:'tab:train',t:'Train: log a workout',p:'Set your plan once, tap Start, then log sets as you go.',
    rows:[['edit','Your plan','Answer a few questions and get one made for you, or build your own.'],['check','Log a set','Tap the tick, or swipe the row right. Swipe left to edit it.'],['grid','Number pad','Tap a weight or rep number to type it exactly'],
      ['up','Colours','Green beat last session, yellow matched it, red is below'],['trophy','Finish','Tap Finish at the bottom for the summary and any PBs']]},
-  {tab:'progress',hi:'tab2',t:'Progress: see the trend',p:'Fills in after a few sessions.',
+  {tab:'food',hi:'tab:food',t:'Food: what you ate, what is left',p:'As detailed or as rough as you like.',
+   rows:[['scan','Scan or search','Your usual amount is one tap after the first time.'],['bowl','What can I eat?','Meals that fit your protein and calories left']]},
+  {tab:'progress',hi:'tab:progress',t:'Progress: see the trend',p:'Fills in after a few sessions.',
    rows:[['body','Body map','Which muscles you have trained lately. Tap one for detail.'],['trends','Charts','Each dot is a session. A line going up means stronger.'],
      ['goal','Forecasts','Where a lift is heading if the trend holds']]},
-  {tab:'history',hi:'tab3',t:'History: any day, editable',p:'A calendar of everything you logged.',
+  {tab:'history',hi:'tab:history',t:'History: any day, editable',p:'A calendar of everything you logged.',
    rows:[['calendar','Dots','Coloured by type. A dashed day has nothing logged.'],['edit','Tap a day','Opens its day page. Change anything, however old. Fill a missed day or add a workout after the fact.'],
      ['bed','Rest and sick days','Mark them on the day page. They never break a streak.'],['search','Search','The magnifier, top right.']]},
   {tab:'today',hi:'gear',t:'Make it yours',p:'Settings is the gear, top left of Today.',
@@ -39,7 +41,7 @@ function tourEnd(){try{localStorage.setItem(KEY+':tour','1');}catch(e){}TS=null;
 function tourGo(n){if(!TS)return;TS.i=Math.max(0,TS.i+n);if(TS.i>TOUR.length){tourEnd();return;}tourPaint();}
 
 function tourRing(hi){const r=document.getElementById('tourRing');if(!r)return;let el=null;
-  if(hi&&hi.startsWith('tab'))el=document.querySelectorAll('nav.tabs button')[+hi.slice(3)];else if(hi==='gear')el=document.querySelector('[aria-label="Settings"]');
+  if(hi&&hi.startsWith('tab:'))el=document.querySelector(`#tin button[onclick="T('${hi.slice(4)}')"]`);else if(hi==='gear')el=document.querySelector('[aria-label="Settings"]');
   if(!el){r.className='off';return;}const b=el.getBoundingClientRect(),p=5;r.className='';
   r.style.cssText=`left:${b.left-p}px;top:${b.top-p}px;width:${b.width+2*p}px;height:${b.height+2*p}px`;}
 function tourPaint(){const root=document.getElementById('tourRoot');if(!root||!TS)return;const n=TOUR.length,i=TS.i;let body,foot,hi=null;

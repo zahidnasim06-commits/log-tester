@@ -50,6 +50,7 @@ function drBody(k){const p=P();
     return homePv()+
     drGroup('',drCell('Minimal','Only training, sleep and food.',tglBtn(min,`homeMinSet(${!min})`,'Minimal')))+
     `<div class="${min?'hdim':''}">${drGroup('Sections',cards.map(d=>homeRow('c',d)).join(''),'Drag the dots to change the order.')}${drGroup('Tiles',tiles.map(d=>homeRow('t',d)).join(''))}</div>`+
+    drGroup('Tabs',drCell('Food tab','Off: the Food circle on Today still opens it.',tglBtn(foodTab(),`setPref('foodTab',${!foodTab()})`,'Food tab')))+
     drGroup('Greeting',`<div class="dr-pad"><label class="sr-only" for="s-name">Your name, for the greeting</label><input id="s-name" class="inp" placeholder="Your name (optional)" value="${esc(p.name||'')}" maxlength="24" autocomplete="given-name" enterkeyhint="done" onchange="setPref('name',this.value.trim())"></div>`)+
     drGroup('Body weight',drCell('Hide body weight','Hidden until you tap it. Never on share cards or exports unless you tick the box.',tglBtn(p.hideWeight,`setPref('hideWeight',${!p.hideWeight});REVEAL=false`,'Hide body weight'))+
       drCell('Weight chart on Today','Shows how far you have moved, not the number.',tglBtn(p.weightHome,`homeWeight(${!p.weightHome})`,'Weight chart on Today')));}

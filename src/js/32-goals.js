@@ -114,7 +114,7 @@ function openMacroAsk(){const ks=Object.keys(D.weight).sort(),g=D.goals||{},b=D.
   const e=macroEstimate({w:ks.length?D.weight[ks[ks.length-1]]:null,h:b.h,age:b.age,sex:b.sex,phase:g.mode==='maintenance'?'maintain':g.mode,rate:g.rate,gw:g.target});
   MA={cal:e?String(e.cal):'',protein:e?String(e.protein):'',est:e};openSheet(sheetMacroAsk,{noFocus:true});}
 function maDone(doSave){if(doSave&&MA){const c=obNum(MA.cal,800,7000),p=obNum(MA.protein,20,400);D.macroGoals=Object.assign({},D.macroGoals||{});if(c)D.macroGoals.cal=Math.round(c);if(p)D.macroGoals.protein=Math.round(p);}
-  D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});MA=null;save();swapSheet(foodSheet(),{noFocus:true});}
+  D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});MA=null;save();fdHome();}
 function sheetMacroAsk(){if(!MA)return null;return {title:'Set daily food targets?',noFocus:true,body:`<p class="muted" style="margin-top:0">Optional. With a target, the food tile shows how far through the day you are.</p>
   <div class="obgrid"><div class="field"><label for="ma-cal">Calories</label><div class="obin"><input id="ma-cal" class="inp num" type="text" inputmode="numeric" maxlength="5" value="${esc(MA.cal)}" oninput="MA.cal=this.value"><span>kcal</span></div></div>
     <div class="field"><label for="ma-pro">Protein</label><div class="obin"><input id="ma-pro" class="inp num" type="text" inputmode="numeric" maxlength="4" value="${esc(MA.protein)}" oninput="MA.protein=this.value"><span>g</span></div></div></div>

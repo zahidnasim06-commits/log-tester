@@ -42,10 +42,13 @@ Object.assign(IC,{
 });
 
 /* ---------- routing ---------- */
-const TABS=[['today','today','Today'],['train','dumbbell','Train'],['progress','progress','Progress'],['history','history','History']];
+const TABS=[['today','today','Today'],['train','dumbbell','Train'],['food','food','Food'],['progress','progress','Progress'],['history','history','History']];
 const OLD_TAB={goals:'progress',trends:'progress',insights:'progress',cal:'history',journal:'history'};
 let PTAB='overview';
-function T(t){t=OLD_TAB[t]||t;EX_OPEN=null;if(t!=='progress')BK_DAY=null;if(HDAY&&!KEEP_CUR&&t!=='history'&&t!==tab){HDAY=null;cur=todayStr();}if(t==='history'&&HDAY)cur=HDAY;const changed=tab!==t;tab=t;if(changed)window.scrollTo(0,0);renderTabs();renderView(changed);syncWake();}
+/* people who only lift can switch the Food tab off; the Food circle on Today then opens it as a sheet */
+function foodTab(){return P().foodTab!==false;}
+function tabList(){return TABS.filter(t=>t[0]!=='food'||foodTab());}
+function T(t){t=OLD_TAB[t]||t;if(t==='food'&&!foodTab())t='today';if(tab==='food'&&!KEEP_CUR){if(t==='food')window.scrollTo(0,0);cur=todayStr();}EX_OPEN=null;if(t!=='progress')BK_DAY=null;if(HDAY&&!KEEP_CUR&&t!=='history'&&t!==tab){HDAY=null;cur=todayStr();}if(t==='history'&&HDAY)cur=HDAY;const changed=tab!==t;tab=t;if(changed)window.scrollTo(0,0);renderTabs();renderView(changed);syncWake();}
 function go(n){cur=shift(cur,n);refresh();}
 function goToday(){cur=todayStr();HDAY=null;refresh();}
 function editDay(d){openDay(d);}
@@ -53,7 +56,7 @@ function draw(){
   DATA_V++;tab=OLD_TAB[tab]||tab;
   document.getElementById('app').innerHTML=`<main id="v"></main>
   <div id="restbar" hidden></div>
-  <nav class="tabs" aria-label="Sections"><div class="tin" id="tin"></div></nav>
+  <nav class="tabs" aria-label="Sections"><div id="fdbar" class="fdbar" hidden></div><div class="tin" id="tin"></div></nav>
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
   <div id="undoToast" hidden><span></span><button class="btn" onclick="doUndo()">Undo</button></div>
   <div id="drawerRoot"></div>
@@ -63,8 +66,9 @@ function draw(){
 }
 function renderTabs(){const el=document.getElementById('tin');if(!el)return;
   const live=sessionActive();
-  el.innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="T('${k}')"${tab===k?' aria-current="page"':''}>${ic(i)}<span>${l}${k==='train'&&live&&tab!=='train'?' •':''}</span></button>`).join('');}
-function viewHTML(){return tab==='train'?vTrain():tab==='progress'?vProgress():tab==='history'?vHistory():vToday();}
+  const fb=document.getElementById('fdbar');if(fb){const h=tab==='food'?fdActs():'';if(fb.innerHTML!==h)fb.innerHTML=h;fb.hidden=!h;}
+  el.innerHTML=tabList().map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="T('${k}')"${tab===k?' aria-current="page"':''}>${ic(i)}<span>${l}${k==='train'&&live&&tab!=='train'?' •':''}</span></button>`).join('');}
+function viewHTML(){if(tab==='food'&&!foodTab())tab='today';return tab==='train'?vTrain():tab==='food'?vFood():tab==='progress'?vProgress():tab==='history'?vHistory():vToday();}
 function renderView(anim){const v=document.getElementById('v');if(!v)return;document.body.dataset.tab=tab;ANIM=!!anim&&!REDUCED;v.innerHTML=viewHTML();
   if(anim&&!REDUCED){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');}
   postRender(v);ANIM=false;}

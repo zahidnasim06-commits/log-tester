@@ -1139,7 +1139,7 @@ async function _storeOpen(ok){
   return old;}
 
 /* ==== 02b-core.js ==== */
-const KEY='log-tester-v1',APP_V='T3.0 (build 54)';
+const KEY='log-tester-v1',APP_V='T3.1 (build 55)';
 /* training days come from the user's own plan (D.plan). A session stores the id of its day and the name it had. */
 /* T2.5 Plates: plan days take Olympic plate colours in order; a day can pick its own */
 const PLATE_COLS=[['red','Red','#E0384B'],['blue','Blue','#3C82E8'],['yellow','Yellow','#F2C230'],['green','Green','#2FB457'],['white','White','#F4F4F2']];
@@ -2501,10 +2501,13 @@ Object.assign(IC,{
 });
 
 /* ---------- routing ---------- */
-const TABS=[['today','today','Today'],['train','dumbbell','Train'],['progress','progress','Progress'],['history','history','History']];
+const TABS=[['today','today','Today'],['train','dumbbell','Train'],['food','food','Food'],['progress','progress','Progress'],['history','history','History']];
 const OLD_TAB={goals:'progress',trends:'progress',insights:'progress',cal:'history',journal:'history'};
 let PTAB='overview';
-function T(t){t=OLD_TAB[t]||t;EX_OPEN=null;if(t!=='progress')BK_DAY=null;if(HDAY&&!KEEP_CUR&&t!=='history'&&t!==tab){HDAY=null;cur=todayStr();}if(t==='history'&&HDAY)cur=HDAY;const changed=tab!==t;tab=t;if(changed)window.scrollTo(0,0);renderTabs();renderView(changed);syncWake();}
+/* people who only lift can switch the Food tab off; the Food circle on Today then opens it as a sheet */
+function foodTab(){return P().foodTab!==false;}
+function tabList(){return TABS.filter(t=>t[0]!=='food'||foodTab());}
+function T(t){t=OLD_TAB[t]||t;if(t==='food'&&!foodTab())t='today';if(tab==='food'&&!KEEP_CUR){if(t==='food')window.scrollTo(0,0);cur=todayStr();}EX_OPEN=null;if(t!=='progress')BK_DAY=null;if(HDAY&&!KEEP_CUR&&t!=='history'&&t!==tab){HDAY=null;cur=todayStr();}if(t==='history'&&HDAY)cur=HDAY;const changed=tab!==t;tab=t;if(changed)window.scrollTo(0,0);renderTabs();renderView(changed);syncWake();}
 function go(n){cur=shift(cur,n);refresh();}
 function goToday(){cur=todayStr();HDAY=null;refresh();}
 function editDay(d){openDay(d);}
@@ -2512,7 +2515,7 @@ function draw(){
   DATA_V++;tab=OLD_TAB[tab]||tab;
   document.getElementById('app').innerHTML=`<main id="v"></main>
   <div id="restbar" hidden></div>
-  <nav class="tabs" aria-label="Sections"><div class="tin" id="tin"></div></nav>
+  <nav class="tabs" aria-label="Sections"><div id="fdbar" class="fdbar" hidden></div><div class="tin" id="tin"></div></nav>
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
   <div id="undoToast" hidden><span></span><button class="btn" onclick="doUndo()">Undo</button></div>
   <div id="drawerRoot"></div>
@@ -2522,8 +2525,9 @@ function draw(){
 }
 function renderTabs(){const el=document.getElementById('tin');if(!el)return;
   const live=sessionActive();
-  el.innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="T('${k}')"${tab===k?' aria-current="page"':''}>${ic(i)}<span>${l}${k==='train'&&live&&tab!=='train'?' •':''}</span></button>`).join('');}
-function viewHTML(){return tab==='train'?vTrain():tab==='progress'?vProgress():tab==='history'?vHistory():vToday();}
+  const fb=document.getElementById('fdbar');if(fb){const h=tab==='food'?fdActs():'';if(fb.innerHTML!==h)fb.innerHTML=h;fb.hidden=!h;}
+  el.innerHTML=tabList().map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="T('${k}')"${tab===k?' aria-current="page"':''}>${ic(i)}<span>${l}${k==='train'&&live&&tab!=='train'?' •':''}</span></button>`).join('');}
+function viewHTML(){if(tab==='food'&&!foodTab())tab='today';return tab==='train'?vTrain():tab==='food'?vFood():tab==='progress'?vProgress():tab==='history'?vHistory():vToday();}
 function renderView(anim){const v=document.getElementById('v');if(!v)return;document.body.dataset.tab=tab;ANIM=!!anim&&!REDUCED;v.innerHTML=viewHTML();
   if(anim&&!REDUCED){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');}
   postRender(v);ANIM=false;}
@@ -2778,7 +2782,7 @@ function reviewPrompt(){const dow=new Date().getDay();if(cur!==todayStr()||(dow!
 
 /* ---------- quick logs ---------- */
 function quickTick(){toggleTick('creatine');const on=tickOn('creatine');if(on){const n=tickStreak('creatine');toast('Creatine logged',n>1?`${n}-day streak`:'Nice. Same time tomorrow.');}}
-function openLog(k){if(k==='food'&&needMacroAsk()){openMacroAsk();return;}if(k==='sleep')sleepTipSeen();if(k==='reading'){openBooks();return;}if(k==='journal'){openJournal(cur);return;}if(k==='study'){openStudy();return;}const f={sleep:sheetSleep,food:sheetFood,steps:sheetSteps,weight:sheetWeight,mood:sheetMood,soreness:sheetSoreness,measure:sheetMeasure,reading:sheetReading}[k];if(f)openSheet(f);}
+function openLog(k){if(k==='food'&&foodTab()&&tab!=='history'){if(SH)closeSheet(true);KEEP_CUR=true;T('food');KEEP_CUR=false;return;}if(k==='food'&&needMacroAsk()){openMacroAsk();return;}if(k==='sleep')sleepTipSeen();if(k==='reading'){openBooks();return;}if(k==='journal'){openJournal(cur);return;}if(k==='study'){openStudy();return;}const f={sleep:sheetSleep,food:sheetFood,steps:sheetSteps,weight:sheetWeight,mood:sheetMood,soreness:sheetSoreness,measure:sheetMeasure,reading:sheetReading}[k];if(f)openSheet(f);}
 function openLogMore(){openSheet(()=>({title:'Log something else',body:`<div class="list">${P().weightHome?'':`<button class="li" style="--c:#C3CBD8" onclick="swapSheet(sheetWeight)"><span class="qi">${ic('scale')}</span><span class="lt"><b>Weigh-in</b><span>Private. Stays hidden unless you choose to show it.</span></span>${D.weight[cur]!==undefined?`<span class="tag good">${ic('check')} Done</span>`:ic('right','chev')}</button>`}${MORE.filter(m=>m.k!=='reading'||homeOn('reading')||(D.shelf||[]).length).map(m=>`<button class="li" style="--c:${m.c}" onclick="${m.k==='reading'?'openBooks()':`swapSheet(${{soreness:'sheetSoreness',measure:'sheetMeasure'}[m.k]})`}"><span class="qi">${ic(m.i)}</span><span class="lt"><b>${m.l}</b><span>${m.s}</span></span>${moreDone(m.k)?`<span class="tag good">${ic('check')} Done</span>`:ic('right','chev')}</button>`).join('')}</div>`}));}
 function moreDone(k){return k==='soreness'?Object.keys((D.soreness||{})[cur]||{}).length>0:k==='measure'?Object.values((D.measurements||{})[cur]||{}).some(v=>v!=null):
   k==='study'?((D.study[cur]||[]).length>0):k==='reading'?((D.books[cur]||[]).length>0):false;}
@@ -3361,6 +3365,7 @@ function drBody(k){const p=P();
     return homePv()+
     drGroup('',drCell('Minimal','Only training, sleep and food.',tglBtn(min,`homeMinSet(${!min})`,'Minimal')))+
     `<div class="${min?'hdim':''}">${drGroup('Sections',cards.map(d=>homeRow('c',d)).join(''),'Drag the dots to change the order.')}${drGroup('Tiles',tiles.map(d=>homeRow('t',d)).join(''))}</div>`+
+    drGroup('Tabs',drCell('Food tab','Off: the Food circle on Today still opens it.',tglBtn(foodTab(),`setPref('foodTab',${!foodTab()})`,'Food tab')))+
     drGroup('Greeting',`<div class="dr-pad"><label class="sr-only" for="s-name">Your name, for the greeting</label><input id="s-name" class="inp" placeholder="Your name (optional)" value="${esc(p.name||'')}" maxlength="24" autocomplete="given-name" enterkeyhint="done" onchange="setPref('name',this.value.trim())"></div>`)+
     drGroup('Body weight',drCell('Hide body weight','Hidden until you tap it. Never on share cards or exports unless you tick the box.',tglBtn(p.hideWeight,`setPref('hideWeight',${!p.hideWeight});REVEAL=false`,'Hide body weight'))+
       drCell('Weight chart on Today','Shows how far you have moved, not the number.',tglBtn(p.weightHome,`homeWeight(${!p.weightHome})`,'Weight chart on Today')));}
@@ -5244,13 +5249,15 @@ const TOUR=[
   {tab:'today',hi:'tab0',t:'Today: log the day',p:'Everything for today, on one screen.',
    rows:[['today','Tiles','Sleep, food and steps to start with. Tap a tile to add it.'],
      ['body','Top of the page','Which muscles are fresh, and your sessions this week'],['calendar','Missed a day?','One card offers to fill in the last empty day. Dismiss it if you don\'t care.']]},
-  {tab:'train',hi:'tab1',t:'Train: log a workout',p:'Set your plan once, tap Start, then log sets as you go.',
+  {tab:'train',hi:'tab:train',t:'Train: log a workout',p:'Set your plan once, tap Start, then log sets as you go.',
    rows:[['edit','Your plan','Answer a few questions and get one made for you, or build your own.'],['check','Log a set','Tap the tick, or swipe the row right. Swipe left to edit it.'],['grid','Number pad','Tap a weight or rep number to type it exactly'],
      ['up','Colours','Green beat last session, yellow matched it, red is below'],['trophy','Finish','Tap Finish at the bottom for the summary and any PBs']]},
-  {tab:'progress',hi:'tab2',t:'Progress: see the trend',p:'Fills in after a few sessions.',
+  {tab:'food',hi:'tab:food',t:'Food: what you ate, what is left',p:'As detailed or as rough as you like.',
+   rows:[['scan','Scan or search','Your usual amount is one tap after the first time.'],['bowl','What can I eat?','Meals that fit your protein and calories left']]},
+  {tab:'progress',hi:'tab:progress',t:'Progress: see the trend',p:'Fills in after a few sessions.',
    rows:[['body','Body map','Which muscles you have trained lately. Tap one for detail.'],['trends','Charts','Each dot is a session. A line going up means stronger.'],
      ['goal','Forecasts','Where a lift is heading if the trend holds']]},
-  {tab:'history',hi:'tab3',t:'History: any day, editable',p:'A calendar of everything you logged.',
+  {tab:'history',hi:'tab:history',t:'History: any day, editable',p:'A calendar of everything you logged.',
    rows:[['calendar','Dots','Coloured by type. A dashed day has nothing logged.'],['edit','Tap a day','Opens its day page. Change anything, however old. Fill a missed day or add a workout after the fact.'],
      ['bed','Rest and sick days','Mark them on the day page. They never break a streak.'],['search','Search','The magnifier, top right.']]},
   {tab:'today',hi:'gear',t:'Make it yours',p:'Settings is the gear, top left of Today.',
@@ -5268,7 +5275,7 @@ function tourEnd(){try{localStorage.setItem(KEY+':tour','1');}catch(e){}TS=null;
 function tourGo(n){if(!TS)return;TS.i=Math.max(0,TS.i+n);if(TS.i>TOUR.length){tourEnd();return;}tourPaint();}
 
 function tourRing(hi){const r=document.getElementById('tourRing');if(!r)return;let el=null;
-  if(hi&&hi.startsWith('tab'))el=document.querySelectorAll('nav.tabs button')[+hi.slice(3)];else if(hi==='gear')el=document.querySelector('[aria-label="Settings"]');
+  if(hi&&hi.startsWith('tab:'))el=document.querySelector(`#tin button[onclick="T('${hi.slice(4)}')"]`);else if(hi==='gear')el=document.querySelector('[aria-label="Settings"]');
   if(!el){r.className='off';return;}const b=el.getBoundingClientRect(),p=5;r.className='';
   r.style.cssText=`left:${b.left-p}px;top:${b.top-p}px;width:${b.width+2*p}px;height:${b.height+2*p}px`;}
 function tourPaint(){const root=document.getElementById('tourRoot');if(!root||!TS)return;const n=TOUR.length,i=TS.i;let body,foot,hi=null;
@@ -5677,7 +5684,7 @@ function openMacroAsk(){const ks=Object.keys(D.weight).sort(),g=D.goals||{},b=D.
   const e=macroEstimate({w:ks.length?D.weight[ks[ks.length-1]]:null,h:b.h,age:b.age,sex:b.sex,phase:g.mode==='maintenance'?'maintain':g.mode,rate:g.rate,gw:g.target});
   MA={cal:e?String(e.cal):'',protein:e?String(e.protein):'',est:e};openSheet(sheetMacroAsk,{noFocus:true});}
 function maDone(doSave){if(doSave&&MA){const c=obNum(MA.cal,800,7000),p=obNum(MA.protein,20,400);D.macroGoals=Object.assign({},D.macroGoals||{});if(c)D.macroGoals.cal=Math.round(c);if(p)D.macroGoals.protein=Math.round(p);}
-  D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});MA=null;save();swapSheet(foodSheet(),{noFocus:true});}
+  D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});MA=null;save();fdHome();}
 function sheetMacroAsk(){if(!MA)return null;return {title:'Set daily food targets?',noFocus:true,body:`<p class="muted" style="margin-top:0">Optional. With a target, the food tile shows how far through the day you are.</p>
   <div class="obgrid"><div class="field"><label for="ma-cal">Calories</label><div class="obin"><input id="ma-cal" class="inp num" type="text" inputmode="numeric" maxlength="5" value="${esc(MA.cal)}" oninput="MA.cal=this.value"><span>kcal</span></div></div>
     <div class="field"><label for="ma-pro">Protein</label><div class="obin"><input id="ma-pro" class="inp num" type="text" inputmode="numeric" maxlength="4" value="${esc(MA.protein)}" oninput="MA.protein=this.value"><span>g</span></div></div></div>
@@ -5709,6 +5716,7 @@ const TIPS={
   today:['today','This is today','Tap a circle to log it, or hold it to log your usual. The gear, top left, changes what shows here.'],
   train:['dumbbell','Your next session is first','Tap Start when you are ready. Swipe the cards to pick another day, and tap an exercise below to change its sets.'],
   session:['check','Log as you lift','Tap the tick to log a set, or tap a number to change it. Swipe a row left for more. Green beat last time, yellow matched it, red is below.'],
+  food:['scan','Log it in a tap or two','Scan a packet, search, or repeat what you had yesterday. What can I eat? picks meals that fit what you have left.'],
   progress:['trends','This fills in as you train','Give it a few sessions. Tap a muscle on the body to see what has trained it.'],
   history:['calendar','Every day stays open','Tap any day to see or fix it, however old. Rest and sick days never break a streak.']};
 function tipHTML(k){const p=P(),t=TIPS[k];if(!p.tipsOn||!t||(p.tips||{})[k]||cur!==todayStr())return '';
@@ -9404,24 +9412,33 @@ function fdRing(d){const n=(D.nutrition||{})[d]||{},g=D.macroGoals||{},cal=+n.ca
   const left=tg-cal;return `<div class="fd-ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="${R}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="13"/><g transform="rotate(-90 74 74)">${arcs}</g></svg><div><b>${kc(tg?Math.abs(left):cal)}</b><span>${tg?(left>=0?'kcal left':'kcal over'):'kcal eaten'}</span></div></div>`;}
 function fdBars(d){const n=(D.nutrition||{})[d]||{},g=D.macroGoals||{};return `<div class="fd-bars">${MAC.map(([k,l,c])=>`<div style="--c:${c}"><div class="fdb-t"><span>${l}</span><span><b>${gr(n[k])}</b>${+g[k]>0?` / ${g[k]}`:''} g</span></div><div class="fdb"><i style="width:${+g[k]>0?Math.min(100,(+n[k]||0)/g[k]*100).toFixed(0):0}%"></i></div></div>`).join('')}</div>`;}
 /* ---------- the day ---------- */
-function sheetFood(){const n=(D.nutrition||{})[cur]||{},l=fdList(cur),g=D.macroGoals||{},lf=fdLeft(cur),sum=k=>l.reduce((a,e)=>a+(+e[k]||0),0),rest=MEAL_KEYS.map(k=>r1((+n[k]||0)-sum(k)));
+function fdBody(){const n=(D.nutrition||{})[cur]||{},l=fdList(cur),g=D.macroGoals||{},lf=fdLeft(cur),sum=k=>l.reduce((a,e)=>a+(+e[k]||0),0),rest=MEAL_KEYS.map(k=>r1((+n[k]||0)-sum(k)));
   const row=(e,i)=>`<button class="fd-e" onclick="fdOpenEntry(${i})" aria-label="${esc(e.n)}, ${kc(e.cal)} kcal. Change or remove"><span class="lt"><b>${esc(e.n)}</b><span>${[e.a?fdAmt(e,e.a):'',gr(e.protein)+' g protein'].filter(Boolean).join(', ')}</span></span><em>${kc(e.cal)}</em></button>`;
   const sec=(k,t)=>{const x=l.map((e,i)=>[e,i]).filter(([e])=>k?e.m===k:!MEALT.some(m=>m[0]===e.m));if(!k&&!x.length)return '';
     return `<section class="fd-m" data-k="fdm-${k||'x'}"><div class="fd-mh"><h3>${t}</h3>${x.length?`<span>${kc(x.reduce((a,[e])=>a+(+e.cal||0),0))} kcal</span>`:''}${k?`<button class="iconbtn flat" onclick="fdAdd('${k}')" aria-label="Add to ${t.toLowerCase()}">${ic('plus')}</button>`:''}</div>${x.map(([e,i])=>row(e,i)).join('')}</section>`;};
   const eat=lf.cal!=null||lf.protein!=null?(lf.protein>0?`${gr(lf.protein)} g protein to go`:lf.cal>0?`${kc(lf.cal)} kcal to go`:'Lighter ideas for the rest of the day'):'Ideas by shop, takeaway or cooking time';
-  return {title:'Food',noFocus:true,cls:'fd',body:`<div class="fd-top">${fdRing(cur)}${fdBars(cur)}</div>
-    ${cur===todayStr()?adviceCard():''}
+  return `<div class="fd-top">${fdRing(cur)}${fdBars(cur)}</div>
+    ${cur===todayStr()?(tab==='food'&&needMacroAsk()?fdAsk():adviceCard()):''}
     <button class="fd-eat" onclick="eatOpen()"><span class="lt"><b>What can I eat?</b><span>${eat}</span></span>${ic('right','chev')}</button>
     ${QF_ON?`<div class="fd-act">${fdActs()}</div>`:''}
     ${MEALT.map(m=>sec(m[0],m[1])).join('')}${sec('','Added earlier')}
     ${rest[0]>5||rest[1]>1?`<div class="fd-e still"><span class="lt"><b>Typed as a total</b><span>${gr(rest[1])} g protein</span></span><em>${kc(rest[0])}</em></div>`:''}
-    <button class="lnk fd-r" onclick="swapSheet(sheetRough,{noFocus:true})">Just type the day's totals</button>`,foot:fdActs()};}
+    <button class="lnk fd-r" onclick="swapSheet(sheetRough,{noFocus:true})">Just type the day's totals</button>`;}
+function sheetFood(){return {title:'Food',noFocus:true,cls:'fd',body:fdBody(),foot:fdActs()};}
+/* the same thing as a page of its own, with a day to step through */
+function vFood(){const t=todayStr(),n=daysBetween(cur,t),d=new Date(cur+'T00:00:00'),nm=n===0?'Today':n===1?'Yesterday':DAYS[d.getDay()]+' '+nice(cur).a;
+  return `<header class="hdr"><h1>Food</h1><div class="acts fd-day"><button class="iconbtn flat" onclick="fdDay(-1)" aria-label="Day before">${ic('left')}</button><button class="lnk" onclick="fdDay(0)" aria-label="${nm}${n?'. Back to today':''}">${nm}</button><button class="iconbtn flat" onclick="fdDay(1)" aria-label="Day after"${n<1?' disabled':''}>${ic('right')}</button></div></header>${tipHTML('food')}<div class="fd">${fdBody()}</div>`;}
+function fdDay(n){const d=n?shift(cur,n):todayStr();if(d>todayStr())return;cur=d;refresh();}
+function fdAsk(){return `<aside class="fd-ad" role="note"><b>Set daily targets?</b><p>Then this page shows what is left, and what to eat next.</p><div><button class="btn sm" onclick="openMacroAsk()">Set them</button><button class="btn sm ghost" onclick="maSkip()">Not now</button></div></aside>`;}
+function maSkip(){D.prefs=Object.assign({},D.prefs||{},{macroAsked:true});quietSave();refresh();}
+/* back to where the food list lives: the tab, or the sheet it was opened as */
+function fdHome(){if(tab==='food'&&!QF_ON)closeSheet();else swapSheet(foodSheet(),{noFocus:true});}
 function fdActs(){return `<button class="btn pri" onclick="fdAdd()">${ic('plus')} Add food</button><button class="btn fd-sc" onclick="fdAdd();scOpen()" aria-label="Scan a barcode">${ic('scan')}</button>`;}
 function sheetRough(){const n=(D.nutrition||{})[cur]||{},g=D.macroGoals||{},f=(k,l,max,step,unit,c)=>numSlide('nu-'+k,l+(g[k]?` <span class="muted">· goal ${g[k]}</span>`:''),n[k],0,Math.max(max,(g[k]||0)*1.5),step,`sNutri('${k}',$v)`,unit,c,'—');
-  return {title:"The day's totals",back:'swapSheet(foodSheet(),{noFocus:true})',noFocus:true,body:`<p class="muted small" style="margin-top:0">Close enough is fine. Use this on days you don't want to log each food.</p>${f('protein','Protein',300,5,'g','var(--pink)')}${f('cal','Calories',5000,25,'kcal','var(--papaya)')}${f('carb','Carbs',600,5,'g','var(--blue)')}${f('fat','Fat',200,1,'g','var(--yellow)')}`,foot:`<button class="btn pri" onclick="swapSheet(foodSheet(),{noFocus:true})">Done</button>`};}
+  return {title:"The day's totals",back:'fdHome()',noFocus:true,body:`<p class="muted small" style="margin-top:0">Close enough is fine. Use this on days you don't want to log each food.</p>${f('protein','Protein',300,5,'g','var(--pink)')}${f('cal','Calories',5000,25,'kcal','var(--papaya)')}${f('carb','Carbs',600,5,'g','var(--blue)')}${f('fat','Fat',200,1,'g','var(--yellow)')}`,foot:`<button class="btn pri" onclick="fdHome()">Done</button>`};}
 /* ---------- add ---------- */
 function fdAdd(m){AD={m:m||fdNow(),to:'day'};AD_Q='';swapSheet(sheetFdAdd,{noFocus:true});}
-function closeAdd(){if(AD&&AD.to==='meal')swapSheet(sheetBuild,{noFocus:true});else{AD=null;swapSheet(foodSheet(),{noFocus:true});}}
+function closeAdd(){if(AD&&AD.to==='meal')swapSheet(sheetBuild,{noFocus:true});else{AD=null;fdHome();}}
 function fdRow(F){const i=FL.push(F)-1,a=F.use!=null?F.use:F.u==='x'?1:null,v=a!=null?fdCalc(F,a):F.per;
   return `<div class="fd-f"><button class="fd-fo" onclick="fdPick(${i})"><span class="lt"><b>${esc(F.n)}</b><span>${[F.br?esc(F.br):'',a!=null?fdAmt(F,a):'per 100 '+F.u].filter(Boolean).join(', ')}</span></span><em>${kc(v[0])} kcal<b>${gr(v[1])} g</b></em></button>${a!=null?`<button class="iconbtn fd-p" onclick="fdQuick(${i},this)" aria-label="Add ${esc(F.n)}, ${fdAmt(F,a)}">${ic('plus')}</button>`:`<button class="iconbtn fd-p" onclick="fdPick(${i})" aria-label="Pick an amount of ${esc(F.n)}">${ic('right')}</button>`}</div>`;}
 function fdResults(){FL=[];const q=AD_Q.trim();if(q.length>1){const r=fdSearch(q);
@@ -9435,7 +9452,7 @@ function fdType(v){AD_Q=v;const el=document.getElementById('fd-res');if(el)el.in
 function sheetFdAdd(){if(!AD)return null;return {title:AD.to==='meal'?'Add ingredient':`Add to ${mealName(AD.m).toLowerCase()}`,back:'closeAdd()',noFocus:true,cls:'fd tall',body:`
   <div class="fd-find"><label class="search"><span class="sr-only">Search foods</span>${ic('search')}<input id="fd-q" class="inp" type="search" autocomplete="off" autocorrect="off" enterkeyhint="search" placeholder="Search foods" value="${esc(AD_Q)}" oninput="fdType(this.value)"></label><button class="btn pri" onclick="scOpen()">${ic('scan')} Scan</button></div>
   <div id="fd-res">${fdResults()}</div>`};}
-function fdSame(){const p=fdPrev(AD.m),nm=mealName(AD.m);if(!p)return;bkSnap(`${nm} added`);fdRepeat(AD.m);AD=null;swapSheet(foodSheet(),{noFocus:true});refresh();}
+function fdSame(){const p=fdPrev(AD.m),nm=mealName(AD.m);if(!p)return;bkSnap(`${nm} added`);fdRepeat(AD.m);AD=null;fdHome();refresh();}
 /* one tap: the amount used last time */
 function fdQuick(i,b){const F=FL[i];if(!F)return;const a=F.use!=null?F.use:1;if(AD&&AD.to==='meal'){mbAdd(F,a);return;}
   if(b)b.classList.add('ok');fdLog(F,a,AD.m);}
@@ -9443,8 +9460,8 @@ function fdQuick(i,b){const F=FL[i];if(!F)return;const a=F.use!=null?F.use:1;if(
 function fdStart(F){return F.use!=null?F.use:F.sz&&F.sz.length?F.sz[0][1]:F.u==='x'?1:100;}
 function fdPick(i){const F=FL[i];if(F)amOpen(F);}
 function amOpen(F,edit){FA={F,a:edit?edit.a:fdStart(F),m:edit?edit.m:(AD&&AD.m)||fdNow(),i:edit?edit.i:null};swapSheet(sheetAmount,{noFocus:true});}
-function fdOpenEntry(i){const e=fdList(cur)[i];if(!e)return;amOpen(fdOf(e),{a:+e.a||1,m:e.m||fdNow(),i});}
-function amBack(){const e=FA&&FA.i!=null;FA=null;if(e||!AD)swapSheet(foodSheet(),{noFocus:true});else swapSheet(sheetFdAdd,{noFocus:true});}
+function fdOpenEntry(i){const e=fdList(cur)[i];if(!e)return;AD=null;amOpen(fdOf(e),{a:+e.a||1,m:e.m||fdNow(),i});}
+function amBack(){const e=FA&&FA.i!=null;FA=null;if(e||!AD)fdHome();else swapSheet(sheetFdAdd,{noFocus:true});}
 function amSet(a){a=+String(a).replace(',','.');if(!(a>0))a=FA.F.u==='x'?.5:5;FA.a=r1(Math.min(FA.F.u==='x'?50:5000,a));renderSheet();}
 function amStep(n){const x=FA.F.u==='x',s=x?.5:FA.a<50?5:10;amSet(Math.max(s,FA.a+n*s));}
 function amNums(){const v=fdCalc(FA.F,FA.a),lf=fdLeft(cur),was=FA.i!=null?(fdList(cur)[FA.i]||{}):{},pl=lf.protein!=null?lf.protein+(+was.protein||0)-v[1]:null,cl=lf.cal!=null?lf.cal+(+was.cal||0)-v[0]:null;
@@ -9463,9 +9480,9 @@ function sheetAmount(){if(!FA)return null;const F=FA.F,x=F.u==='x',toMeal=AD&&AD
     ${toMeal?'':`<div class="lab" style="margin-top:18px">Meal</div><div class="fd-ml">${MEALT.map(m=>`<button class="chip${FA.m===m[0]?' on':''}" aria-pressed="${FA.m===m[0]}" onclick="FA.m='${m[0]}';renderSheet()">${m[1]}</button>`).join('')}</div>`}`,
    foot:`${FA.i!=null?`<button class="btn" onclick="amDel()" style="color:#FF9AA8">Remove</button>`:''}<button class="btn pri" onclick="amSave()">${FA.i!=null?'Save':toMeal?'Add to meal':`Add to ${mealName(FA.m).toLowerCase()}`}</button>`};}
 function amOk(){FA.F=Object.assign({},FA.F,{ok:1});if((D.foods||{})[FA.F.id])fdKeep(FA.F);save();renderSheet();}
-function amDel(){const i=FA.i;FA=null;swapSheet(foodSheet(),{noFocus:true});fdDel(i);}
-function amSave(){const f=FA;amCommit();if(!(f.a>0))return;if(f.i!=null){fdEdit(f.i,f.F,f.a,f.m);FA=null;swapSheet(foodSheet(),{noFocus:true});return;}
-  if(AD&&AD.to==='meal'){FA=null;if(f.F.bc)fdKeep(f.F);mbAdd(f.F,f.a);return;}fdLog(f.F,f.a,f.m);FA=null;AD=null;swapSheet(foodSheet(),{noFocus:true});}
+function amDel(){const i=FA.i;FA=null;fdHome();fdDel(i);}
+function amSave(){const f=FA;amCommit();if(!(f.a>0))return;if(f.i!=null){fdEdit(f.i,f.F,f.a,f.m);FA=null;fdHome();return;}
+  if(AD&&AD.to==='meal'){FA=null;if(f.F.bc)fdKeep(f.F);mbAdd(f.F,f.a);return;}fdLog(f.F,f.a,f.m);FA=null;AD=null;fdHome();}
 function amCommit(){const el=document.getElementById('am-a');if(el){const a=+String(el.value).replace(',','.');if(a>0)FA.a=r1(a);}}
 /* ---------- the label, typed once ---------- */
 function lbOpen(F){F=F||{};LB={id:F.id||null,bc:F.bc||null,br:F.br||'',n:F.n||'',u:F.u||'g',v:(F.per||[]).map(x=>x===0||x?String(r1(x)):''),sz:F.sz&&F.sz[0]?String(F.sz[0][1]):'',use:F.use,edit:!!F.per,from:FA?'am':'add',err:''};while(LB.v.length<4)LB.v.push('');swapSheet(sheetLabel,{noFocus:true});}
@@ -9636,7 +9653,7 @@ function eatLine(b){const l=b.left;if(b.none)return `No targets set, so these ar
 function sheetEat(){if(!EA)return null;const b=eatBudget(EA.m),p=eatPrefs(),on=[p.veg&&'Veggie',p.halal&&'Halal',p.pork&&'No pork',p.no.trim()&&'Skipping some foods'].filter(Boolean);
   const head=`<p class="ea-l">${eatLine(b)}</p><div class="fd-ml">${MEALT.map(m=>`<button class="chip${EA.m===m[0]?' on':''}" aria-pressed="${EA.m===m[0]}" onclick="EA.m='${m[0]}';EA.n=5;renderSheet()">${m[1]}</button>`).join('')}</div>`;
   const filt=`<button class="lnk ea-fl" aria-expanded="${EA.f}" onclick="EA.f=!EA.f;renderSheet()">${on.length?on.join(', '):'How do you eat?'} ${ic('right','chev')}</button>${EA.f?`<div class="ea-f"><div class="chiprow">${[['veg','Veggie'],['halal','Halal'],['pork','No pork']].map(x=>`<button class="chip${p[x[0]]?' on':''}" aria-pressed="${!!p[x[0]]}" onclick="eatSet('${x[0]}',${p[x[0]]?0:1})">${x[1]}</button>`).join('')}</div><div class="field"><label for="ea-no">Foods to leave out</label><input id="ea-no" class="inp" value="${esc(p.no)}" placeholder="e.g. mushroom, tuna" onchange="eatSet('no',this.value)"></div><p class="muted small">Not for allergies: always check the packet or ask the shop.${p.halal?' Halal: some chains only have certain halal branches, so ask yours.':''}</p></div>`:''}`;
-  if(!EA.sec)return {title:'What can I eat?',back:'EA=null;swapSheet(foodSheet(),{noFocus:true})',noFocus:true,cls:'fd tall',body:`${head}<div class="list ea-s">${EATS.map(x=>{const t=eatList(x[0],b)[0];return `<button class="li" onclick="EA.sec='${x[0]}';EA.n=5;EA.chain=null;renderSheet();eatTop()"><span class="qi">${ic(x[1])}</span><span class="lt"><b>${x[2]}</b><span>${t?`${esc(t.t==='chain'?t.sub+': '+t.n:t.n)}, ${gr(t.v[1])} g protein`:x[3]}</span></span>${ic('right','chev')}</button>`;}).join('')}</div>${filt}`};
+  if(!EA.sec)return {title:'What can I eat?',back:'EA=null;fdHome()',noFocus:true,cls:'fd tall',body:`${head}<div class="list ea-s">${EATS.map(x=>{const t=eatList(x[0],b)[0];return `<button class="li" onclick="EA.sec='${x[0]}';EA.n=5;EA.chain=null;renderSheet();eatTop()"><span class="qi">${ic(x[1])}</span><span class="lt"><b>${x[2]}</b><span>${t?`${esc(t.t==='chain'?t.sub+': '+t.n:t.n)}, ${gr(t.v[1])} g protein`:x[3]}</span></span>${ic('right','chev')}</button>`;}).join('')}</div>${filt}`};
   const x=EATS.find(e=>e[0]===EA.sec),all=eatList(EA.sec,b,EA.chain);EA_L=all.slice(0,EA.n);
   return {title:x[2],back:'EA.sec=null;EA.chain=null;renderSheet();eatTop()',noFocus:true,cls:'fd tall',body:`${head}${EA.sec==='fast'?`<div class="ea-ch">${[{k:'',n:'All'},...CHAINS,LOCAL].map(c=>`<button class="chip${(EA.chain||'')===c.k?' on':''}" onclick="EA.chain='${c.k}'||null;EA.n=5;renderSheet()">${esc(c.n)}</button>`).join('')}</div>`:''}
     ${EA_L.length?EA_L.map((r,i)=>`<button class="ea-r" data-k="ea-${r.t}-${r.c?r.c.k+r.ix.join('-'):r.i!=null?r.i:i}" onclick="pkOpen(${i})"><span class="lt"><b>${esc(r.n)}</b><span>${esc(r.sub)}${r.k&&r.k!==1?`, ${r.k>1?'bigger':'smaller'} portion`:''}</span></span><em>${gr(r.v[1])} g<b>${kc(r.v[0])} kcal</b></em></button>`).join(''):`<p class="mquiet">Nothing here fits ${on.length?'with those filters':'what you have left'}. Try another list${EA.chain?' or chain':''}.</p>`}
@@ -9656,7 +9673,7 @@ function sheetEatOne(){const r=PK2;if(!r)return null;const l=fdLeft(cur),c=r.c,c
 function pkAdd(){const r=PK2;if(!r)return;bkSnap(`${esc(r.n)} added`);
   if(r.c)r.ix.forEach(i=>{const F=chainFood(r.c,i);fdKeep(F,r.mult);fdPush(F,r.mult,r.m,cur);});else if(r.F){fdKeep(r.F,r.F.use);fdPush(r.F,r.F.use,r.m,cur);}
   else{const F={id:`rc:${r.t}:${r.i}:${r.k}`,n:r.n,u:'x',pn:'portion',per:r.v,s:'rec',ok:1};fdKeep(F,1);fdPush(F,1,r.m,cur);}
-  PK2=null;EA=null;save();swapSheet(foodSheet(),{noFocus:true});refresh();}
+  PK2=null;EA=null;save();fdHome();refresh();}
 function pkEdit(){const r=PK2;MB={id:null,name:r.n,serv:1,items:r.list.map(([c,g])=>{const F=plainFood(PLAIN_BY.get(c));return {id:F.id,n:F.n,u:'g',per:F.per,a:recG(g,r.k)};})};PK2=null;AD={m:r.m,to:'day'};swapSheet(sheetBuild,{noFocus:true});}
 
 /* ==== 56-food-adjust.js ==== */
